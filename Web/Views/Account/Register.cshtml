@@ -1,0 +1,53 @@
+﻿@using Web.ViewModel
+@model RegisterViewModel
+@{
+    Layout = "_AuthLayout";
+}
+<main class="auth-section">
+    <div class="auth-card">
+        <div class="auth-symbol">E</div>
+        <span class="eyebrow">انضم إلى مجتمعنا</span>
+        <h1>إنشاء حساب جديد</h1>
+        <p class="muted">أنشئ حسابك وابدأ التعلم مجانًا.</p>
+
+        <form class="demo-form" asp-controller="Account" asp-action="Register" method="post">
+
+            <div asp-validation-summary="ModelOnly" class="form-message text-danger"></div>
+
+            <label>
+                الاسم بالكامل
+                <input asp-for="FullName" type="text" placeholder="اكتب اسمك" />
+                <span asp-validation-for="FullName" class="text-danger"></span>
+            </label>
+
+            <label>
+                البريد الإلكتروني
+                <input asp-for="Email" type="email" placeholder="name@example.com" />
+                <span asp-validation-for="Email" class="text-danger"></span>
+            </label>
+
+            <label>
+                كلمة المرور
+                <input asp-for="Password" type="password" placeholder="8 أحرف على الأقل" />
+                <span asp-validation-for="Password" class="text-danger"></span>
+            </label>
+
+            <label>
+                تأكيد كلمة المرور
+                <input asp-for="ConfirmPassword" type="password" placeholder="أعد كتابة كلمة المرور" />
+                <span asp-validation-for="ConfirmPassword" class="text-danger"></span>
+            </label>
+
+            <button class="btn btn-primary btn-full" type="submit">إنشاء الحساب</button>
+        </form>
+
+        <p class="auth-bottom">
+            لديك حساب بالفعل؟
+            <a asp-controller="Account" asp-action="Login">سجل الدخول</a>
+        </p>
+    </div>
+</main>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}

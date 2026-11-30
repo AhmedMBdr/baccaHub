@@ -1,0 +1,40 @@
+@model IReadOnlyList<AdminCategoryViewModel>
+@{
+    ViewData["Title"] = "إدارة التصنيفات";
+}
+
+<div class="admin-page-heading">
+    <div>
+        <p class="eyebrow">إدارة المحتوى</p>
+        <h1>التصنيفات</h1>
+    </div>
+    <a class="btn btn-primary" asp-area="Admin" asp-controller="Categories" asp-action="Create">إضافة تصنيف</a>
+</div>
+
+@if (Model.Count == 0)
+{
+    <p class="admin-empty">لا توجد تصنيفات حالياً.</p>
+}
+else
+{
+    <div class="admin-table-wrap">
+        <table class="admin-table">
+            <thead>
+                <tr><th>التصنيف</th><th>الوصف</th><th>الإجراءات</th></tr>
+            </thead>
+            <tbody>
+                @foreach (var category in Model)
+                {
+                    <tr>
+                        <td>@category.CategoryName</td>
+                        <td>@category.Descripation</td>
+                        <td class="admin-actions">
+                            <a class="btn btn-outline btn-small" asp-area="Admin" asp-controller="Categories" asp-action="Edit" asp-route-id="@category.CategoryId">تعديل</a>
+                            <a class="btn btn-light btn-small" asp-area="Admin" asp-controller="Categories" asp-action="Delete" asp-route-id="@category.CategoryId">حذف</a>
+                        </td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+    </div>
+}

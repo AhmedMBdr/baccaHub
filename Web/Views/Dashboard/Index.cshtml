@@ -1,0 +1,56 @@
+﻿@model Web.ViewModel.DashboardViewModel
+
+@{
+	Layout = "_LayoutDashboard";
+}
+<main>
+    <section class="page-hero">
+        <div class="container">
+            <span class="eyebrow">مساحتك التعليمية</span>
+            <h1>أهلاً بك في لوحة الطالب 👋</h1>
+            <p>تابع تقدمك واستكمل الكورسات التي بدأت بها.</p>
+        </div>
+    </section>
+    <section class="section">
+        <div class="container">
+            <div class="dashboard-stats">
+                <div class="stat-card"><span>الكورسات المسجل بها</span><strong>@Model.EnrolledCourseCount</strong></div>
+                <div class="stat-card"><span>الدروس المكتملة</span><strong>@Model.CompletedLessonCount</strong></div>
+                <div class="stat-card"><span>نسبة التقدم الكلية</span><strong>@Model.OverallProgressPercentage.ToString("0.#")%</strong></div>
+            </div>
+            <div class="section-heading dashboard-heading">
+                <div>
+                    <span class="eyebrow">واصل التقدم</span>
+                    <h2>كورساتي</h2>
+                </div><a asp-controller="Courses" asp-action="index" class="text-link">اكتشف المزيد ←</a>
+            </div>
+            @if (Model.Courses.Count == 0)
+            {
+                <p class="empty-state">لا توجد كورسات مسجل بها حاليًا. <a class="text-link" asp-controller="Courses" asp-action="Index">استكشف الكورسات</a></p>
+            }
+            else
+            {
+                @foreach (var course in Model.Courses)
+                {
+                    <div class="dashboard-course">
+                        <div class="mini-cover cover-purple">@course.CategoryName</div>
+                        <div class="dashboard-course-info">
+                            <h3>@course.Title</h3>
+                            <p>@course.CompletedLessonCount من @course.LessonCount درس مكتمل</p>
+                            <div class="progress-track"><span style="width:@course.ProgressWidth"></span></div>
+                        </div>
+                        <strong>@course.ProgressPercentage.ToString("0.#")%</strong>
+                        @if (course.ContinueLessonId.HasValue)
+                        {
+                            <a class="btn btn-primary btn-small" asp-controller="Lessons" asp-action="Details" asp-route-id="@course.ContinueLessonId.Value">استكمل</a>
+                        }
+                        else
+                        {
+                            <small class="muted">لا توجد دروس حاليًا.</small>
+                        }
+                    </div>
+                }
+            }
+        </div>
+    </section>
+</main>

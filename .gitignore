@@ -1,0 +1,73 @@
+# --- Build & Runtime Artifacts (Web, Web.BLL, Web.DAL) ---
+[Bb]in/
+[Oo]bj/
+[Ll]og/
+[Ll]ogs/
+out/
+publish/
+artifacts/
+*.dll
+*.exe
+*.pdb
+*.cache
+*.AssemblyInfo.cs
+*.AssemblyAttributes.cs
+*.GeneratedMSBuildEditorConfig.editorconfig
+
+# --- Visual Studio & .NET User Files ---
+.vs/
+*.user
+*.suo
+*.userosscache
+*.sln.docstates
+*.userprefs
+project.lock.json
+project.fragment.lock.json
+*.nuget.props
+*.nuget.targets
+
+# --- JetBrains Rider & VS Code ---
+.idea/
+*.sln.iml
+.vscode/*
+!.vscode/settings.json
+!.vscode/tasks.json
+!.vscode/launch.json
+!.vscode/extensions.json
+*.swp
+*.swo
+
+# --- Secrets & Local Environment Overrides ---
+.env
+.env.*
+!.env.example
+appsettings.*.local.json
+appsettings.Production.json
+secrets.json
+
+# --- Local Database & Diagnostic Files ---
+*.mdf
+*.ldf
+*.ndf
+*.db
+*.db-shm
+*.db-wal
+*.sqlite
+*.sqlite3
+*.bak
+*.trn
+*.dmp
+
+# --- Test & Coverage Results ---
+TestResults/
+[Cc]overage*/
+*.trx
+*.coverage
+*.coveragexml
+
+# --- OS Metadata ---
+.DS_Store
+Thumbs.db
+ehthumbs.db
+desktop.ini
+$RECYCLE.BIN/

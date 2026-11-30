@@ -1,0 +1,29 @@
+@model AdminLessonViewModel
+@{
+    ViewData["Title"] = "حذف درس";
+}
+
+<div class="admin-form-card">
+    <h1>تأكيد حذف الدرس</h1>
+    <div asp-validation-summary="ModelOnly" class="validation-summary"></div>
+    <dl class="admin-details">
+        <dt>الكورس</dt><dd>@Model.CourseTitle</dd>
+        <dt>الدرس</dt><dd>@Model.Title</dd>
+        <dt>رقم الترتيب</dt><dd>@Model.OrderNumber</dd>
+    </dl>
+    <p class="admin-warning">لا يمكن حذف درس له سجلات تقدم للطلاب.</p>
+    <details class="admin-content-preview">
+        <summary>معاينة المحتوى</summary>
+        <pre dir="auto">@Model.Content</pre>
+    </details>
+    <form asp-area="Admin" asp-controller="Lessons" asp-action="Delete" asp-route-id="@Model.LessonId" method="post" class="admin-form">
+        <div class="admin-form-actions">
+            <button class="btn btn-danger" type="submit">تأكيد الحذف</button>
+            <a class="btn btn-light" asp-area="Admin" asp-controller="Lessons" asp-action="Index" asp-route-courseId="@Model.CourseId">إلغاء</a>
+        </div>
+    </form>
+</div>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}

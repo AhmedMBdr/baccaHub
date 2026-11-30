@@ -1,0 +1,11 @@
+namespace Web.BLL.DTOs
+{
+    public class LessonDto
+    {
+        public int LessonId { get; set; }
+        public int CourseId { get; set; }
+        public string Title { get; set; } = string.Empty;
+        public string Content { get; set; } = string.Empty;
+        public int OrderNumber { get; set; }
+    }
+}

@@ -1,0 +1,43 @@
+@model AdminCourseViewModel
+@{
+    ViewData["Title"] = "إضافة كورس";
+}
+
+<div class="admin-form-card">
+    <p class="eyebrow">الكورسات</p>
+    <h1>إضافة كورس جديد</h1>
+    <p class="admin-help">سيُحفظ الكورس كمسودة حتى تنشره.</p>
+    <form asp-area="Admin" asp-controller="Courses" asp-action="Create" method="post" class="admin-form">
+        <div asp-validation-summary="ModelOnly" class="validation-summary"></div>
+        <div class="admin-field">
+            <label asp-for="Title">عنوان الكورس</label>
+            <input asp-for="Title" autocomplete="off" />
+            <span asp-validation-for="Title" class="field-validation-error"></span>
+        </div>
+        <div class="admin-field">
+            <label asp-for="Descripation">الوصف</label>
+            <textarea asp-for="Descripation" rows="6"></textarea>
+            <span asp-validation-for="Descripation" class="field-validation-error"></span>
+        </div>
+        <div class="admin-field">
+            <label asp-for="CategoryId">التصنيف</label>
+            <select asp-for="CategoryId" asp-items="Model.Categories">
+                <option value="0">اختر تصنيفاً</option>
+            </select>
+            <span asp-validation-for="CategoryId" class="field-validation-error"></span>
+        </div>
+        <div class="admin-field">
+            <label asp-for="ImageURL">رابط الصورة (اختياري)</label>
+            <input asp-for="ImageURL" dir="ltr" />
+            <span asp-validation-for="ImageURL" class="field-validation-error"></span>
+        </div>
+        <div class="admin-form-actions">
+            <button class="btn btn-primary" type="submit">حفظ كمسودة</button>
+            <a class="btn btn-light" asp-area="Admin" asp-controller="Courses" asp-action="Index">إلغاء</a>
+        </div>
+    </form>
+</div>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}

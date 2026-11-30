@@ -1,0 +1,47 @@
+﻿
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>لوحة الطالب | BaccaHub</title>
+    <link rel="stylesheet" href="/css/style.css">
+</head>
+
+<body>
+    <header class="site-header">
+        <div class="container nav-wrap"><a class="logo" asp-controller="Home" asp-action="Index"><span class="logo-mark">B</span>
+                BaccaHub</a><button class="menu-toggle" aria-label="فتح القائمة" aria-expanded="false">☰</button>
+            <nav class="main-nav"><a asp-controller="Home" asp-action="Index">الرئيسية</a><a asp-controller="Courses" asp-action="Index">الكورسات</a>@if (User.IsInRole("Admin"))
+                {
+                    <a asp-area="Admin" asp-controller="Courses" asp-action="Index">إدارة الكورسات</a>
+                }<a class="active"
+                    asp-controller="Dashboard" asp-action="Index">لوحة الطالب</a><a asp-controller="Contact" asp-action="Index">تواصل معنا</a></nav>
+            <div class="nav-actions">
+                @if (User.Identity?.IsAuthenticated == true)
+                {
+                    <form asp-controller="Account" asp-action="Logout" method="post">
+                        <button class="btn btn-outline btn-small" type="submit">تسجيل الخروج</button>
+                    </form>
+                }
+                else
+                {
+                    <a class="btn btn-outline btn-small" asp-controller="Account" asp-action="Login">تسجيل الدخول</a>
+                    <a class="btn btn-primary btn-small" asp-controller="Account" asp-action="Register">إنشاء حساب</a>
+                }
+            </div>
+        </div>
+        </header>
+ @RenderBody()
+        <footer class="site-footer">
+            <div class="container footer-row">
+                <a class="logo" asp-controller="Home" asp-action="Index"><span class="logo-mark">B</span> BaccaHub</a>
+                <p>© 2026 BaccaHub. جميع الحقوق محفوظة.</p>
+                
+            </div>
+        </footer>
+        <script src="/js/script.js"></script>
+    </body>
+
+</html>

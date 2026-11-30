@@ -1,0 +1,54 @@
+﻿@using Web.ViewModel
+@model CoursesIndexViewModel
+@{
+    Layout = "_Layout";
+}
+
+<main>
+    <section class="page-hero">
+        <div class="container">
+            <span class="eyebrow">مكتبة التعلم</span>
+            <h1>اكتشف الكورسات المناسبة لك</h1>
+            <p>اختار المجال وابدأ التعلم بالسرعة التي تناسبك.</p>
+        </div>
+    </section>
+    <section class="section">
+        <div class="container">
+            <partial name="_FlashMessage" />
+            <div class="catalog-tools">
+                <input class="search-input" id="courseSearch" type="search" placeholder="ابحث عن كورس...">
+                <select id="courseCategory" class="select-input">
+                    <option value="all" selected="@(Model.SelectedCategoryId is null)">كل المجالات</option>
+                    @foreach (var category in Model.Categories)
+                    {
+                        <option value="@category.CategoryId" selected="@(Model.SelectedCategoryId == category.CategoryId)">@category.CategoryName</option>
+                    }
+                </select>
+            </div>
+            <div class="course-grid" id="courseList">
+                @foreach (var course in Model.Courses)
+                {
+                    <article class="course-card" data-category="@course.CategoryId" data-title="@course.Title" hidden="@(Model.SelectedCategoryId.HasValue && course.CategoryId != Model.SelectedCategoryId.Value)">
+                        <div class="course-cover @course.CoverClass">
+                            @if (!string.IsNullOrWhiteSpace(course.ImageURL))
+                            {
+                                <img src="@course.ImageURL" alt="@course.Title" style="width:100%;height:100%;object-fit:cover;" />
+                            }
+                            else
+                            {
+                                <span>@course.Title</span><b>@course.CourseId.ToString("D2")</b>
+                            }
+                        </div>
+                        <div class="course-body">
+                            <div class="course-meta"><span>@course.CategoryName</span><span>⌛ @course.LessonCount درس</span></div>
+                            <h3>@course.Title</h3>
+                            <p>@course.Descripation</p>
+                            <div class="course-footer"><strong>مجاني</strong><a asp-controller="Courses" asp-action="Details" asp-route-id="@course.CourseId">التفاصيل ←</a></div>
+                        </div>
+                    </article>
+                }
+            </div>
+            <p class="empty-state" id="noCourses" hidden="@Model.HasVisibleCourses">لا توجد كورسات متاحة أو مطابقة لاختيارك.</p>
+        </div>
+    </section>
+</main>

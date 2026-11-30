@@ -1,0 +1,45 @@
+@model AdminLessonsIndexViewModel
+@{
+    ViewData["Title"] = "إدارة الدروس";
+}
+
+<div class="admin-page-heading">
+    <div>
+        <p class="eyebrow">دروس الكورس</p>
+        <h1>@Model.CourseTitle</h1>
+    </div>
+    <div class="admin-page-heading-actions">
+        <a class="btn btn-outline" asp-area="Admin" asp-controller="Lessons" asp-action="EditorDraft" asp-route-courseId="@Model.CourseId">تجربة محرر الدروس</a>
+        <a class="btn btn-primary" asp-area="Admin" asp-controller="Lessons" asp-action="Create" asp-route-courseId="@Model.CourseId">إضافة درس</a>
+    </div>
+</div>
+
+<p><a class="text-link" asp-area="Admin" asp-controller="Courses" asp-action="Index">العودة إلى الكورسات</a></p>
+
+@if (Model.Lessons.Count == 0)
+{
+    <p class="admin-empty">لا توجد دروس في هذا الكورس حالياً.</p>
+}
+else
+{
+    <div class="admin-table-wrap">
+        <table class="admin-table">
+            <thead>
+                <tr><th>الترتيب</th><th>عنوان الدرس</th><th>الإجراءات</th></tr>
+            </thead>
+            <tbody>
+                @foreach (var lesson in Model.Lessons)
+                {
+                    <tr>
+                        <td>@lesson.OrderNumber</td>
+                        <td>@lesson.Title</td>
+                        <td class="admin-actions">
+                            <a class="btn btn-outline btn-small" asp-area="Admin" asp-controller="Lessons" asp-action="Edit" asp-route-id="@lesson.LessonId">تعديل</a>
+                            <a class="btn btn-danger btn-small" asp-area="Admin" asp-controller="Lessons" asp-action="Delete" asp-route-id="@lesson.LessonId">حذف</a>
+                        </td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+    </div>
+}

@@ -1,0 +1,52 @@
+@using Web.BLL
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>@ViewData["Title"] | BaccaHub</title>
+    <link rel="stylesheet" href="~/css/style.css" asp-append-version="true" />
+</head>
+<body>
+    <header class="site-header">
+        <div class="container nav-wrap">
+            <a class="logo" asp-area="" asp-controller="Home" asp-action="Index"><span class="logo-mark">B</span> BaccaHub</a>
+            <button class="menu-toggle" aria-label="فتح القائمة" aria-expanded="false">☰</button>
+            <nav class="main-nav">
+                <a asp-area="Admin" asp-controller="Courses" asp-action="Index">الكورسات</a>
+                <a asp-area="Admin" asp-controller="Categories" asp-action="Index">التصنيفات</a>
+                <a asp-area="" asp-controller="Home" asp-action="Index">الموقع</a>
+            </nav>
+            <div class="nav-actions">
+                <form asp-area="" asp-controller="Account" asp-action="Logout" method="post">
+                    <button class="btn btn-primary btn-small" type="submit">تسجيل الخروج</button>
+                </form>
+            </div>
+        </div>
+    </header>
+
+    <main class="section admin-main">
+        <div class="container">
+            @if (TempData["SuccessMessage"] is string successMessage)
+            {
+                <p class="admin-notice admin-notice-success" role="status">@successMessage</p>
+            }
+            @if (TempData["ErrorMessage"] is string errorMessage)
+            {
+                <p class="admin-notice admin-notice-error" role="alert">@errorMessage</p>
+            }
+            @RenderBody()
+        </div>
+    </main>
+
+    <footer class="site-footer">
+        <div class="container footer-row">
+            <a class="logo" asp-area="" asp-controller="Home" asp-action="Index"><span class="logo-mark">B</span> BaccaHub</a>
+            <p>© 2026 BaccaHub. جميع الحقوق محفوظة.</p>
+        </div>
+    </footer>
+    <script src="~/lib/jquery/dist/jquery.min.js"></script>
+    <script src="~/js/script.js" asp-append-version="true"></script>
+    @await RenderSectionAsync("Scripts", required: false)
+</body>
+</html>

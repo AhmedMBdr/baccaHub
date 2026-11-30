@@ -1,0 +1,8 @@
+@{
+    var message = TempData["Message"] as string;
+    var messageType = TempData["MessageType"] as string;
+}
+@if (!string.IsNullOrWhiteSpace(message))
+{
+    <p class="form-message @(messageType == "success" ? "success" : "error")" role="@(messageType == "success" ? "status" : "alert")">@message</p>
+}

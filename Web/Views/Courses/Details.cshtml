@@ -1,0 +1,151 @@
+@using Web.ViewModel
+@model CourseDetailsViewModel
+@{
+    Layout = "_Layout";
+    ViewData["Title"] = Model.Title;
+}
+
+<main>
+    <section class="page-hero">
+        <div class="container">
+            <span class="eyebrow">تفاصيل الكورس</span>
+            <h1>@Model.Title</h1>
+            <p>@Model.CategoryName</p>
+        </div>
+    </section>
+    <section class="section">
+        <div class="container">
+            <partial name="_FlashMessage" />
+            <div class="details-layout">
+                <div class="details-main">
+                    <div class="course-cover cover-blue details-cover"><span>@Model.Title</span></div>
+                    <h2>عن الكورس</h2>
+                    @if (string.IsNullOrWhiteSpace(Model.Descripation))
+                    {
+                        <p class="body-copy">لا يوجد وصف لهذا الكورس حاليًا.</p>
+                    }
+                    else
+                    {
+                        <p class="body-copy">@Model.Descripation</p>
+                    }
+                    <h2>معلومات الكورس</h2>
+                    <ul class="check-list">
+                        <li>التصنيف: @Model.CategoryName</li>
+                        <li>عدد الدروس: @Model.Lessons.Count</li>
+                    </ul>
+                    <h2>محتوى الكورس</h2>
+                    @if (Model.Lessons.Count == 0)
+                    {
+                        <p class="empty-state">لا توجد دروس في هذا الكورس حاليًا.</p>
+                    }
+                    else
+                    {
+                        <div class="lesson-list">
+                            @foreach (var lesson in Model.Lessons)
+                            {
+                                <div>
+                                    <span>@lesson.OrderNumber.ToString("D2")</span>
+                                    @if (Model.IsEnrolled)
+                                    {
+                                        <p><a asp-controller="Lessons" asp-action="Details" asp-route-id="@lesson.LessonId">@lesson.Title</a></p>
+                                        @if (lesson.IsCompleted)
+                                        {
+                                            <small>تم إكمال الدرس</small>
+                                        }
+                                    }
+                                    else
+                                    {
+                                        <p>@lesson.Title</p>
+                                    }
+                                </div>
+                            }
+                        </div>
+                    }
+                </div>
+                <aside class="enroll-card">
+                    <span class="eyebrow">ابدأ التعلم</span>
+                    <h2>@Model.Title</h2>
+                    <p>@Model.CategoryName</p>
+                    <p>@Model.Lessons.Count درس</p>
+                    <hr />
+                    @if (Model.IsEnrolled)
+                    {
+                        <p class="form-message success">أنت مشترك بالفعل في هذا الكورس.</p>
+                        @if (Model.ContinueLessonId.HasValue)
+                        {
+                            <a class="btn btn-primary btn-full" asp-controller="Lessons" asp-action="Details" asp-route-id="@Model.ContinueLessonId.Value">تابع من حيث توقفت</a>
+                        }
+                        else
+                        {
+                            <p class="muted">لا توجد دروس في هذا الكورس حاليًا.</p>
+                        }
+                    }
+                    else if (User.Identity?.IsAuthenticated == true)
+                    {
+                        <form asp-controller="Courses" asp-action="Enroll" asp-route-id="@Model.CourseId" method="post">
+                            <button class="btn btn-primary btn-full" type="submit">اشترك مجانًا وابدأ التعلم</button>
+                        </form>
+                    }
+                    else
+                    {
+                        <a class="btn btn-primary btn-full" asp-controller="Account" asp-action="Login" asp-route-returnUrl="@Url.Action("Details", "Courses", new { id = Model.CourseId })">اشترك مجانًا وابدأ التعلم</a>
+                        <small class="muted">سجل الدخول أولًا لإتمام الاشتراك.</small>
+                    }
+                </aside>
+            </div>
+            <section class="course-reviews">
+                <h2>تقييمات الكورس</h2>
+                @if (Model.ReviewCount == 0)
+                {
+                    <p class="empty-state">لا توجد تقييمات لهذا الكورس بعد.</p>
+                }
+                else
+                {
+                    @if (Model.AverageRating.HasValue)
+                    {
+                        <div class="review-summary">
+                            <strong>@Model.AverageRating.Value.ToString("0.0", System.Globalization.CultureInfo.InvariantCulture)</strong>
+                            <span>متوسط التقييم من @Model.ReviewCount تقييم</span>
+                        </div>
+                    }
+                    <div class="review-list">
+                        @foreach (var review in Model.Reviews)
+                        {
+                            <article class="review-card">
+                                <div class="review-heading">
+                                    <strong>@review.ReviewerFullName</strong>
+                                    <span>@review.Rating / 5</span>
+                                    <time datetime="@review.CreatedAt.ToString("O")">@review.CreatedAt.ToString("d")</time>
+                                </div>
+                                @if (!string.IsNullOrWhiteSpace(review.Comment))
+                                {
+                                    <p dir="auto">@review.Comment</p>
+                                }
+                            </article>
+                        }
+                    </div>
+                }
+
+                @if (Model.ReviewForm is not null)
+                {
+                    <div class="review-form-card">
+                        <h3>شارك تقييمك للكورس</h3>
+                        <form asp-controller="Courses" asp-action="Review" asp-route-id="@Model.CourseId" method="post" class="review-form">
+                            <label for="reviewRating">التقييم</label>
+                            <select id="reviewRating" name="Rating" required>
+                                <option value="" selected="@(Model.ReviewForm.Rating == 0 ? "selected" : null)">اختر تقييمًا</option>
+                                @for (var rating = 1; rating <= 5; rating++)
+                                {
+                                    <option value="@rating" selected="@(Model.ReviewForm.Rating == rating ? "selected" : null)">@rating / 5</option>
+                                }
+                            </select>
+                            <label for="reviewComment">تعليق (اختياري)</label>
+                            <textarea id="reviewComment" name="Comment" maxlength="1000" rows="5" dir="auto">@Model.ReviewForm.Comment</textarea>
+                            <button class="btn btn-primary" type="submit">حفظ التقييم</button>
+                        </form>
+                    </div>
+                }
+            </section>
+        </div>
+    </section>
+</main>

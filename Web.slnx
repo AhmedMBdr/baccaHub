@@ -1,0 +1,5 @@
+<Solution>
+  <Project Path="Web.BLL/Web.BLL.csproj" Id="4caee186-c321-4b4d-b57b-5b10b1073e56" />
+  <Project Path="Web.DAL/Web.DAL.csproj" Id="7f3bc9f8-301a-4b95-8243-7d8fefe14909" />
+  <Project Path="Web/Web.csproj" />
+</Solution>

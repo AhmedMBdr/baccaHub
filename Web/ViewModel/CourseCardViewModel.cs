@@ -1,0 +1,14 @@
+namespace Web.ViewModel
+{
+    public class CourseCardViewModel
+    {
+        public int CourseId { get; set; }
+        public string Title { get; set; } = string.Empty;
+        public string? Descripation { get; set; }
+        public string? ImageURL { get; set; }
+        public int CategoryId { get; set; }
+        public string CategoryName { get; set; } = string.Empty;
+        public int LessonCount { get; set; }
+        public string CoverClass { get; set; } = string.Empty;
+    }
+}

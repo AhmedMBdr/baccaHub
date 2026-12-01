@@ -52,7 +52,7 @@ The solution (`Web.slnx`) follows a layered 3-tier architecture targeting `.NET 
 
 ### Entity-Relationship Diagram (Chen's Notation)
 
-![Entity-Relationship Diagram (Chen's Notation)](assets/chen-erd.svg)
+![Entity-Relationship Diagram (Chen's Notation)](assets/ERD.svg)
 
 ### Relational Schema (Referential Integrity)
 

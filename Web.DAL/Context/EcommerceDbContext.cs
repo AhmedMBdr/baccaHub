@@ -32,7 +32,10 @@ namespace Web.DAL.Context
         public DbSet<Enrollment> Enrollments { get; set; }
         public DbSet<LessonProgress> LessonProgresses { get; set; }
         public DbSet<Review> Reviews { get; set; }
-        public DbSet<Payment> Payments { get; set; }
+        public DbSet<Quiz> Quizzes { get; set; }
+        public DbSet<QuizQuestion> QuizQuestions { get; set; }
+        public DbSet<QuizAnswer> QuizAnswers { get; set; }
+        public DbSet<QuizAttempt> QuizAttempts { get; set; }
 
     }
 }

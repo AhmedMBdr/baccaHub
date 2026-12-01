@@ -7,6 +7,7 @@ using Web.DAL.Context;
 using Web.DAL.Entites;
 using Web.BLL.ServicesImplement;
 using Web.BLL;
+using Web.Infrastructure;
 namespace Web
 {
     public class Program
@@ -24,6 +25,9 @@ namespace Web
                 options.Password.RequiredLength = 8;
                 //options.Password.RequireNonAlphanumeric = false;
                 options.User.RequireUniqueEmail = true;
+                options.Lockout.MaxFailedAccessAttempts = 5;
+                options.Lockout.DefaultLockoutTimeSpan = TimeSpan.FromMinutes(5);
+                options.Lockout.AllowedForNewUsers = true;
 
 
 
@@ -40,8 +44,12 @@ namespace Web
             builder.Services.AddScoped<IEnrollmentService, EnrollmentService>();
             builder.Services.AddScoped<ILessonProgressService, LessonProgressService>();
             builder.Services.AddScoped<IReviewService, ReviewService>();
-            // Add services to the container.
-            builder.Services.AddControllersWithViews();
+            builder.Services.AddScoped<IQuizAdminService, QuizAdminService>();
+            builder.Services.AddScoped<IQuizService, QuizService>();
+            builder.Services.AddControllersWithViews(options => SecurityConfiguration.ConfigureMvcSecurity(options));
+            builder.Services.AddAntiforgery(options => options.HeaderName = "RequestVerificationToken");
+            builder.Services.AddHsts(SecurityConfiguration.ConfigureHsts);
+            builder.Services.AddRateLimiter(SecurityConfiguration.ConfigureRateLimiter);
 
             var app = builder.Build();
 
@@ -63,8 +71,11 @@ namespace Web
             if (!app.Environment.IsDevelopment())
             {
                 app.UseExceptionHandler("/Home/Error");
+                app.UseHsts();
             }
+            app.UseHttpsRedirection();
             app.UseRouting();
+            app.UseRateLimiter();
 
             app.UseAuthentication();
             app.UseAuthorization();

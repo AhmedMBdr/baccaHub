@@ -31,6 +31,7 @@ namespace Web.BLL.ServicesImplement
                     CourseId = lesson.CourseId,
                     Title = lesson.Title,
                     Content = lesson.Content,
+                    VideoUrl = YoutubeVideoUrl.ToEmbedUrl(lesson.VideoUrl),
                     OrderNumber = lesson.OrderNumber
                 })
                 .ToListAsync(cancellationToken);
@@ -47,6 +48,7 @@ namespace Web.BLL.ServicesImplement
                     CourseId = lesson.CourseId,
                     Title = lesson.Title,
                     Content = lesson.Content,
+                    VideoUrl = YoutubeVideoUrl.ToEmbedUrl(lesson.VideoUrl),
                     OrderNumber = lesson.OrderNumber
                 })
                 .FirstOrDefaultAsync(cancellationToken);
@@ -101,6 +103,7 @@ namespace Web.BLL.ServicesImplement
                     OrderNumber = item.OrderNumber,
                     Title = item.Title,
                     Content = item.Content,
+                    VideoUrl = YoutubeVideoUrl.ToEmbedUrl(item.VideoUrl),
                     CourseTitle = item.Course.Title
                 })
                 .FirstOrDefaultAsync(cancellationToken);
@@ -130,6 +133,10 @@ namespace Web.BLL.ServicesImplement
                     progress.Enrollment.UserId == userId &&
                     progress.Enrollment.CourseId == lesson.CourseId &&
                     progress.Lesson.CourseId == lesson.CourseId, cancellationToken);
+            lesson.HasQuiz = await _context.Quizzes.AsNoTracking().AnyAsync(quiz => quiz.LessonId == lessonId, cancellationToken);
+            lesson.QuizPassed = lesson.HasQuiz && await _context.QuizAttempts.AsNoTracking().AnyAsync(attempt =>
+                attempt.Quiz.LessonId == lessonId && attempt.Enrollment.UserId == userId &&
+                attempt.Enrollment.CourseId == lesson.CourseId && attempt.Passed, cancellationToken);
 
             return lesson;
         }
@@ -161,6 +168,12 @@ namespace Web.BLL.ServicesImplement
                 return new OperationResult(false, "الكورس غير موجود.");
             }
 
+            var videoUrl = YoutubeVideoUrl.ToEmbedUrl(dto.VideoUrl);
+            if (!string.IsNullOrWhiteSpace(dto.VideoUrl) && videoUrl is null)
+            {
+                return new OperationResult(false, "أدخل رابط فيديو YouTube صالحًا.");
+            }
+
             if (await OrderNumberExistsAsync(dto.CourseId, dto.OrderNumber, null, cancellationToken))
             {
                 return DuplicateOrderResult();
@@ -172,7 +185,7 @@ namespace Web.BLL.ServicesImplement
                 Title = dto.Title.Trim(),
                 Content = dto.Content,
                 OrderNumber = dto.OrderNumber,
-                VideoUrl = null
+                VideoUrl = videoUrl
             });
 
             try
@@ -211,6 +224,12 @@ namespace Web.BLL.ServicesImplement
                 return new OperationResult(false, "عنوان الدرس ومحتواه مطلوبان.");
             }
 
+            var videoUrl = YoutubeVideoUrl.ToEmbedUrl(dto.VideoUrl);
+            if (!string.IsNullOrWhiteSpace(dto.VideoUrl) && videoUrl is null)
+            {
+                return new OperationResult(false, "أدخل رابط فيديو YouTube صالحًا.");
+            }
+
             if (await OrderNumberExistsAsync(lesson.CourseId, dto.OrderNumber, id, cancellationToken))
             {
                 return DuplicateOrderResult();
@@ -218,6 +237,7 @@ namespace Web.BLL.ServicesImplement
 
             lesson.Title = dto.Title.Trim();
             lesson.Content = dto.Content;
+            lesson.VideoUrl = videoUrl;
             lesson.OrderNumber = dto.OrderNumber;
 
             try

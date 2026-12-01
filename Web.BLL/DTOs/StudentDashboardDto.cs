@@ -1,5 +1,7 @@
 namespace Web.BLL.DTOs
 {
+    public enum DashboardNextAction { None, ContinueLesson, TakeQuiz, CourseComplete }
+
     public class StudentDashboardDto
     {
         public int EnrolledCourseCount { get; set; }
@@ -17,5 +19,8 @@ namespace Web.BLL.DTOs
         public int CompletedLessonCount { get; set; }
         public decimal ProgressPercentage { get; set; }
         public int? ContinueLessonId { get; set; }
+        public int? NextLessonId { get; set; }
+        public string? NextLessonTitle { get; set; }
+        public DashboardNextAction NextAction { get; set; }
     }
 }

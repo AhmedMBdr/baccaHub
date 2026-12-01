@@ -15,9 +15,12 @@ namespace Web.BLL.DTOs
         public int OrderNumber { get; set; }
         public string Title { get; set; } = string.Empty;
         public string Content { get; set; } = string.Empty;
+        public string? VideoUrl { get; set; }
         public string CourseTitle { get; set; } = string.Empty;
         public int? PreviousLessonId { get; set; }
         public int? NextLessonId { get; set; }
         public bool IsCompleted { get; set; }
+        public bool HasQuiz { get; set; }
+        public bool QuizPassed { get; set; }
     }
 }

@@ -1,5 +1,7 @@
 ﻿using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Mvc.ModelBinding;
+using Microsoft.AspNetCore.RateLimiting;
+using Web.Infrastructure;
 using Web.BLL.DTOs;
 using Web.BLL.ServicesInterfaces;
 using Web.ViewModel;
@@ -22,8 +24,7 @@ namespace Web.Controllers
             return View();
         }
 
-        [HttpPost,ValidateAntiForgeryToken]
-
+        [HttpPost, ValidateAntiForgeryToken, EnableRateLimiting(SecurityConfiguration.AuthRateLimitPolicy)]
         public async Task<IActionResult> Register(RegisterViewModel model)
         {
             if (!ModelState.IsValid) return View(model);
@@ -48,7 +49,7 @@ namespace Web.Controllers
 
 
 
-        [HttpPost, ValidateAntiForgeryToken]
+        [HttpPost, ValidateAntiForgeryToken, EnableRateLimiting(SecurityConfiguration.AuthRateLimitPolicy)]
         public async Task<IActionResult> Login(LoginViewModel model, string? returnUrl = null)
         {
             if (!ModelState.IsValid) return View(model);

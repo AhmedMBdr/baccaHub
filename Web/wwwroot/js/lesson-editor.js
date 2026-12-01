@@ -35,7 +35,7 @@
         container.addEventListener("mousedown", function (event) {
             if (!(event.target instanceof Element)) return;
             if (event.target.closest("button")) event.preventDefault();
-            if (event.target.matches('[data-editor-action="text-color"], [data-editor-action="heading-color"]')) saveSelection();
+            if (event.target.matches('[data-editor-action="text-color"], [data-editor-action="heading-color"], [data-editor-action="link-color"]')) saveSelection();
         });
 
         container.addEventListener("click", function (event) {
@@ -109,6 +109,8 @@
                 applyTextColor(control.value);
             } else if (control.matches('[data-editor-action="heading-color"]')) {
                 applyHeadingColor(control.value);
+            } else if (control.matches('[data-editor-action="link-color"]')) {
+                applyLinkColor(control.value);
             } else if (control.matches('[data-editor-action="block"]')) {
                 runCommand("formatBlock", "<" + control.value + ">");
             }
@@ -190,6 +192,23 @@
             surface.focus();
             restoreSelection();
             setEditorStatus(container, "تم تغيير لون العنوان.");
+        }
+
+        function applyLinkColor(color) {
+            if (!/^#[0-9a-f]{6}$/i.test(color)) return;
+            const selection = currentSelection();
+            let node = selection && selection.anchorNode;
+            if (node && node.nodeType === Node.TEXT_NODE) node = node.parentElement;
+            const link = node && node.closest ? node.closest("a") : null;
+            if (!link || !surface.contains(link)) {
+                setEditorStatus(container, "ضع المؤشر داخل الرابط لتغيير لونه.");
+                return;
+            }
+
+            link.style.color = color;
+            surface.focus();
+            restoreSelection();
+            setEditorStatus(container, "تم تغيير لون الرابط.");
         }
 
         function selectedCell() {

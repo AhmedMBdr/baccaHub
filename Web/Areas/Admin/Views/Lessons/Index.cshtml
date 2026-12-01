@@ -9,7 +9,6 @@
         <h1>@Model.CourseTitle</h1>
     </div>
     <div class="admin-page-heading-actions">
-        <a class="btn btn-outline" asp-area="Admin" asp-controller="Lessons" asp-action="EditorDraft" asp-route-courseId="@Model.CourseId">تجربة محرر الدروس</a>
         <a class="btn btn-primary" asp-area="Admin" asp-controller="Lessons" asp-action="Create" asp-route-courseId="@Model.CourseId">إضافة درس</a>
     </div>
 </div>
@@ -35,6 +34,7 @@ else
                         <td>@lesson.Title</td>
                         <td class="admin-actions">
                             <a class="btn btn-outline btn-small" asp-area="Admin" asp-controller="Lessons" asp-action="Edit" asp-route-id="@lesson.LessonId">تعديل</a>
+                            <a class="btn btn-primary btn-small" asp-area="Admin" asp-controller="Quizzes" asp-action="Edit" asp-route-lessonId="@lesson.LessonId">إدارة الاختبار</a>
                             <a class="btn btn-danger btn-small" asp-area="Admin" asp-controller="Lessons" asp-action="Delete" asp-route-id="@lesson.LessonId">حذف</a>
                         </td>
                     </tr>

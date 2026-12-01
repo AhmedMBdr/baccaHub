@@ -20,6 +20,11 @@
             <span asp-validation-for="Content" class="field-validation-error"></span>
         </div>
         <div class="admin-field">
+            <label asp-for="VideoUrl">رابط فيديو YouTube (اختياري)</label>
+            <input asp-for="VideoUrl" type="url" placeholder="https://youtu.be/..." />
+            <span asp-validation-for="VideoUrl" class="field-validation-error"></span>
+        </div>
+        <div class="admin-field">
             <label asp-for="OrderNumber">رقم الترتيب</label>
             <input asp-for="OrderNumber" type="number" min="1" />
             <span asp-validation-for="OrderNumber" class="field-validation-error"></span>

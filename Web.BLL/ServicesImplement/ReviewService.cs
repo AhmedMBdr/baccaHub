@@ -18,23 +18,23 @@ namespace Web.BLL.ServicesImplement
             _logger = logger;
         }
 
-        public async Task<CourseReviewsDto> GetForCourseAsync(int courseId, string? userId, CancellationToken cancellationToken = default)
+        public async Task<CourseReviewsDto> GetForCourseAsync(int courseId, string? userId, int page, int pageSize, CancellationToken cancellationToken = default)
         {
+            (page, pageSize) = Paging.Normalize(page, pageSize);
             var reviewsQuery = _context.Reviews
                 .AsNoTracking()
                 .Where(review => review.CourseId == courseId && review.Course.IsPublished);
             var reviewCount = await reviewsQuery.CountAsync(cancellationToken);
-            if (reviewCount == 0)
-            {
-                return new CourseReviewsDto();
-            }
-
-            var averageRating = await reviewsQuery
+            decimal? averageRating = reviewCount == 0 ? null : await reviewsQuery
                 .Select(review => (decimal?)review.Rating)
                 .AverageAsync(cancellationToken);
-            var reviews = await reviewsQuery
+            var totalPages = (int)Math.Ceiling(reviewCount / (double)pageSize);
+            page = totalPages == 0 ? 1 : Math.Min(page, totalPages);
+            var reviewItems = await reviewsQuery
                 .OrderByDescending(review => review.CreatedAt)
                 .ThenByDescending(review => review.ReviewId)
+                .Skip((page - 1) * pageSize)
+                .Take(pageSize)
                 .Select(review => new CourseReviewDto
                 {
                     ReviewerFullName = review.User.FullName,
@@ -63,7 +63,7 @@ namespace Web.BLL.ServicesImplement
                     ? Math.Round(averageRating.Value, 1, MidpointRounding.AwayFromZero)
                     : null,
                 ReviewCount = reviewCount,
-                Reviews = reviews,
+                Reviews = new PagedResult<CourseReviewDto>(reviewItems, page, pageSize, reviewCount),
                 OwnReview = ownReview
             };
         }

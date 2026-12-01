@@ -4,7 +4,7 @@ namespace Web.BLL.DTOs
     {
         public decimal? AverageRating { get; set; }
         public int ReviewCount { get; set; }
-        public IReadOnlyList<CourseReviewDto> Reviews { get; set; } = Array.Empty<CourseReviewDto>();
+        public PagedResult<CourseReviewDto> Reviews { get; set; } = new(Array.Empty<CourseReviewDto>(), 1, Paging.DefaultPageSize, 0);
         public OwnCourseReviewDto? OwnReview { get; set; }
     }
 

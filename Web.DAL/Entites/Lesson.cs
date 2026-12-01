@@ -13,6 +13,7 @@ namespace Web.DAL.Entites
         public int OrderNumber { get; set; }
         public int CourseId { get; set; }
         public Course Course { get; set; }
+        public Quiz? Quiz { get; set; }
         public List<LessonProgress> LessonProgresses { get; set; } = new List<LessonProgress>();
 
     }

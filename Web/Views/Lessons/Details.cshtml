@@ -17,6 +17,12 @@
     <section class="section">
         <div class="container lesson-reader">
             <partial name="_FlashMessage" />
+            @if (!string.IsNullOrWhiteSpace(Model.VideoUrl))
+            {
+                <div class="lesson-video">
+                    <iframe src="@Model.VideoUrl" title="فيديو الدرس" loading="lazy" referrerpolicy="strict-origin-when-cross-origin" style="width:100%;aspect-ratio:16/9;border:0" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share" allowfullscreen></iframe>
+                </div>
+            }
             <article class="lesson-content">
                 @foreach (var segment in Model.Segments)
                 {
@@ -53,6 +59,10 @@
             @if (Model.IsCompleted)
             {
                 <p class="form-message success">تم إكمال الدرس.</p>
+            }
+            else if (Model.HasQuiz && !Model.QuizPassed)
+            {
+                <a class="btn btn-primary" asp-controller="Quizzes" asp-action="Take" asp-route-lessonId="@Model.LessonId">ابدأ اختبار الدرس</a>
             }
             else
             {

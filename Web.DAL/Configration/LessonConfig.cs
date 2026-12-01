@@ -27,7 +27,7 @@ namespace Web.DAL.Configration
 
                 HasForeignKey(c => c.CourseId).
 
-                OnDelete(DeleteBehavior.Restrict);
+                OnDelete(DeleteBehavior.Cascade);
             //يمنع وجود درسين بنفس الاسم
 
             builder.HasIndex(l => new { l.CourseId, l.OrderNumber })

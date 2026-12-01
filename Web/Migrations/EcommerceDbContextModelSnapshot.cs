@@ -200,10 +200,6 @@ namespace Web.Migrations
                         .HasMaxLength(100)
                         .HasColumnType("nvarchar(100)");
 
-                    b.Property<string>("InstructorId")
-                        .IsRequired()
-                        .HasColumnType("nvarchar(450)");
-
                     b.Property<bool>("IsPublished")
                         .HasColumnType("bit");
 
@@ -212,15 +208,9 @@ namespace Web.Migrations
                         .HasMaxLength(100)
                         .HasColumnType("nvarchar(100)");
 
-                    b.Property<decimal>("price")
-                        .HasPrecision(10, 3)
-                        .HasColumnType("decimal(10,3)");
-
                     b.HasKey("CourseId");
 
                     b.HasIndex("CategoryId");
-
-                    b.HasIndex("InstructorId");
 
                     b.ToTable("Courses", (string)null);
                 });
@@ -323,49 +313,122 @@ namespace Web.Migrations
                     b.ToTable("LessonProgresses", (string)null);
                 });
 
-            modelBuilder.Entity("Web.DAL.Entites.Payment", b =>
+            modelBuilder.Entity("Web.DAL.Entites.Quiz", b =>
                 {
-                    b.Property<int>("PaymentId")
+                    b.Property<int>("QuizId")
                         .ValueGeneratedOnAdd()
                         .HasColumnType("int");
 
-                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("PaymentId"));
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("QuizId"));
 
-                    b.Property<decimal>("Amount")
-                        .HasPrecision(10, 2)
-                        .HasColumnType("decimal(10,2)");
-
-                    b.Property<int>("CourseId")
+                    b.Property<int>("LessonId")
                         .HasColumnType("int");
 
-                    b.Property<DateTime>("PaymentDate")
+                    b.HasKey("QuizId");
+
+                    b.HasIndex("LessonId")
+                        .IsUnique();
+
+                    b.ToTable("Quizzes", (string)null);
+                });
+
+            modelBuilder.Entity("Web.DAL.Entites.QuizAnswer", b =>
+                {
+                    b.Property<int>("QuizAnswerId")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("QuizAnswerId"));
+
+                    b.Property<bool>("IsCorrect")
+                        .HasColumnType("bit");
+
+                    b.Property<int>("OrderNumber")
+                        .HasColumnType("int");
+
+                    b.Property<int>("QuizQuestionId")
+                        .HasColumnType("int");
+
+                    b.Property<string>("Text")
+                        .IsRequired()
+                        .HasMaxLength(500)
+                        .HasColumnType("nvarchar(500)");
+
+                    b.HasKey("QuizAnswerId");
+
+                    b.HasIndex("QuizQuestionId")
+                        .IsUnique()
+                        .HasFilter("[IsCorrect] = 1");
+
+                    b.HasIndex("QuizQuestionId", "OrderNumber")
+                        .IsUnique();
+
+                    b.ToTable("QuizAnswers", (string)null);
+                });
+
+            modelBuilder.Entity("Web.DAL.Entites.QuizAttempt", b =>
+                {
+                    b.Property<int>("QuizAttemptId")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("QuizAttemptId"));
+
+                    b.Property<DateTime>("AttemptedAt")
                         .HasColumnType("datetime2");
 
-                    b.Property<string>("PaymentMethod")
+                    b.Property<int>("CorrectCount")
+                        .HasColumnType("int");
+
+                    b.Property<int>("EnrollmentId")
+                        .HasColumnType("int");
+
+                    b.Property<bool>("Passed")
+                        .HasColumnType("bit");
+
+                    b.Property<int>("QuizId")
+                        .HasColumnType("int");
+
+                    b.Property<int>("ScorePercent")
+                        .HasColumnType("int");
+
+                    b.Property<int>("TotalCount")
+                        .HasColumnType("int");
+
+                    b.HasKey("QuizAttemptId");
+
+                    b.HasIndex("EnrollmentId");
+
+                    b.HasIndex("QuizId", "EnrollmentId");
+
+                    b.ToTable("QuizAttempts", (string)null);
+                });
+
+            modelBuilder.Entity("Web.DAL.Entites.QuizQuestion", b =>
+                {
+                    b.Property<int>("QuizQuestionId")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("QuizQuestionId"));
+
+                    b.Property<int>("OrderNumber")
+                        .HasColumnType("int");
+
+                    b.Property<int>("QuizId")
+                        .HasColumnType("int");
+
+                    b.Property<string>("Text")
                         .IsRequired()
-                        .HasMaxLength(50)
-                        .HasColumnType("nvarchar(50)");
+                        .HasMaxLength(1000)
+                        .HasColumnType("nvarchar(1000)");
 
-                    b.Property<string>("Status")
-                        .IsRequired()
-                        .HasMaxLength(20)
-                        .HasColumnType("nvarchar(20)");
+                    b.HasKey("QuizQuestionId");
 
-                    b.Property<string>("TransactionId")
-                        .HasMaxLength(200)
-                        .HasColumnType("nvarchar(200)");
+                    b.HasIndex("QuizId", "OrderNumber")
+                        .IsUnique();
 
-                    b.Property<string>("UserId")
-                        .IsRequired()
-                        .HasColumnType("nvarchar(450)");
-
-                    b.HasKey("PaymentId");
-
-                    b.HasIndex("CourseId");
-
-                    b.HasIndex("UserId");
-
-                    b.ToTable("Payments", (string)null);
+                    b.ToTable("QuizQuestions", (string)null);
                 });
 
             modelBuilder.Entity("Web.DAL.Entites.Review", b =>
@@ -542,15 +605,7 @@ namespace Web.Migrations
                         .OnDelete(DeleteBehavior.Restrict)
                         .IsRequired();
 
-                    b.HasOne("Web.DAL.Entites.User", "Instructor")
-                        .WithMany("Courses")
-                        .HasForeignKey("InstructorId")
-                        .OnDelete(DeleteBehavior.Restrict)
-                        .IsRequired();
-
                     b.Navigation("Category");
-
-                    b.Navigation("Instructor");
                 });
 
             modelBuilder.Entity("Web.DAL.Entites.Enrollment", b =>
@@ -577,7 +632,7 @@ namespace Web.Migrations
                     b.HasOne("Web.DAL.Entites.Course", "Course")
                         .WithMany("Lessons")
                         .HasForeignKey("CourseId")
-                        .OnDelete(DeleteBehavior.Restrict)
+                        .OnDelete(DeleteBehavior.Cascade)
                         .IsRequired();
 
                     b.Navigation("Course");
@@ -602,23 +657,56 @@ namespace Web.Migrations
                     b.Navigation("Lesson");
                 });
 
-            modelBuilder.Entity("Web.DAL.Entites.Payment", b =>
+            modelBuilder.Entity("Web.DAL.Entites.Quiz", b =>
                 {
-                    b.HasOne("Web.DAL.Entites.Course", "Course")
-                        .WithMany("Payments")
-                        .HasForeignKey("CourseId")
+                    b.HasOne("Web.DAL.Entites.Lesson", "Lesson")
+                        .WithOne("Quiz")
+                        .HasForeignKey("Web.DAL.Entites.Quiz", "LessonId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.Navigation("Lesson");
+                });
+
+            modelBuilder.Entity("Web.DAL.Entites.QuizAnswer", b =>
+                {
+                    b.HasOne("Web.DAL.Entites.QuizQuestion", "Question")
+                        .WithMany("Answers")
+                        .HasForeignKey("QuizQuestionId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.Navigation("Question");
+                });
+
+            modelBuilder.Entity("Web.DAL.Entites.QuizAttempt", b =>
+                {
+                    b.HasOne("Web.DAL.Entites.Enrollment", "Enrollment")
+                        .WithMany("QuizAttempts")
+                        .HasForeignKey("EnrollmentId")
                         .OnDelete(DeleteBehavior.Restrict)
                         .IsRequired();
 
-                    b.HasOne("Web.DAL.Entites.User", "User")
-                        .WithMany("Payments")
-                        .HasForeignKey("UserId")
+                    b.HasOne("Web.DAL.Entites.Quiz", "Quiz")
+                        .WithMany()
+                        .HasForeignKey("QuizId")
                         .OnDelete(DeleteBehavior.Restrict)
                         .IsRequired();
 
-                    b.Navigation("Course");
+                    b.Navigation("Enrollment");
 
-                    b.Navigation("User");
+                    b.Navigation("Quiz");
+                });
+
+            modelBuilder.Entity("Web.DAL.Entites.QuizQuestion", b =>
+                {
+                    b.HasOne("Web.DAL.Entites.Quiz", "Quiz")
+                        .WithMany("Questions")
+                        .HasForeignKey("QuizId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.Navigation("Quiz");
                 });
 
             modelBuilder.Entity("Web.DAL.Entites.Review", b =>
@@ -651,28 +739,36 @@ namespace Web.Migrations
 
                     b.Navigation("Lessons");
 
-                    b.Navigation("Payments");
-
                     b.Navigation("Reviews");
                 });
 
             modelBuilder.Entity("Web.DAL.Entites.Enrollment", b =>
                 {
                     b.Navigation("LessonProgresses");
+
+                    b.Navigation("QuizAttempts");
                 });
 
             modelBuilder.Entity("Web.DAL.Entites.Lesson", b =>
                 {
                     b.Navigation("LessonProgresses");
+
+                    b.Navigation("Quiz");
+                });
+
+            modelBuilder.Entity("Web.DAL.Entites.Quiz", b =>
+                {
+                    b.Navigation("Questions");
+                });
+
+            modelBuilder.Entity("Web.DAL.Entites.QuizQuestion", b =>
+                {
+                    b.Navigation("Answers");
                 });
 
             modelBuilder.Entity("Web.DAL.Entites.User", b =>
                 {
-                    b.Navigation("Courses");
-
                     b.Navigation("Enrollments");
-
-                    b.Navigation("Payments");
 
                     b.Navigation("Reviews");
                 });

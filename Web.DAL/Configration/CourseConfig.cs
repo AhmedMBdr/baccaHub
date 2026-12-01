@@ -19,8 +19,6 @@ namespace Web.DAL.Configration
 
             builder.Property(c => c.ImageURL).HasMaxLength(100);
 
-            builder.Property(c => c.price).IsRequired().HasPrecision(10, 3);
-
             builder.Property(c => c.CreatedAt).IsRequired();
 
             //Relation
@@ -28,12 +26,6 @@ namespace Web.DAL.Configration
             builder.HasOne(c => c.Category).
                 WithMany(a => a.Courses).
                 HasForeignKey(b => b.CategoryId).
-                OnDelete(DeleteBehavior.Restrict);
-            //Relation
-
-            builder.HasOne(c => c.Instructor).
-                WithMany(c => c.Courses).
-                HasForeignKey(c => c.InstructorId).
                 OnDelete(DeleteBehavior.Restrict);
 
 

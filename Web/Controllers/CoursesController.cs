@@ -28,17 +28,17 @@ namespace Web.Controllers
             _reviewService = reviewService;
         }
 
-        public async Task<IActionResult> Index(int? categoryId, CancellationToken cancellationToken)
+        public async Task<IActionResult> Index(string? q, int? categoryId, int page = 1, int pageSize = 12, CancellationToken cancellationToken = default)
         {
             var categoryDtos = await _categoryService.GetAllAsync(cancellationToken);
-            var courseDtos = await _courseService.GetCatalogAsync(cancellationToken);
-            var selectedCategoryId = categoryDtos.Any(category => category.CategoryId == categoryId)
-                ? categoryId
-                : null;
+            var selectedCategoryId = categoryDtos.Any(category => category.CategoryId == categoryId) ? categoryId : null;
+            q = q?.Trim();
+            if (q?.Length > 100) q = q[..100];
+            var result = await _courseService.SearchPublishedAsync(q, selectedCategoryId, page, pageSize, cancellationToken);
             var iconClasses = new[] { "purple", "blue", "orange", "green" };
             var coverClasses = new[] { "cover-purple", "cover-blue", "cover-orange", "cover-green", "cover-dark", "cover-pink" };
 
-            var model = new CoursesIndexViewModel
+            return View(new CoursesIndexViewModel
             {
                 Categories = categoryDtos.Select(category => new CategoryViewModel
                 {
@@ -47,7 +47,7 @@ namespace Web.Controllers
                     Descripation = category.Descripation,
                     IconClass = iconClasses[category.CategoryId % iconClasses.Length]
                 }).ToList(),
-                Courses = courseDtos.Select(course => new CourseCardViewModel
+                Courses = result.Items.Select(course => new CourseCardViewModel
                 {
                     CourseId = course.CourseId,
                     Title = course.Title,
@@ -56,17 +56,24 @@ namespace Web.Controllers
                     CategoryId = course.CategoryId,
                     CategoryName = course.CategoryName,
                     LessonCount = course.LessonCount,
+                    AverageRating = course.AverageRating,
+                    ReviewCount = course.ReviewCount,
                     CoverClass = coverClasses[Math.Abs(course.CourseId % coverClasses.Length)]
                 }).ToList(),
                 SelectedCategoryId = selectedCategoryId,
-                HasVisibleCourses = courseDtos.Any(course => !selectedCategoryId.HasValue || course.CategoryId == selectedCategoryId.Value)
-            };
-
-            return View(model);
+                SearchQuery = q,
+                Page = result.Page,
+                PageSize = result.PageSize,
+                TotalCount = result.TotalCount,
+                TotalPages = result.TotalPages,
+                HasPrevious = result.HasPrevious,
+                HasNext = result.HasNext,
+                HasVisibleCourses = result.TotalCount > 0
+            });
         }
 
         [HttpGet]
-        public async Task<IActionResult> Details(int? id, CancellationToken cancellationToken)
+        public async Task<IActionResult> Details(int? id, int reviewPage = 1, int pageSize = 12, CancellationToken cancellationToken = default)
         {
             if (!id.HasValue)
             {
@@ -94,16 +101,21 @@ namespace Web.Controllers
             };
 
             var userId = User.FindFirstValue(ClaimTypes.NameIdentifier);
-            var reviews = await _reviewService.GetForCourseAsync(course.CourseId, userId, cancellationToken);
+            var reviews = await _reviewService.GetForCourseAsync(course.CourseId, userId, reviewPage, pageSize, cancellationToken);
             model.AverageRating = reviews.AverageRating;
             model.ReviewCount = reviews.ReviewCount;
-            model.Reviews = reviews.Reviews.Select(review => new CourseDetailsReviewViewModel
+            model.Reviews = reviews.Reviews.Items.Select(review => new CourseDetailsReviewViewModel
             {
                 ReviewerFullName = review.ReviewerFullName,
                 Rating = review.Rating,
                 Comment = review.Comment,
                 CreatedAt = review.CreatedAt
             }).ToList();
+            model.ReviewPage = reviews.Reviews.Page;
+            model.ReviewPageSize = reviews.Reviews.PageSize;
+            model.ReviewTotalPages = reviews.Reviews.TotalPages;
+            model.ReviewHasPrevious = reviews.Reviews.HasPrevious;
+            model.ReviewHasNext = reviews.Reviews.HasNext;
 
             if (!string.IsNullOrWhiteSpace(userId))
             {
@@ -133,7 +145,7 @@ namespace Web.Controllers
             return View(model);
         }
 
-        [Authorize]
+        [Authorize(Roles = Web.BLL.AppRoles.Student)]
         [HttpPost, ValidateAntiForgeryToken]
         public async Task<IActionResult> Enroll(int id, CancellationToken cancellationToken)
         {
@@ -155,7 +167,7 @@ namespace Web.Controllers
             return RedirectToAction(nameof(Details), new { id });
         }
 
-        [Authorize]
+        [Authorize(Roles = Web.BLL.AppRoles.Student)]
         [HttpPost, ValidateAntiForgeryToken]
         public async Task<IActionResult> Review(int id, CourseReviewFormViewModel model, CancellationToken cancellationToken)
         {

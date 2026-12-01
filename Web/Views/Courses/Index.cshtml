@@ -15,20 +15,21 @@
     <section class="section">
         <div class="container">
             <partial name="_FlashMessage" />
-            <div class="catalog-tools">
-                <input class="search-input" id="courseSearch" type="search" placeholder="ابحث عن كورس...">
-                <select id="courseCategory" class="select-input">
-                    <option value="all" selected="@(Model.SelectedCategoryId is null)">كل المجالات</option>
+            <form asp-controller="Courses" asp-action="Index" method="get" class="catalog-tools">
+                <input class="search-input" name="q" type="search" maxlength="100" value="@Model.SearchQuery" placeholder="ابحث عن كورس..." aria-label="ابحث في الكورسات">
+                <select name="categoryId" class="select-input" aria-label="التصنيف">
+                    <option value="">كل المجالات</option>
                     @foreach (var category in Model.Categories)
                     {
                         <option value="@category.CategoryId" selected="@(Model.SelectedCategoryId == category.CategoryId)">@category.CategoryName</option>
                     }
                 </select>
-            </div>
+                <button class="btn btn-primary" type="submit">بحث</button>
+            </form>
             <div class="course-grid" id="courseList">
                 @foreach (var course in Model.Courses)
                 {
-                    <article class="course-card" data-category="@course.CategoryId" data-title="@course.Title" hidden="@(Model.SelectedCategoryId.HasValue && course.CategoryId != Model.SelectedCategoryId.Value)">
+                    <article class="course-card">
                         <div class="course-cover @course.CoverClass">
                             @if (!string.IsNullOrWhiteSpace(course.ImageURL))
                             {
@@ -43,12 +44,28 @@
                             <div class="course-meta"><span>@course.CategoryName</span><span>⌛ @course.LessonCount درس</span></div>
                             <h3>@course.Title</h3>
                             <p>@course.Descripation</p>
+                            <p class="course-rating">@(course.AverageRating.HasValue ? $"★ {course.AverageRating.Value:0.0} ({course.ReviewCount} تقييم)" : "لا توجد تقييمات بعد")</p>
                             <div class="course-footer"><strong>مجاني</strong><a asp-controller="Courses" asp-action="Details" asp-route-id="@course.CourseId">التفاصيل ←</a></div>
                         </div>
                     </article>
                 }
             </div>
-            <p class="empty-state" id="noCourses" hidden="@Model.HasVisibleCourses">لا توجد كورسات متاحة أو مطابقة لاختيارك.</p>
+            @if (!Model.HasVisibleCourses)
+            {
+                <p class="empty-state">لا توجد كورسات متاحة أو مطابقة لاختيارك.</p>
+            }
+            else
+            {
+                <p class="admin-help">عرض @((Model.Page - 1) * Model.PageSize + 1)–@Math.Min(Model.Page * Model.PageSize, Model.TotalCount) من @Model.TotalCount كورس.</p>
+                @if (Model.TotalPages > 1)
+                {
+                    <nav class="catalog-pagination" aria-label="صفحات الكورسات">
+                        @if (Model.HasPrevious) { <a class="btn btn-light" asp-route-q="@Model.SearchQuery" asp-route-categoryId="@Model.SelectedCategoryId" asp-route-page="@(Model.Page - 1)">السابق</a> }
+                        <span>الصفحة @Model.Page من @Model.TotalPages</span>
+                        @if (Model.HasNext) { <a class="btn btn-light" asp-route-q="@Model.SearchQuery" asp-route-categoryId="@Model.SelectedCategoryId" asp-route-page="@(Model.Page + 1)">التالي</a> }
+                    </nav>
+                }
+            }
         </div>
     </section>
 </main>

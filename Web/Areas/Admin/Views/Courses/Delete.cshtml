@@ -11,7 +11,7 @@
         <dt>التصنيف</dt><dd>@Model.CategoryName</dd>
         <dt>الحالة</dt><dd>@(Model.IsPublished ? "منشور" : "مسودة")</dd>
     </dl>
-    <p class="admin-warning">لا يمكن حذف كورس مرتبط بدروس أو تسجيلات أو مراجعات أو مدفوعات. يمكنك إلغاء نشره لإخفائه.</p>
+    <p class="admin-warning">سيؤدي الحذف إلى إزالة الدروس والاختبارات ومحاولاتها، واشتراكات الطلاب وتقدمهم ومراجعاتهم نهائيًا.</p>
     <form asp-area="Admin" asp-controller="Courses" asp-action="Delete" asp-route-id="@Model.CourseId" method="post" class="admin-form">
         <div class="admin-form-actions">
             <button class="btn btn-danger" type="submit">تأكيد الحذف</button>

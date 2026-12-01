@@ -41,13 +41,6 @@ namespace Web.Areas.Admin.Controllers
         }
 
         [HttpGet]
-        public IActionResult EditorDraft(int? courseId)
-        {
-            ViewData["CourseId"] = courseId;
-            return View();
-        }
-
-        [HttpGet]
         public async Task<IActionResult> Create(int courseId, CancellationToken cancellationToken)
         {
             var course = await _courseService.GetForEditAsync(courseId, cancellationToken);
@@ -224,6 +217,7 @@ namespace Web.Areas.Admin.Controllers
                 CourseTitle = courseTitle,
                 Title = dto.Title,
                 Content = dto.Content,
+                VideoUrl = dto.VideoUrl,
                 OrderNumber = dto.OrderNumber
             };
         }
@@ -236,6 +230,7 @@ namespace Web.Areas.Admin.Controllers
                 CourseId = courseId,
                 Title = model.Title,
                 Content = model.Content,
+                VideoUrl = model.VideoUrl,
                 OrderNumber = model.OrderNumber
             };
         }

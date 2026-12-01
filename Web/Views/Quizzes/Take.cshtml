@@ -1,0 +1,39 @@
+@model Web.BLL.DTOs.QuizTakeDto
+@{
+    Layout = "_Layout";
+    ViewData["Title"] = "اختبار " + Model.LessonTitle;
+}
+
+<main>
+    <section class="page-hero">
+        <div class="container">
+            <a class="text-link" asp-controller="Lessons" asp-action="Details" asp-route-id="@Model.LessonId">العودة إلى الدرس</a>
+            <span class="eyebrow">اختبار الدرس</span>
+            <h1>@Model.LessonTitle</h1>
+            <p>درجة النجاح المطلوبة: @Model.PassingPercent٪</p>
+        </div>
+    </section>
+    <section class="section">
+        <div class="container">
+            <partial name="_FlashMessage" />
+            <form asp-controller="Quizzes" asp-action="Submit" method="post" class="quiz-form">
+                <input type="hidden" name="LessonId" value="@Model.LessonId" />
+                @for (var index = 0; index < Model.Questions.Count; index++)
+                {
+                    var question = Model.Questions[index];
+                    <fieldset class="quiz-question">
+                        <legend>@(index + 1). @question.Text</legend>
+                        @foreach (var answer in question.Answers)
+                        {
+                            <label class="quiz-choice">
+                                <input type="radio" name="Selected[@question.QuestionId]" value="@answer.AnswerId" />
+                                <span>@answer.Text</span>
+                            </label>
+                        }
+                    </fieldset>
+                }
+                <button class="btn btn-primary" type="submit">إرسال الإجابات</button>
+            </form>
+        </div>
+    </section>
+</main>

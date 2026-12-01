@@ -1,4 +1,4 @@
-@model IReadOnlyList<AdminCourseViewModel>
+@model Web.ViewModel.AdminCoursesIndexViewModel
 @{
     ViewData["Title"] = "إدارة الكورسات";
 }
@@ -11,7 +11,7 @@
     <a class="btn btn-primary" asp-area="Admin" asp-controller="Courses" asp-action="Create">إضافة كورس</a>
 </div>
 
-@if (Model.Count == 0)
+@if (Model.Courses.Count == 0)
 {
     <p class="admin-empty">لا توجد كورسات حالياً.</p>
 }
@@ -23,7 +23,7 @@ else
                 <tr><th>الكورس</th><th>التصنيف</th><th>الدروس</th><th>الحالة</th><th>الإجراءات</th></tr>
             </thead>
             <tbody>
-                @foreach (var course in Model)
+                @foreach (var course in Model.Courses)
                 {
                     <tr>
                         <td>@course.Title</td>
@@ -61,6 +61,15 @@ else
             </tbody>
         </table>
     </div>
+    <p class="admin-help">عرض @Model.Courses.Count من @Model.TotalCount كورس.</p>
+    @if (Model.TotalPages > 1)
+    {
+        <nav aria-label="صفحات الكورسات">
+            @if (Model.HasPrevious) { <a class="btn btn-light" asp-area="Admin" asp-controller="Courses" asp-action="Index" asp-route-page="@(Model.Page - 1)">السابق</a> }
+            <span>الصفحة @Model.Page من @Model.TotalPages</span>
+            @if (Model.HasNext) { <a class="btn btn-light" asp-area="Admin" asp-controller="Courses" asp-action="Index" asp-route-page="@(Model.Page + 1)">التالي</a> }
+        </nav>
+    }
 }
 
 @section Scripts {

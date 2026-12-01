@@ -1,4 +1,5 @@
 using Microsoft.EntityFrameworkCore;
+using Microsoft.Extensions.Logging;
 using Web.BLL.DTOs;
 using Web.BLL.ServicesInterfaces;
 using Web.DAL.Context;
@@ -9,10 +10,12 @@ namespace Web.BLL.ServicesImplement
     public class CourseService : ICourseService
     {
         private readonly EcommerceDbContext _context;
+        private readonly ILogger<CourseService> _logger;
 
-        public CourseService(EcommerceDbContext context)
+        public CourseService(EcommerceDbContext context, ILogger<CourseService> logger)
         {
             _context = context;
+            _logger = logger;
         }
 
         public async Task<IReadOnlyList<CourseDto>> GetCatalogAsync(CancellationToken cancellationToken = default)
@@ -22,6 +25,42 @@ namespace Web.BLL.ServicesImplement
                 .Where(course => course.IsPublished))
                 .OrderBy(course => course.CourseId)
                 .ToListAsync(cancellationToken);
+        }
+
+        public async Task<PagedResult<CourseDto>> SearchPublishedAsync(string? query, int? categoryId, int page, int pageSize, CancellationToken cancellationToken = default)
+        {
+            (page, pageSize) = Paging.Normalize(page, pageSize);
+            query = query?.Trim();
+            if (query?.Length > 100)
+            {
+                query = query[..100];
+            }
+
+            var courses = _context.Courses.AsNoTracking().Where(course => course.IsPublished);
+            if (categoryId.HasValue)
+            {
+                courses = courses.Where(course => course.CategoryId == categoryId.Value);
+            }
+
+            if (!string.IsNullOrWhiteSpace(query))
+            {
+                var pattern = LikePattern.Contains(query.ToLowerInvariant());
+                courses = courses.Where(course =>
+                    EF.Functions.Like(course.Title.ToLower(), pattern, "\\") ||
+                    (course.Descripation != null && EF.Functions.Like(course.Descripation.ToLower(), pattern, "\\")) ||
+                    EF.Functions.Like(course.Category.CategoryName.ToLower(), pattern, "\\"));
+            }
+
+            var totalCount = await courses.CountAsync(cancellationToken);
+            var totalPages = (int)Math.Ceiling(totalCount / (double)pageSize);
+            page = totalPages == 0 ? 1 : Math.Min(page, totalPages);
+            var items = await ProjectCourses(courses)
+                .OrderByDescending(course => course.CreatedAt)
+                .ThenByDescending(course => course.CourseId)
+                .Skip((page - 1) * pageSize)
+                .Take(pageSize)
+                .ToListAsync(cancellationToken);
+            return new PagedResult<CourseDto>(items, page, pageSize, totalCount);
         }
 
         public async Task<CourseDetailsDto?> GetDetailsAsync(int courseId, CancellationToken cancellationToken = default)
@@ -48,11 +87,19 @@ namespace Web.BLL.ServicesImplement
                 .FirstOrDefaultAsync(cancellationToken);
         }
 
-        public async Task<IReadOnlyList<CourseDto>> GetAllForAdminAsync(CancellationToken cancellationToken = default)
+        public async Task<PagedResult<CourseDto>> GetAllForAdminAsync(int page, int pageSize, CancellationToken cancellationToken = default)
         {
-            return await ProjectCourses(_context.Courses.AsNoTracking())
-                .OrderBy(course => course.CourseId)
+            (page, pageSize) = Paging.Normalize(page, pageSize);
+            var courses = _context.Courses.AsNoTracking();
+            var totalCount = await courses.CountAsync(cancellationToken);
+            var totalPages = (int)Math.Ceiling(totalCount / (double)pageSize);
+            page = totalPages == 0 ? 1 : Math.Min(page, totalPages);
+            var items = await ProjectCourses(courses)
+                .OrderByDescending(course => course.CourseId)
+                .Skip((page - 1) * pageSize)
+                .Take(pageSize)
                 .ToListAsync(cancellationToken);
+            return new PagedResult<CourseDto>(items, page, pageSize, totalCount);
         }
 
         public async Task<CourseDto?> GetForEditAsync(int id, CancellationToken cancellationToken = default)
@@ -61,13 +108,8 @@ namespace Web.BLL.ServicesImplement
                 .FirstOrDefaultAsync(cancellationToken);
         }
 
-        public async Task<OperationResult> CreateAsync(CourseDto dto, string instructorId, CancellationToken cancellationToken = default)
+        public async Task<OperationResult> CreateAsync(CourseDto dto, CancellationToken cancellationToken = default)
         {
-            if (string.IsNullOrWhiteSpace(instructorId))
-            {
-                return new OperationResult(false, "تعذر تحديد حساب المدير الحالي.");
-            }
-
             if (!await _context.Categories.AnyAsync(category => category.CategoryId == dto.CategoryId, cancellationToken))
             {
                 return new OperationResult(false, "التصنيف المحدد غير موجود.");
@@ -79,9 +121,7 @@ namespace Web.BLL.ServicesImplement
                 Descripation = dto.Descripation?.Trim(),
                 ImageURL = NormalizeOptionalText(dto.ImageURL),
                 CategoryId = dto.CategoryId,
-                InstructorId = instructorId,
                 CreatedAt = DateTime.UtcNow,
-                price = 0m,
                 IsPublished = false
             });
             await _context.SaveChangesAsync(cancellationToken);
@@ -130,24 +170,36 @@ namespace Web.BLL.ServicesImplement
                 return new OperationResult(false, "الكورس غير موجود.");
             }
 
-            var hasLessons = await _context.Lessons.AnyAsync(lesson => lesson.CourseId == id, cancellationToken);
-            var hasEnrollments = await _context.Enrollments.AnyAsync(enrollment => enrollment.CourseId == id, cancellationToken);
-            var hasReviews = await _context.Reviews.AnyAsync(review => review.CourseId == id, cancellationToken);
-            var hasPayments = await _context.Payments.AnyAsync(payment => payment.CourseId == id, cancellationToken);
-            if (hasLessons || hasEnrollments || hasReviews || hasPayments)
-            {
-                return new OperationResult(false, "لا يمكن حذف كورس مرتبط بدروس أو سجلات؛ يمكنك إلغاء نشره لإخفائه.");
-            }
+            var lessonIds = await _context.Lessons.Where(lesson => lesson.CourseId == id)
+                .Select(lesson => lesson.LessonId).ToListAsync(cancellationToken);
+            var enrollmentIds = await _context.Enrollments.Where(enrollment => enrollment.CourseId == id)
+                .Select(enrollment => enrollment.EnrollmentId).ToListAsync(cancellationToken);
 
+            var attempts = await _context.QuizAttempts.Where(attempt =>
+                enrollmentIds.Contains(attempt.EnrollmentId) || attempt.Quiz.Lesson.CourseId == id).ToListAsync(cancellationToken);
+            var progress = await _context.LessonProgresses.Where(item =>
+                lessonIds.Contains(item.LessonId) || enrollmentIds.Contains(item.EnrollmentId)).ToListAsync(cancellationToken);
+            var reviews = await _context.Reviews.Where(review => review.CourseId == id).ToListAsync(cancellationToken);
+            var enrollments = await _context.Enrollments.Where(enrollment => enrollment.CourseId == id).ToListAsync(cancellationToken);
+            var lessons = await _context.Lessons.Where(lesson => lesson.CourseId == id).ToListAsync(cancellationToken);
+
+            await using var transaction = await _context.Database.BeginTransactionAsync(cancellationToken);
+            _context.QuizAttempts.RemoveRange(attempts);
+            _context.LessonProgresses.RemoveRange(progress);
+            _context.Reviews.RemoveRange(reviews);
+            _context.Enrollments.RemoveRange(enrollments);
+            _context.Lessons.RemoveRange(lessons);
             _context.Courses.Remove(course);
             try
             {
                 await _context.SaveChangesAsync(cancellationToken);
+                await transaction.CommitAsync(cancellationToken);
                 return new OperationResult(true, null);
             }
-            catch (DbUpdateException)
+            catch (DbUpdateException exception)
             {
-                return new OperationResult(false, "لا يمكن حذف كورس مرتبط بسجلات؛ يمكنك إلغاء نشره لإخفائه.");
+                _logger.LogError(exception, "Deleting course {CourseId} and its related records failed.", id);
+                return new OperationResult(false, "تعذر حذف الكورس وبياناته المرتبطة. حاول مرة أخرى.");
             }
         }
 
@@ -162,6 +214,9 @@ namespace Web.BLL.ServicesImplement
                 CategoryId = course.CategoryId,
                 CategoryName = course.Category.CategoryName,
                 LessonCount = course.Lessons.Count(),
+                AverageRating = course.Reviews.Where(review => review.Course.IsPublished).Select(review => (decimal?)review.Rating).Average(),
+                ReviewCount = course.Reviews.Count(review => review.Course.IsPublished),
+                CreatedAt = course.CreatedAt,
                 IsPublished = course.IsPublished
             });
         }

@@ -38,11 +38,23 @@
                             <h3>@course.Title</h3>
                             <p>@course.CompletedLessonCount من @course.LessonCount درس مكتمل</p>
                             <div class="progress-track"><span style="width:@course.ProgressWidth"></span></div>
+                            @if (course.NextLessonTitle is not null)
+                            {
+                                <small>الخطوة التالية: @course.NextLessonTitle</small>
+                            }
                         </div>
                         <strong>@course.ProgressPercentage.ToString("0.#")%</strong>
-                        @if (course.ContinueLessonId.HasValue)
+                        @if (course.NextAction == Web.BLL.DTOs.DashboardNextAction.TakeQuiz && course.NextLessonId.HasValue)
                         {
-                            <a class="btn btn-primary btn-small" asp-controller="Lessons" asp-action="Details" asp-route-id="@course.ContinueLessonId.Value">استكمل</a>
+                            <a class="btn btn-primary btn-small" asp-controller="Quizzes" asp-action="Take" asp-route-lessonId="@course.NextLessonId.Value">ابدأ الاختبار</a>
+                        }
+                        else if (course.NextAction == Web.BLL.DTOs.DashboardNextAction.ContinueLesson && course.NextLessonId.HasValue)
+                        {
+                            <a class="btn btn-primary btn-small" asp-controller="Lessons" asp-action="Details" asp-route-id="@course.NextLessonId.Value">استكمل</a>
+                        }
+                        else if (course.NextAction == Web.BLL.DTOs.DashboardNextAction.CourseComplete)
+                        {
+                            <a class="btn btn-outline btn-small" asp-controller="Courses" asp-action="Details" asp-route-id="@course.CourseId">عرض الكورس</a>
                         }
                         else
                         {

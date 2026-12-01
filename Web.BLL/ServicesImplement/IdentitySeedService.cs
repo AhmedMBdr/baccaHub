@@ -25,6 +25,7 @@ namespace Web.BLL.ServicesImplement
         {
             await EnsureRoleAsync(AppRoles.Admin);
             await EnsureRoleAsync(AppRoles.Student);
+            await RemoveLegacyInstructorRoleAsync();
 
             if (string.IsNullOrWhiteSpace(email) || string.IsNullOrWhiteSpace(password))
             {
@@ -68,6 +69,43 @@ namespace Web.BLL.ServicesImplement
                 {
                     LogIdentityErrors("deleting the seed user after role assignment failed", deleteResult);
                 }
+            }
+        }
+
+        private async Task RemoveLegacyInstructorRoleAsync()
+        {
+            const string legacyRole = "Instructor";
+            if (!await _roleManager.RoleExistsAsync(legacyRole))
+            {
+                return;
+            }
+
+            foreach (var user in await _userManager.GetUsersInRoleAsync(legacyRole))
+            {
+                var removeResult = await _userManager.RemoveFromRoleAsync(user, legacyRole);
+                if (!removeResult.Succeeded)
+                {
+                    LogIdentityErrors("removing the legacy Instructor role", removeResult);
+                    throw new InvalidOperationException("Legacy Instructor role cleanup failed.");
+                }
+
+                if (!await _userManager.IsInRoleAsync(user, AppRoles.Admin))
+                {
+                    var studentResult = await _userManager.AddToRoleAsync(user, AppRoles.Student);
+                    if (!studentResult.Succeeded)
+                    {
+                        LogIdentityErrors("assigning Student role to a legacy Instructor", studentResult);
+                        throw new InvalidOperationException("Legacy Instructor role cleanup failed.");
+                    }
+                }
+            }
+
+            var deleteResult = await _roleManager.DeleteAsync(await _roleManager.FindByNameAsync(legacyRole)
+                ?? throw new InvalidOperationException("Legacy Instructor role disappeared during cleanup."));
+            if (!deleteResult.Succeeded)
+            {
+                LogIdentityErrors("deleting the legacy Instructor role", deleteResult);
+                throw new InvalidOperationException("Legacy Instructor role cleanup failed.");
             }
         }
 

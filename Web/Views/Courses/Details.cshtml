@@ -124,6 +124,14 @@
                             </article>
                         }
                     </div>
+                    @if (Model.ReviewTotalPages > 1)
+                    {
+                        <nav aria-label="صفحات التقييمات">
+                            @if (Model.ReviewHasPrevious) { <a class="btn btn-light" asp-route-id="@Model.CourseId" asp-route-reviewPage="@(Model.ReviewPage - 1)">الأحدث</a> }
+                            <span>الصفحة @Model.ReviewPage من @Model.ReviewTotalPages</span>
+                            @if (Model.ReviewHasNext) { <a class="btn btn-light" asp-route-id="@Model.CourseId" asp-route-reviewPage="@(Model.ReviewPage + 1)">الأقدم</a> }
+                        </nav>
+                    }
                 }
 
                 @if (Model.ReviewForm is not null)

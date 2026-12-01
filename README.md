@@ -6,12 +6,12 @@ BaccaHub is a 3-tier online learning and course management web application built
 
 ## Features
 
-- **Authentication & Role-Based Access:** User registration, login, claims, and role management (`Admin`, `Instructor`, `Student`) powered by ASP.NET Core Identity.
-- **Course & Category Management:** Instructors can create, price, and publish (`IsPublished`) courses organized under categories.
-- **Ordered Curriculum Delivery:** Courses are structured into sequential lessons (`OrderNumber`) supporting rich text content and video links (`VideoUrl`).
-- **Student Enrollments & Progress Tracking:** Tracks student course enrollments (`Enrollment`) and per-lesson completion timestamps (`LessonProgress`).
-- **Course Reviews & Ratings:** Enrolled students can submit ratings (`1–5` scale) and written reviews (`Review`).
-- **Payment Records:** Tracks course purchase transactions, payment methods, amounts, and statuses (`Payment`).
+- **Authentication & Role-Based Access:** ASP.NET Core Identity registration and login with Admin and Student roles; login and registration requests are rate-limited.
+- **Admin Content Management:** Admins manage free courses, categories, ordered lessons, and lesson MCQ quizzes.
+- **Lessons & Videos:** Structured lesson content with validated YouTube embeds; unsafe browser requests use anti-forgery validation.
+- **Student Learning:** Free enrollment, quiz retries, server-enforced pass-before-completion, and a quiz-aware progress dashboard.
+- **Course Discovery:** Server-side course search capped at 100 characters, paged catalog/reviews/Admin course listings, and course rating summaries.
+- **Course Deletion:** Removes lessons, enrollments, progress, reviews, quizzes, and attempts transactionally.
 
 ---
 
@@ -22,19 +22,18 @@ The solution (`Web.slnx`) follows a layered 3-tier architecture targeting `.NET 
 ```text
 ├── Web.slnx                  # Solution file
 ├── assets/                   # Architecture & database diagrams
-│   ├── ERD.svg          # Conceptual ERD (Chen's Notation)
+│   ├── chen-erd.svg          # Conceptual ERD (Chen's Notation)
 │   └── relational-schema.svg # Relational Database Schema
 ├── Web/                      # Presentation Layer (ASP.NET Core MVC)
 │   ├── Controllers/          # MVC controllers & request handling
+│   ├── Areas/Admin/          # Admin-only MVC workflows
 │   ├── Views/                # Razor UI views
+│   ├── Migrations/           # EF Core Code-First database migrations
 │   ├── wwwroot/lib/          # Vendored frontend libraries (Bootstrap, jQuery)
 │   ├── Properties/           # launchSettings.json
 │   └── appsettings.json      # Application & connection string configuration
 ├── Web.BLL/                  # Business Logic Layer (services, validation, workflows)
-└── Web.DAL/                  # Data Access Layer
-    ├── Entities/             # Domain models & Identity user extensions
-    ├── Configurations/       # EF Core Fluent API entity configurations
-    └── Migrations/           # EF Core Code-First database migrations
+└── Web.DAL/                  # Data Access Layer (entities, configurations, DbContext)
 ```
 
 ---
@@ -53,7 +52,7 @@ The solution (`Web.slnx`) follows a layered 3-tier architecture targeting `.NET 
 
 ### Entity-Relationship Diagram (Chen's Notation)
 
-![Entity-Relationship Diagram (Chen's Notation)](assets/ERD.svg)
+![Entity-Relationship Diagram (Chen's Notation)](assets/chen-erd.svg)
 
 ### Relational Schema (Referential Integrity)
 
@@ -61,14 +60,16 @@ The solution (`Web.slnx`) follows a layered 3-tier architecture targeting `.NET 
 
 ### Schema & Integrity Highlights
 
-- **Core Domain Tables:** `Categories`, `AspNetUsers`, `Courses`, `Lessons`, `Enrollments`, `LessonProgresses`, `Reviews`, `Payments`
+- **Core Domain Tables:** `Categories`, `AspNetUsers`, `Courses`, `Lessons`, `Enrollments`, `LessonProgresses`, `Reviews`, `Quizzes`, `QuizQuestions`, `QuizAnswers`, `QuizAttempts`
 - **Identity Tables:** `AspNetRoles`, `AspNetUserRoles`, `AspNetRoleClaims`, `AspNetUserClaims`, `AspNetUserLogins`, `AspNetUserTokens`
 - **Referential & Domain Constraints:**
-  - All domain foreign keys enforce `ON DELETE RESTRICT` to prevent accidental cascading data loss; Identity tables use `ON DELETE CASCADE`.
+  - Foreign keys are restrictive by default; course-owned lessons and quiz content cascade. Course deletion explicitly removes student records transactionally. Identity tables use their configured behavior.
   - Composite unique indexes prevent duplicate enrollments (`Enrollments(UserId, CourseId)`), duplicate reviews (`Reviews(UserId, CourseId)`), duplicate lesson order numbers (`Lessons(CourseId, OrderNumber)`), and duplicate progress records (`LessonProgresses(EnrollmentId, LessonId)`).
   - Check constraint `CK_Review_Rating` enforces `Rating BETWEEN 1 AND 5`.
 
 ---
+
+See [security measures](docs/security-measures.md) for rate-limit settings, proxy/HTTPS notes, anti-forgery behavior, and lesson-content safety.
 
 ## Getting Started & Running the Project
 
@@ -96,9 +97,11 @@ The solution (`Web.slnx`) follows a layered 3-tier architecture targeting `.NET 
    dotnet user-secrets set "ConnectionStrings:DefaultConnection" "Server=.;Database=BaccaHubDb;Trusted_Connection=True;TrustServerCertificate=True;" --project Web
    ```
 
-3. **Apply EF Core migrations to create the database**
+3. **Review and apply EF Core migrations**
+
+   Back up the database and review pending migration SQL before applying it. The current migration removes legacy payment and instructor/course-price schema; applying it is a destructive schema change.
    ```bash
-   dotnet ef database update --project Web.DAL --startup-project Web
+   dotnet ef database update --project Web --startup-project Web
    ```
 
 4. **Run the application**

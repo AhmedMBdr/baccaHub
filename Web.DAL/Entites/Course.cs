@@ -9,13 +9,9 @@ namespace Web.DAL.Entites
         public int CourseId { get; set; }
         public string Title { get; set; }
         public string? Descripation { get; set; }
-        public decimal price { get; set; }
         public string? ImageURL { get; set; }
         public int CategoryId { get; set; }
-        public string InstructorId { get; set; }
         public Category Category { get; set; }
-
-        public User Instructor { get; set; }
 
         public DateTime CreatedAt { get; set; }
         public bool IsPublished { get; set; }

@@ -9,6 +9,8 @@ namespace Web.ViewModel
         public int CategoryId { get; set; }
         public string CategoryName { get; set; } = string.Empty;
         public int LessonCount { get; set; }
+        public decimal? AverageRating { get; set; }
+        public int ReviewCount { get; set; }
         public string CoverClass { get; set; } = string.Empty;
     }
 }

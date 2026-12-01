@@ -15,6 +15,9 @@ namespace Web.ViewModel.Admin
         [Required(ErrorMessage = "محتوى الدرس مطلوب.")]
         public string Content { get; set; } = string.Empty;
 
+        [StringLength(500, ErrorMessage = "رابط الفيديو طويل جدًا.")]
+        public string? VideoUrl { get; set; }
+
         [Range(1, int.MaxValue, ErrorMessage = "يجب أن يكون رقم الترتيب 1 أو أكثر.")]
         public int OrderNumber { get; set; }
     }

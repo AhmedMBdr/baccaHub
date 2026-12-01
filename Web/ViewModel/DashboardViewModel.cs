@@ -18,5 +18,8 @@ namespace Web.ViewModel
         public decimal ProgressPercentage { get; set; }
         public string ProgressWidth { get; set; } = "0%";
         public int? ContinueLessonId { get; set; }
+        public int? NextLessonId { get; set; }
+        public string? NextLessonTitle { get; set; }
+        public Web.BLL.DTOs.DashboardNextAction NextAction { get; set; }
     }
 }

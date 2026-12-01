@@ -56,6 +56,16 @@ namespace Web.BLL.ServicesImplement
                 return new OperationResult(true, null);
             }
 
+            var quizId = await _context.Quizzes.AsNoTracking()
+                .Where(quiz => quiz.LessonId == lessonId)
+                .Select(quiz => (int?)quiz.QuizId)
+                .FirstOrDefaultAsync(cancellationToken);
+            if (quizId.HasValue && !await _context.QuizAttempts.AsNoTracking().AnyAsync(attempt =>
+                    attempt.QuizId == quizId.Value && attempt.EnrollmentId == enrollmentId.Value && attempt.Passed, cancellationToken))
+            {
+                return new OperationResult(false, "يجب اجتياز اختبار الدرس قبل تسجيل إكماله.");
+            }
+
             LessonProgress? newProgress = null;
             if (progress is null)
             {
@@ -163,6 +173,11 @@ namespace Web.BLL.ServicesImplement
                     CourseId = lesson.CourseId,
                     LessonId = lesson.LessonId,
                     OrderNumber = lesson.OrderNumber,
+                    Title = lesson.Title,
+                    HasQuiz = lesson.Quiz != null,
+                    QuizPassed = lesson.Quiz != null && _context.QuizAttempts.Any(attempt =>
+                        attempt.QuizId == lesson.Quiz.QuizId && attempt.Enrollment.UserId == userId &&
+                        attempt.Enrollment.CourseId == lesson.CourseId && attempt.Passed),
                     IsCompleted = lesson.LessonProgresses.Any(progress =>
                         progress.IsCompleted &&
                         progress.Enrollment.UserId == userId &&
@@ -178,7 +193,13 @@ namespace Web.BLL.ServicesImplement
                 course.LessonCount = courseLessons.Count;
                 course.CompletedLessonCount = courseLessons.Count(lesson => lesson.IsCompleted);
                 course.ProgressPercentage = GetPercentage(course.CompletedLessonCount, course.LessonCount);
-                course.ContinueLessonId = (courseLessons.FirstOrDefault(lesson => !lesson.IsCompleted) ?? courseLessons.FirstOrDefault())?.LessonId;
+                var nextLesson = courseLessons.FirstOrDefault(lesson => !lesson.IsCompleted);
+                course.NextLessonId = nextLesson?.LessonId;
+                course.NextLessonTitle = nextLesson?.Title;
+                course.ContinueLessonId = nextLesson?.LessonId;
+                course.NextAction = nextLesson is null
+                    ? courseLessons.Count == 0 ? DashboardNextAction.None : DashboardNextAction.CourseComplete
+                    : nextLesson.HasQuiz && !nextLesson.QuizPassed ? DashboardNextAction.TakeQuiz : DashboardNextAction.ContinueLesson;
             }
 
             var totalLessonCount = lessonStates.Count;
@@ -204,6 +225,9 @@ namespace Web.BLL.ServicesImplement
             public int CourseId { get; set; }
             public int LessonId { get; set; }
             public int OrderNumber { get; set; }
+            public string Title { get; set; } = string.Empty;
+            public bool HasQuiz { get; set; }
+            public bool QuizPassed { get; set; }
             public bool IsCompleted { get; set; }
         }
     }

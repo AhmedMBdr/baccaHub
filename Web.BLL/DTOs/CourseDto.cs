@@ -9,6 +9,9 @@ namespace Web.BLL.DTOs
         public int CategoryId { get; set; }
         public string CategoryName { get; set; } = string.Empty;
         public int LessonCount { get; set; }
-        public bool IsPublished { get; set; }
+        public decimal? AverageRating { get; set; }
+        public int ReviewCount { get; set; }
+        public DateTime CreatedAt { get; set; }
+        public bool IsPublished { get; set;}
     }
 }

@@ -14,6 +14,11 @@ namespace Web.ViewModel
         public decimal? AverageRating { get; set; }
         public int ReviewCount { get; set; }
         public IReadOnlyList<CourseDetailsReviewViewModel> Reviews { get; set; } = Array.Empty<CourseDetailsReviewViewModel>();
+        public int ReviewPage { get; set; }
+        public int ReviewPageSize { get; set; }
+        public int ReviewTotalPages { get; set; }
+        public bool ReviewHasPrevious { get; set; }
+        public bool ReviewHasNext { get; set; }
         public CourseReviewFormViewModel? ReviewForm { get; set; }
     }
 

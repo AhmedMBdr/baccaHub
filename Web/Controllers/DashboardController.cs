@@ -39,7 +39,10 @@ namespace Web.Controllers
                     CompletedLessonCount = course.CompletedLessonCount,
                     ProgressPercentage = course.ProgressPercentage,
                     ProgressWidth = $"{course.ProgressPercentage.ToString(System.Globalization.CultureInfo.InvariantCulture)}%",
-                    ContinueLessonId = course.ContinueLessonId
+                    ContinueLessonId = course.ContinueLessonId,
+                    NextLessonId = course.NextLessonId,
+                    NextLessonTitle = course.NextLessonTitle,
+                    NextAction = course.NextAction
                 }).ToList()
             });
         }

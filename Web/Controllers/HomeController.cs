@@ -42,6 +42,8 @@ namespace Web.Controllers
                     CategoryId = course.CategoryId,
                     CategoryName = course.CategoryName,
                     LessonCount = course.LessonCount,
+                    AverageRating = course.AverageRating,
+                    ReviewCount = course.ReviewCount,
                     CoverClass = coverClasses[Math.Abs(course.CourseId % coverClasses.Length)]
                 }).ToList(),
                 CourseCount = courseDtos.Count

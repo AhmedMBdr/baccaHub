@@ -14,6 +14,7 @@ namespace Web.DAL.Entites
         public User User { get; set; }
         public Course Course { get; set; }
         public List<LessonProgress> LessonProgresses { get; set; } = new List<LessonProgress>();
+        public List<QuizAttempt> QuizAttempts { get; set; } = new List<QuizAttempt>();
 
     }
 }

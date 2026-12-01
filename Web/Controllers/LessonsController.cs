@@ -8,7 +8,7 @@ using Web.ViewModel;
 
 namespace Web.Controllers
 {
-    [Authorize]
+    [Authorize(Roles = Web.BLL.AppRoles.Student)]
     public class LessonsController : Controller
     {
         private readonly ILessonService _lessonService;
@@ -49,10 +49,13 @@ namespace Web.Controllers
                 CourseId = lesson.CourseId!.Value,
                 CourseTitle = lesson.CourseTitle,
                 Title = lesson.Title,
+                VideoUrl = lesson.VideoUrl,
                 Segments = LessonContentParser.Parse(lesson.Content),
                 PreviousLessonId = lesson.PreviousLessonId,
                 NextLessonId = lesson.NextLessonId,
-                IsCompleted = lesson.IsCompleted
+                IsCompleted = lesson.IsCompleted,
+                HasQuiz = lesson.HasQuiz,
+                QuizPassed = lesson.QuizPassed
             });
         }
 

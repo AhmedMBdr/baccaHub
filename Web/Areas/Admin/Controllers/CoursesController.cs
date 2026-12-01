@@ -1,8 +1,8 @@
-using System.Security.Claims;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Mvc.Rendering;
 using Web.BLL.DTOs;
 using Web.BLL.ServicesInterfaces;
+using Web.ViewModel;
 using Web.ViewModel.Admin;
 
 namespace Web.Areas.Admin.Controllers
@@ -19,10 +19,18 @@ namespace Web.Areas.Admin.Controllers
         }
 
         [HttpGet]
-        public async Task<IActionResult> Index(CancellationToken cancellationToken)
+        public async Task<IActionResult> Index(int page = 1, int pageSize = 12, CancellationToken cancellationToken = default)
         {
-            var courses = await _courseService.GetAllForAdminAsync(cancellationToken);
-            return View(courses.Select(ToViewModel).ToList());
+            var result = await _courseService.GetAllForAdminAsync(page, pageSize, cancellationToken);
+            return View(new AdminCoursesIndexViewModel
+            {
+                Courses = result.Items.Select(ToViewModel).ToList(),
+                Page = result.Page,
+                TotalPages = result.TotalPages,
+                HasPrevious = result.HasPrevious,
+                HasNext = result.HasNext,
+                TotalCount = result.TotalCount
+            });
         }
 
         [HttpGet]
@@ -42,15 +50,7 @@ namespace Web.Areas.Admin.Controllers
                 return View(model);
             }
 
-            var instructorId = User.FindFirstValue(ClaimTypes.NameIdentifier);
-            if (string.IsNullOrWhiteSpace(instructorId))
-            {
-                ModelState.AddModelError(string.Empty, "تعذر تحديد حساب المدير الحالي.");
-                await PopulateCategoriesAsync(model, cancellationToken);
-                return View(model);
-            }
-
-            var result = await _courseService.CreateAsync(ToDto(model), instructorId, cancellationToken);
+            var result = await _courseService.CreateAsync(ToDto(model), cancellationToken);
             if (!result.Succeeded)
             {
                 ModelState.AddModelError(string.Empty, result.Error ?? "تعذر إنشاء الكورس.");

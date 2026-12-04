@@ -16,7 +16,7 @@
         <div class="admin-field">
             <label asp-for="Content">محتوى الدرس</label>
             <p class="admin-help">اكتب الدرس ونسّقه مباشرة. يمكنك إضافة جداول وألوان للنص والعناوين ومقاطع كود.</p>
-            <partial name="_LessonEditor" model="Model" />
+            <partial name="_RichEditor" model="new Web.ViewModel.RichEditorViewModel { Name = nameof(Model.Content), Value = Model.Content }" />
             <span asp-validation-for="Content" class="field-validation-error"></span>
         </div>
         <div class="admin-field">

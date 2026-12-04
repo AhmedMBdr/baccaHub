@@ -1,0 +1,21 @@
+@model Web.ViewModel.StudentProfileViewModel
+@{
+    ViewData["Title"] = "ملف الطالب";
+}
+
+<main class="section">
+    <div class="container">
+        <section class="page-hero">
+            <p class="eyebrow">ملف الطالب</p>
+            <h1>@Model.FullName</h1>
+            @if (!string.IsNullOrWhiteSpace(Model.Bio))
+            {
+                <p>@Model.Bio</p>
+            }
+            @if (!string.IsNullOrWhiteSpace(Model.Email))
+            {
+                <p>البريد الإلكتروني: @Model.Email</p>
+            }
+        </section>
+    </div>
+</main>

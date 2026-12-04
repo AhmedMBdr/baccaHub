@@ -1,0 +1,40 @@
+@model Web.BLL.DTOs.CourseCheckoutDto
+@{
+    ViewData["Title"] = "الدفع";
+}
+
+<main class="section">
+    <div class="container">
+        <section class="admin-form">
+            <h1>إتمام شراء: @Model.CourseTitle</h1>
+            <p>السعر قبل الخصومات: <strong>@Model.CoursePrice.ToString("N2") ج.م</strong></p>
+            @if (Model.DiscountAmount > 0)
+            {
+                <p>الخصم: <strong>@Model.DiscountAmount.ToString("N2") ج.م</strong></p>
+            }
+            <p>المبلغ المطلوب: <strong>@Model.AmountDue.ToString("N2") ج.م</strong></p>
+
+            <form asp-action="Checkout" asp-route-courseId="@Model.CourseId" method="get" class="form-group">
+                <label for="couponCode">رمز الكوبون</label>
+                <input id="couponCode" name="couponCode" value="@Model.CouponCode" autocomplete="off" />
+                <button class="btn btn-outline btn-small" type="submit">تطبيق الكوبون</button>
+                @if (Model.CouponError is not null)
+                {
+                    <p class="admin-notice admin-notice-error" role="alert">@Model.CouponError</p>
+                }
+            </form>
+
+            <form asp-action="Checkout" asp-route-courseId="@Model.CourseId" method="post">
+                <div asp-validation-summary="All" class="admin-notice admin-notice-error" role="alert" tabindex="-1"></div>
+                <input type="hidden" name="couponCode" value="@Model.CouponCode" />
+                <fieldset class="form-group">
+                    <legend>اختر طريقة الدفع</legend>
+                    <label><input type="radio" name="paymentMethod" value="Bank Card" required /> بطاقة بنكية</label>
+                    <label><input type="radio" name="paymentMethod" value="Vodafone Cash" /> Vodafone Cash</label>
+                    <label><input type="radio" name="paymentMethod" value="InstaPay" /> InstaPay</label>
+                </fieldset>
+                <button class="btn btn-primary" type="submit">متابعة الدفع</button>
+            </form>
+        </section>
+    </div>
+</main>

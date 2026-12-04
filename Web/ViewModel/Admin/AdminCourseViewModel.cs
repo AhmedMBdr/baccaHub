@@ -1,6 +1,7 @@
 using System.ComponentModel.DataAnnotations;
 using Microsoft.AspNetCore.Mvc.ModelBinding;
 using Microsoft.AspNetCore.Mvc.Rendering;
+using Web.DAL.Enums;
 
 namespace Web.ViewModel.Admin
 {
@@ -21,9 +22,17 @@ namespace Web.ViewModel.Admin
         [StringLength(100, ErrorMessage = "يجب ألا يتجاوز رابط الصورة 100 حرف.")]
         public string? ImageURL { get; set; }
 
+        [Range(0, 1000000, ErrorMessage = "أدخل سعرًا صالحًا.")]
+        public decimal Price { get; set; }
+
+        [Range(0, 1000000, ErrorMessage = "أدخل سعر خصم صالحًا.")]
+        public decimal? DiscountPrice { get; set; }
+
         public string CategoryName { get; set; } = string.Empty;
         public int LessonCount { get; set; }
         public bool IsPublished { get; set; }
+        public ContentApprovalStatus ApprovalStatus { get; set; }
+        public string? RejectionReason { get; set; }
 
         [BindNever]
         public List<SelectListItem> Categories { get; set; } = new();

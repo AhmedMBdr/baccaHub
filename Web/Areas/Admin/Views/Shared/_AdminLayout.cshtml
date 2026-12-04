@@ -1,4 +1,11 @@
 @using Web.BLL
+@{
+    var area = ViewContext.RouteData.Values["area"]?.ToString();
+    var controller = ViewContext.RouteData.Values["controller"]?.ToString();
+    string? NavClass(string targetController, string targetArea = "Admin") =>
+        string.Equals(controller, targetController, StringComparison.OrdinalIgnoreCase) &&
+        string.Equals(area, targetArea, StringComparison.OrdinalIgnoreCase) ? "active" : null;
+}
 <!DOCTYPE html>
 <html lang="ar" dir="rtl">
 <head>
@@ -7,17 +14,24 @@
     <title>@ViewData["Title"] | BaccaHub</title>
     <link rel="stylesheet" href="~/css/style.css" asp-append-version="true" />
 </head>
-<body>
+<body class="admin-shell">
     <header class="site-header">
         <div class="container nav-wrap">
             <a class="logo" asp-area="" asp-controller="Home" asp-action="Index"><span class="logo-mark">B</span> BaccaHub</a>
-            <button class="menu-toggle" aria-label="فتح القائمة" aria-expanded="false">☰</button>
-            <nav class="main-nav">
-                <a asp-area="Admin" asp-controller="Courses" asp-action="Index">الكورسات</a>
-                <a asp-area="Admin" asp-controller="Categories" asp-action="Index">التصنيفات</a>
-                <a asp-area="" asp-controller="Home" asp-action="Index">الموقع</a>
+            <button class="menu-toggle" type="button" aria-label="فتح القائمة" aria-controls="primary-navigation" aria-expanded="false">☰</button>
+            <nav class="main-nav" id="primary-navigation">
+                <a class="@(NavClass("Courses"))" asp-area="Admin" asp-controller="Courses" asp-action="Index">الكورسات</a>
+                <a class="@(NavClass("Categories"))" asp-area="Admin" asp-controller="Categories" asp-action="Index">التصنيفات</a>
+                <a class="@(NavClass("Users"))" asp-area="Admin" asp-controller="Users" asp-action="Index">المستخدمون</a>
+                <a class="@(NavClass("Payments"))" asp-area="Admin" asp-controller="Payments" asp-action="Index">المدفوعات</a>
+                <a class="@(NavClass("Payouts"))" asp-area="Admin" asp-controller="Payouts" asp-action="Index">طلبات السحب</a>
+                <a class="@(NavClass("Coupons"))" asp-area="Admin" asp-controller="Coupons" asp-action="Index">الكوبونات</a>
+                <a class="@(NavClass("Tickets"))" asp-area="Admin" asp-controller="Tickets" asp-action="Index">تذاكر الدعم</a>
+                <a class="@(NavClass("Settings"))" asp-area="Admin" asp-controller="Settings" asp-action="Index">الإعدادات</a>
+                <a class="@(NavClass("Home", ""))" asp-area="" asp-controller="Home" asp-action="Index">الموقع</a>
             </nav>
             <div class="nav-actions">
+                <partial name="_NotificationBell" />
                 <form asp-area="" asp-controller="Account" asp-action="Logout" method="post">
                     <button class="btn btn-primary btn-small" type="submit">تسجيل الخروج</button>
                 </form>

@@ -1,0 +1,12 @@
+@model QuizEditDto
+@{
+    ViewData["Title"] = "إدارة اختبار الدرس";
+}
+
+<div class="admin-form-card">
+    <partial name="_QuizEditor" model="Model" />
+</div>
+
+@section Scripts {
+    <script src="~/js/quiz-formatting.js" asp-append-version="true"></script>
+}

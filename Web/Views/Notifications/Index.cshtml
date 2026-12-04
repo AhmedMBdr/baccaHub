@@ -1,0 +1,58 @@
+@using System.Security.Claims
+@using Web.BLL
+@model IReadOnlyList<Web.BLL.DTOs.NotificationDto>
+@{
+    Layout = User.IsInRole(AppRoles.Admin)
+        ? "~/Areas/Admin/Views/Shared/_AdminLayout.cshtml"
+        : User.IsInRole(AppRoles.Instructor)
+            ? "~/Areas/Instructor/Views/Shared/_InstructorLayout.cshtml"
+            : "_LayoutDashboard";
+    ViewData["Title"] = "الإشعارات";
+}
+
+<section class="section">
+    <div class="admin-page-heading">
+        <div>
+            <p class="eyebrow">مركز الإشعارات</p>
+            <h1>الإشعارات</h1>
+        </div>
+        @if (Model.Any(notification => !notification.IsRead))
+        {
+            <form asp-action="MarkAllRead" method="post">
+                <button class="btn btn-outline btn-small" type="submit">تحديد الكل كمقروء</button>
+            </form>
+        }
+    </div>
+
+    @if (Model.Count == 0)
+    {
+        <p class="empty-state">لا توجد إشعارات بعد.</p>
+    }
+    else
+    {
+        <div class="notification-list">
+            @foreach (var notification in Model)
+            {
+                <article class="notification-item @(notification.IsRead ? string.Empty : "is-unread")">
+                    <div class="notification-item-heading">
+                        <h2>@notification.Title</h2>
+                        <time datetime="@notification.CreatedAt.ToString("O")">
+                            @notification.CreatedAt.ToLocalTime().ToString("g")
+                        </time>
+                    </div>
+                    <p>@notification.Message</p>
+                    <div class="admin-actions">
+                        <a class="btn btn-primary btn-small" href="@notification.LinkUrl">فتح</a>
+                        @if (!notification.IsRead)
+                        {
+                            <form asp-action="MarkRead" method="post">
+                                <input type="hidden" name="id" value="@notification.NotificationId" />
+                                <button class="btn btn-outline btn-small" type="submit">تحديد كمقروء</button>
+                            </form>
+                        }
+                    </div>
+                </article>
+            }
+        </div>
+    }
+</section>

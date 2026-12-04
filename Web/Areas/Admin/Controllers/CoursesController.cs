@@ -34,6 +34,31 @@ namespace Web.Areas.Admin.Controllers
         }
 
         [HttpGet]
+        public async Task<IActionResult> Preview(int id, CancellationToken cancellationToken)
+        {
+            var course = await _courseService.GetForAdminPreviewAsync(id, cancellationToken);
+            if (course is null)
+            {
+                return NotFound();
+            }
+
+            return View("~/Views/Courses/Details.cshtml", new CourseDetailsViewModel
+            {
+                CourseId = course.CourseId,
+                Title = course.Title,
+                Descripation = course.Descripation,
+                CategoryName = course.CategoryName,
+                IsAdminPreview = true,
+                Lessons = course.Lessons.Select(lesson => new CourseDetailsLessonViewModel
+                {
+                    LessonId = lesson.LessonId,
+                    Title = lesson.Title,
+                    OrderNumber = lesson.OrderNumber
+                }).ToList()
+            });
+        }
+
+        [HttpGet]
         public async Task<IActionResult> Create(CancellationToken cancellationToken)
         {
             var model = new AdminCourseViewModel();
@@ -160,6 +185,30 @@ namespace Web.Areas.Admin.Controllers
             return await SetPublishedAsync(id, false, cancellationToken);
         }
 
+        [HttpPost, ValidateAntiForgeryToken]
+        public async Task<IActionResult> ApproveCourse(int id, CancellationToken cancellationToken)
+        {
+            var result = await _courseService.ApproveCourseAsync(id, cancellationToken);
+            SetModerationMessage(result, "تم اعتماد الكورس.");
+            return RedirectToAction(nameof(Index));
+        }
+
+        [HttpPost, ValidateAntiForgeryToken]
+        public async Task<IActionResult> UnapproveCourse(int id, CancellationToken cancellationToken)
+        {
+            var result = await _courseService.UnapproveCourseAsync(id, cancellationToken);
+            SetModerationMessage(result, "تم إلغاء اعتماد الكورس.");
+            return RedirectToAction(nameof(Index));
+        }
+
+        [HttpPost, ValidateAntiForgeryToken]
+        public async Task<IActionResult> RejectCourse(int id, string reason, CancellationToken cancellationToken)
+        {
+            var result = await _courseService.RejectCourseAsync(id, reason, cancellationToken);
+            SetModerationMessage(result, "تم رفض الكورس.");
+            return RedirectToAction(nameof(Index));
+        }
+
         private async Task<IActionResult> SetPublishedAsync(int id, bool isPublished, CancellationToken cancellationToken)
         {
             if (!ModelState.IsValid)
@@ -193,6 +242,12 @@ namespace Web.Areas.Admin.Controllers
             }).ToList();
         }
 
+        private void SetModerationMessage(Web.BLL.DTOs.OperationResult result, string successMessage)
+        {
+            TempData[result.Succeeded ? "SuccessMessage" : "ErrorMessage"] =
+                result.Succeeded ? successMessage : result.Error ?? "تعذر تحديث حالة الاعتماد.";
+        }
+
         private static AdminCourseViewModel ToViewModel(CourseDto dto)
         {
             return new AdminCourseViewModel
@@ -204,7 +259,11 @@ namespace Web.Areas.Admin.Controllers
                 CategoryId = dto.CategoryId,
                 CategoryName = dto.CategoryName,
                 LessonCount = dto.LessonCount,
-                IsPublished = dto.IsPublished
+                Price = dto.Price,
+                DiscountPrice = dto.DiscountPrice,
+                IsPublished = dto.IsPublished,
+                ApprovalStatus = dto.ApprovalStatus,
+                RejectionReason = dto.RejectionReason
             };
         }
 
@@ -216,7 +275,9 @@ namespace Web.Areas.Admin.Controllers
                 Title = model.Title,
                 Descripation = model.Descripation,
                 ImageURL = model.ImageURL,
-                CategoryId = model.CategoryId
+                CategoryId = model.CategoryId,
+                Price = model.Price,
+                DiscountPrice = model.DiscountPrice
             };
         }
     }

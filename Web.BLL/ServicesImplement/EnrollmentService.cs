@@ -2,8 +2,10 @@ using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Logging;
 using Web.BLL.DTOs;
 using Web.BLL.ServicesInterfaces;
+using Web.BLL;
 using Web.DAL.Context;
 using Web.DAL.Entites;
+using Web.DAL.Enums;
 
 namespace Web.BLL.ServicesImplement
 {
@@ -40,10 +42,12 @@ namespace Web.BLL.ServicesImplement
                 return new OperationResult(false, "تعذر تحديد حساب الطالب.");
             }
 
-            var courseIsAvailable = await _context.Courses
+            var course = await _context.Courses
                 .AsNoTracking()
-                .AnyAsync(course => course.CourseId == courseId && course.IsPublished, cancellationToken);
-            if (!courseIsAvailable)
+                .Where(course => course.CourseId == courseId)
+                .Select(course => new { course.IsPublished, course.ApprovalStatus, course.Price })
+                .SingleOrDefaultAsync(cancellationToken);
+            if (course is null || !course.IsPublished || course.ApprovalStatus != ContentApprovalStatus.Approved)
             {
                 return new OperationResult(false, "الكورس غير متاح.");
             }
@@ -51,6 +55,15 @@ namespace Web.BLL.ServicesImplement
             if (await IsEnrolledAsync(userId, courseId, cancellationToken))
             {
                 return new OperationResult(true, null);
+            }
+
+            if (course.Price > 0 &&
+                !await _context.Payments.AsNoTracking().AnyAsync(payment =>
+                    payment.UserId == userId &&
+                    payment.CourseId == courseId &&
+                    payment.Status == PaymentStatuses.Completed, cancellationToken))
+            {
+                return new OperationResult(false, "يجب إتمام الدفع قبل الاشتراك في هذا الكورس.");
             }
 
             _context.Enrollments.Add(new Enrollment

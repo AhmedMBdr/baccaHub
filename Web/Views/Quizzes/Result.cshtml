@@ -4,15 +4,15 @@
     ViewData["Title"] = "نتيجة الاختبار";
 }
 
-<main>
-    <section class="page-hero">
+<main class="quiz-page">
+    <section class="page-hero quiz-page-hero">
         <div class="container">
             <span class="eyebrow">نتيجة الاختبار</span>
             <h1>@(Model.Passed ? "أحسنت، اجتزت الاختبار" : "لم تجتز الاختبار هذه المرة")</h1>
             <p>درجتك @Model.ScorePercent٪ (@Model.CorrectCount من @Model.TotalCount) — درجة النجاح @Model.PassingPercent٪</p>
         </div>
     </section>
-    <section class="section">
+    <section class="section quiz-section">
         <div class="container">
             @if (Model.Passed)
             {
@@ -28,12 +28,12 @@
             {
                 var question = Model.Questions[index];
                 <section class="quiz-result-question">
-                    <h2>@(index + 1). @question.Text</h2>
+                    <h2><span class="quiz-question-number">@(index + 1)</span><span class="quiz-question-text" data-quiz-content>@question.Text</span></h2>
                     <ul>
                         @foreach (var answer in question.Answers)
                         {
                             <li class="@(answer.IsCorrect ? "quiz-answer-correct" : answer.IsSelected ? "quiz-answer-wrong" : string.Empty)">
-                                @answer.Text
+                                <span data-quiz-content>@answer.Text</span>
                                 @if (answer.IsCorrect) { <strong> — الإجابة الصحيحة</strong> }
                                 @if (answer.IsSelected) { <strong> — إجابتك</strong> }
                             </li>
@@ -44,3 +44,7 @@
         </div>
     </section>
 </main>
+
+@section Scripts {
+    <script src="~/js/quiz-formatting.js" asp-append-version="true"></script>
+}

@@ -4,17 +4,23 @@ using Web.BLL.DTOs;
 using Web.BLL.ServicesInterfaces;
 using Web.DAL.Context;
 using Web.DAL.Entites;
+using Web.DAL.Enums;
 
 namespace Web.BLL.ServicesImplement
 {
     public class LessonProgressService : ILessonProgressService
     {
         private readonly EcommerceDbContext _context;
+        private readonly ICertificateService _certificateService;
         private readonly ILogger<LessonProgressService> _logger;
 
-        public LessonProgressService(EcommerceDbContext context, ILogger<LessonProgressService> logger)
+        public LessonProgressService(
+            EcommerceDbContext context,
+            ICertificateService certificateService,
+            ILogger<LessonProgressService> logger)
         {
             _context = context;
+            _certificateService = certificateService;
             _logger = logger;
         }
 
@@ -27,7 +33,10 @@ namespace Web.BLL.ServicesImplement
 
             var courseId = await _context.Lessons
                 .AsNoTracking()
-                .Where(lesson => lesson.LessonId == lessonId && lesson.Course.IsPublished)
+                .Where(lesson =>
+                    lesson.LessonId == lessonId &&
+                    lesson.Course.IsPublished &&
+                    lesson.ApprovalStatus == ContentApprovalStatus.Approved)
                 .Select(lesson => (int?)lesson.CourseId)
                 .FirstOrDefaultAsync(cancellationToken);
             if (!courseId.HasValue)
@@ -53,6 +62,7 @@ namespace Web.BLL.ServicesImplement
                 .FirstOrDefaultAsync(item => item.EnrollmentId == enrollmentId.Value && item.LessonId == lessonId, cancellationToken);
             if (progress?.IsCompleted == true)
             {
+                await TryIssueCertificateAsync(enrollmentId.Value, cancellationToken);
                 return new OperationResult(true, null);
             }
 
@@ -87,6 +97,7 @@ namespace Web.BLL.ServicesImplement
             try
             {
                 await _context.SaveChangesAsync(cancellationToken);
+                await TryIssueCertificateAsync(enrollmentId.Value, cancellationToken);
                 return new OperationResult(true, null);
             }
             catch (DbUpdateException exception)
@@ -127,7 +138,8 @@ namespace Web.BLL.ServicesImplement
                     progress.Enrollment.CourseId == courseId &&
                     progress.Enrollment.statues == EnrollmentStatuses.Active &&
                     progress.Enrollment.Course.IsPublished &&
-                    progress.Lesson.CourseId == courseId)
+                    progress.Lesson.CourseId == courseId &&
+                    progress.Lesson.ApprovalStatus == ContentApprovalStatus.Approved)
                 .OrderBy(progress => progress.Lesson.OrderNumber)
                 .Select(progress => progress.LessonId)
                 .ToListAsync(cancellationToken);
@@ -153,7 +165,8 @@ namespace Web.BLL.ServicesImplement
                     CourseId = enrollment.CourseId,
                     Title = enrollment.Course.Title,
                     CategoryName = enrollment.Course.Category.CategoryName,
-                    LessonCount = enrollment.Course.Lessons.Count()
+                    LessonCount = enrollment.Course.Lessons.Count(lesson =>
+                        lesson.ApprovalStatus == ContentApprovalStatus.Approved)
                 })
                 .ToListAsync(cancellationToken);
 
@@ -165,7 +178,10 @@ namespace Web.BLL.ServicesImplement
             var courseIds = courses.Select(course => course.CourseId).ToArray();
             var lessonStates = await _context.Lessons
                 .AsNoTracking()
-                .Where(lesson => courseIds.Contains(lesson.CourseId) && lesson.Course.IsPublished)
+                .Where(lesson =>
+                    courseIds.Contains(lesson.CourseId) &&
+                    lesson.Course.IsPublished &&
+                    lesson.ApprovalStatus == ContentApprovalStatus.Approved)
                 .OrderBy(lesson => lesson.CourseId)
                 .ThenBy(lesson => lesson.OrderNumber)
                 .Select(lesson => new LessonCompletionState
@@ -211,6 +227,18 @@ namespace Web.BLL.ServicesImplement
                 OverallProgressPercentage = GetPercentage(completedLessonCount, totalLessonCount),
                 Courses = courses
             };
+        }
+
+        private async Task TryIssueCertificateAsync(int enrollmentId, CancellationToken cancellationToken)
+        {
+            try
+            {
+                await _certificateService.EnsureIssuedAsync(enrollmentId, cancellationToken);
+            }
+            catch (Exception exception) when (exception is not OperationCanceledException)
+            {
+                _logger.LogError(exception, "Issuing a certificate for enrollment {EnrollmentId} failed.", enrollmentId);
+            }
         }
 
         private static decimal GetPercentage(int completedCount, int totalCount)

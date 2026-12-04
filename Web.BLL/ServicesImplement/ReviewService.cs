@@ -4,6 +4,7 @@ using Web.BLL.DTOs;
 using Web.BLL.ServicesInterfaces;
 using Web.DAL.Context;
 using Web.DAL.Entites;
+using Web.DAL.Enums;
 
 namespace Web.BLL.ServicesImplement
 {
@@ -23,7 +24,10 @@ namespace Web.BLL.ServicesImplement
             (page, pageSize) = Paging.Normalize(page, pageSize);
             var reviewsQuery = _context.Reviews
                 .AsNoTracking()
-                .Where(review => review.CourseId == courseId && review.Course.IsPublished);
+                .Where(review =>
+                    review.CourseId == courseId &&
+                    review.Course.IsPublished &&
+                    review.Course.ApprovalStatus == ContentApprovalStatus.Approved);
             var reviewCount = await reviewsQuery.CountAsync(cancellationToken);
             decimal? averageRating = reviewCount == 0 ? null : await reviewsQuery
                 .Select(review => (decimal?)review.Rating)
@@ -88,7 +92,10 @@ namespace Web.BLL.ServicesImplement
 
             var courseIsAvailable = await _context.Courses
                 .AsNoTracking()
-                .AnyAsync(course => course.CourseId == courseId && course.IsPublished, cancellationToken);
+                .AnyAsync(course =>
+                    course.CourseId == courseId &&
+                    course.IsPublished &&
+                    course.ApprovalStatus == ContentApprovalStatus.Approved, cancellationToken);
             if (!courseIsAvailable)
             {
                 return new OperationResult(false, "الكورس غير متاح.");
@@ -100,7 +107,8 @@ namespace Web.BLL.ServicesImplement
                     enrollment.UserId == userId &&
                     enrollment.CourseId == courseId &&
                     enrollment.statues == EnrollmentStatuses.Active &&
-                    enrollment.Course.IsPublished, cancellationToken);
+                    enrollment.Course.IsPublished &&
+                    enrollment.Course.ApprovalStatus == ContentApprovalStatus.Approved, cancellationToken);
             if (!isEnrolled)
             {
                 return new OperationResult(false, "يجب الاشتراك في الكورس قبل إضافة تقييم.");

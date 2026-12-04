@@ -1,0 +1,106 @@
+@using Web.BLL.DTOs
+@model CommunityPostDetailsDto
+@{
+    Layout = "_Layout";
+    ViewData["Title"] = Model.Title;
+}
+
+<main class="dashboard-page">
+    <section class="page-hero">
+        <div class="container">
+            <span class="eyebrow">موضوع في مجتمع @Model.CourseTitle</span>
+            <h1>@Model.Title</h1>
+            <a class="text-link" asp-controller="CourseCommunity" asp-action="Index" asp-route-courseId="@Model.CourseId">العودة إلى المجتمع</a>
+        </div>
+    </section>
+    <section class="section">
+        <div class="container">
+            <partial name="_FlashMessage" />
+            <div class="details-layout">
+                <div class="details-main">
+                    <article class="review-card">
+                        <div class="review-heading">
+                            <h2>@Model.AuthorName</h2>
+                            <time datetime="@Model.CreatedAt.ToString("O")">@Model.CreatedAt.ToLocalTime().ToString("g")</time>
+                        </div>
+                        <p>
+                            @if (Model.IsInstructorAuthor)
+                            {
+                                <span class="admin-badge admin-badge-published">مدرب معتمد</span>
+                            }
+                            @if (Model.IsPinned)
+                            {
+                                <span class="admin-badge">مثبت</span>
+                            }
+                            @if (Model.IsResolved)
+                            {
+                                <span class="admin-badge admin-badge-published">تم الحل</span>
+                            }
+                            @if (!string.IsNullOrWhiteSpace(Model.LessonTitle))
+                            {
+                                <span>الدرس: @Model.LessonTitle</span>
+                            }
+                        </p>
+                        <p>@Model.Body</p>
+                        @if (Model.CanModerate)
+                        {
+                            <form asp-controller="CourseCommunity" asp-action="TogglePin" method="post" class="admin-actions">
+                                <input type="hidden" name="postId" value="@Model.PostId" />
+                                <input type="hidden" name="courseId" value="@Model.CourseId" />
+                                <button class="btn btn-light btn-small" type="submit">@(Model.IsPinned ? "إلغاء التثبيت" : "تثبيت الموضوع")</button>
+                            </form>
+                        }
+                    </article>
+
+                    <h2>الردود (@Model.Replies.Count)</h2>
+                    @if (Model.Replies.Count == 0)
+                    {
+                        <p class="empty-state">لا توجد ردود بعد.</p>
+                    }
+                    else
+                    {
+                        foreach (var reply in Model.Replies)
+                        {
+                            <article class="review-card">
+                                <div class="review-heading">
+                                    <h3>@reply.AuthorName</h3>
+                                    <time datetime="@reply.CreatedAt.ToString("O")">@reply.CreatedAt.ToLocalTime().ToString("g")</time>
+                                </div>
+                                <p>
+                                    @if (reply.IsInstructorAuthor)
+                                    {
+                                        <span class="admin-badge admin-badge-published">مدرب معتمد</span>
+                                    }
+                                    @if (reply.IsAcceptedAnswer)
+                                    {
+                                        <span class="admin-badge admin-badge-published">إجابة معتمدة</span>
+                                    }
+                                </p>
+                                <p>@reply.Body</p>
+                                @if (Model.CanAcceptAnswer && !reply.IsAcceptedAnswer)
+                                {
+                                    <form asp-controller="CourseCommunity" asp-action="AcceptAnswer" method="post" class="admin-actions">
+                                        <input type="hidden" name="replyId" value="@reply.ReplyId" />
+                                        <input type="hidden" name="postId" value="@Model.PostId" />
+                                        <button class="btn btn-outline btn-small" type="submit">اعتماد كإجابة</button>
+                                    </form>
+                                }
+                            </article>
+                        }
+                    }
+                </div>
+                <aside class="enroll-card">
+                    <h2>أضف ردًا</h2>
+                    <form asp-controller="CourseCommunity" asp-action="AddReply" method="post" class="admin-form">
+                        <input type="hidden" name="postId" value="@Model.PostId" />
+                        <div class="admin-field">
+                            <label for="ReplyBody">الرد</label>
+                            <textarea id="ReplyBody" name="body" maxlength="3000" required></textarea>
+                        </div>
+                        <button class="btn btn-primary btn-full" type="submit">إرسال الرد</button>
+                    </form>
+                </aside>
+            </div>
+        </div>
+    </section>
+</main>

@@ -2,10 +2,11 @@
 @model RegisterViewModel
 @{
     Layout = "_AuthLayout";
+    ViewData["Title"] = "إنشاء حساب";
 }
 <main class="auth-section">
     <div class="auth-card">
-        <div class="auth-symbol">E</div>
+        <div class="auth-symbol">B</div>
         <span class="eyebrow">انضم إلى مجتمعنا</span>
         <h1>إنشاء حساب جديد</h1>
         <p class="muted">أنشئ حسابك وابدأ التعلم مجانًا.</p>
@@ -16,25 +17,25 @@
 
             <label>
                 الاسم بالكامل
-                <input asp-for="FullName" type="text" placeholder="اكتب اسمك" />
+                <input asp-for="FullName" type="text" autocomplete="name" placeholder="اكتب اسمك" />
                 <span asp-validation-for="FullName" class="text-danger"></span>
             </label>
 
             <label>
                 البريد الإلكتروني
-                <input asp-for="Email" type="email" placeholder="name@example.com" />
+                <input asp-for="Email" type="email" autocomplete="email" placeholder="name@example.com" />
                 <span asp-validation-for="Email" class="text-danger"></span>
             </label>
 
             <label>
                 كلمة المرور
-                <input asp-for="Password" type="password" placeholder="8 أحرف على الأقل" />
+                <input asp-for="Password" type="password" autocomplete="new-password" placeholder="8 أحرف على الأقل" />
                 <span asp-validation-for="Password" class="text-danger"></span>
             </label>
 
             <label>
                 تأكيد كلمة المرور
-                <input asp-for="ConfirmPassword" type="password" placeholder="أعد كتابة كلمة المرور" />
+                <input asp-for="ConfirmPassword" type="password" autocomplete="new-password" placeholder="أعد كتابة كلمة المرور" />
                 <span asp-validation-for="ConfirmPassword" class="text-danger"></span>
             </label>
 
@@ -44,6 +45,10 @@
         <p class="auth-bottom">
             لديك حساب بالفعل؟
             <a asp-controller="Account" asp-action="Login">سجل الدخول</a>
+        </p>
+        <p class="auth-bottom">
+            هل تريد تقديم دورات؟
+            <a asp-controller="Account" asp-action="InstructorRegistration">سجل كمدرب</a>
         </p>
     </div>
 </main>

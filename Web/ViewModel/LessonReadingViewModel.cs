@@ -15,5 +15,6 @@ namespace Web.ViewModel
         public bool IsCompleted { get; set; }
         public bool HasQuiz { get; set; }
         public bool QuizPassed { get; set; }
+        public bool IsAdminPreview { get; set; }
     }
 }

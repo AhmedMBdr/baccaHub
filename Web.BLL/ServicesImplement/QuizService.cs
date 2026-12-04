@@ -4,6 +4,7 @@ using Web.BLL.DTOs;
 using Web.BLL.ServicesInterfaces;
 using Web.DAL.Context;
 using Web.DAL.Entites;
+using Web.DAL.Enums;
 
 namespace Web.BLL.ServicesImplement;
 
@@ -12,12 +13,18 @@ public sealed class QuizService : IQuizService
     private const string ChangedMessage = "تغير محتوى الاختبار. أعد فتح الاختبار وحاول مجددًا.";
     private readonly EcommerceDbContext _context;
     private readonly ILessonProgressService _progressService;
+    private readonly ICertificateService _certificateService;
     private readonly ILogger<QuizService> _logger;
 
-    public QuizService(EcommerceDbContext context, ILessonProgressService progressService, ILogger<QuizService> logger)
+    public QuizService(
+        EcommerceDbContext context,
+        ILessonProgressService progressService,
+        ICertificateService certificateService,
+        ILogger<QuizService> logger)
     {
         _context = context;
         _progressService = progressService;
+        _certificateService = certificateService;
         _logger = logger;
     }
 
@@ -25,7 +32,10 @@ public sealed class QuizService : IQuizService
     {
         if (string.IsNullOrWhiteSpace(userId)) return new QuizTakeResult { Status = QuizAccessStatus.NotFound };
         var lesson = await _context.Lessons.AsNoTracking()
-            .Where(item => item.LessonId == lessonId && item.Course.IsPublished)
+            .Where(item =>
+                item.LessonId == lessonId &&
+                item.Course.IsPublished &&
+                item.ApprovalStatus == ContentApprovalStatus.Approved)
             .Select(item => new { item.LessonId, LessonTitle = item.Title, item.CourseId })
             .FirstOrDefaultAsync(cancellationToken);
         if (lesson is null) return new QuizTakeResult { Status = QuizAccessStatus.NotFound };
@@ -74,7 +84,10 @@ public sealed class QuizService : IQuizService
             .ThenInclude(lesson => lesson.Course)
             .Include(item => item.Questions.OrderBy(question => question.OrderNumber))
             .ThenInclude(question => question.Answers.OrderBy(answer => answer.OrderNumber))
-            .FirstOrDefaultAsync(item => item.LessonId == submission.LessonId && item.Lesson.Course.IsPublished, cancellationToken);
+            .FirstOrDefaultAsync(item =>
+                item.LessonId == submission.LessonId &&
+                item.Lesson.Course.IsPublished &&
+                item.Lesson.ApprovalStatus == ContentApprovalStatus.Approved, cancellationToken);
         if (quiz is null) return Failed(ChangedMessage);
 
         var enrollment = await _context.Enrollments.FirstOrDefaultAsync(item =>
@@ -143,9 +156,25 @@ public sealed class QuizService : IQuizService
         {
             var completion = await _progressService.MarkCompleteAsync(userId, quiz.LessonId, cancellationToken);
             result.LessonCompleted = completion.Succeeded;
+            if (completion.Succeeded)
+            {
+                await TryIssueCertificateAsync(enrollment.EnrollmentId, cancellationToken);
+            }
         }
 
         return new QuizSubmissionResult { Succeeded = true, Result = result };
+    }
+
+    private async Task TryIssueCertificateAsync(int enrollmentId, CancellationToken cancellationToken)
+    {
+        try
+        {
+            await _certificateService.EnsureIssuedAsync(enrollmentId, cancellationToken);
+        }
+        catch (Exception exception) when (exception is not OperationCanceledException)
+        {
+            _logger.LogError(exception, "Issuing a certificate for enrollment {EnrollmentId} failed.", enrollmentId);
+        }
     }
 
     private static QuizSubmissionResult Failed(string message) => new() { Succeeded = false, Error = message };

@@ -1,3 +1,5 @@
+using Web.DAL.Enums;
+
 namespace Web.BLL.DTOs
 {
     public class CourseDto
@@ -11,7 +13,11 @@ namespace Web.BLL.DTOs
         public int LessonCount { get; set; }
         public decimal? AverageRating { get; set; }
         public int ReviewCount { get; set; }
+        public decimal Price { get; set; }
+        public decimal? DiscountPrice { get; set; }
         public DateTime CreatedAt { get; set; }
         public bool IsPublished { get; set;}
+        public ContentApprovalStatus ApprovalStatus { get; set; }
+        public string? RejectionReason { get; set; }
     }
 }

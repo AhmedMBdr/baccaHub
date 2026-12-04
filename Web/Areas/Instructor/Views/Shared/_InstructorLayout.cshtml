@@ -1,0 +1,64 @@
+@{
+    var pageTitle = ViewData["Title"] as string;
+    var area = ViewContext.RouteData.Values["area"]?.ToString();
+    var controller = ViewContext.RouteData.Values["controller"]?.ToString();
+    string? NavClass(string targetController, string targetArea = "") =>
+        string.Equals(controller, targetController, StringComparison.OrdinalIgnoreCase) &&
+        string.Equals(area, targetArea, StringComparison.OrdinalIgnoreCase) ? "active" : null;
+}
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>@(string.IsNullOrWhiteSpace(pageTitle) ? "لوحة المدرب" : pageTitle) | BaccaHub</title>
+    <link rel="stylesheet" href="~/css/style.css" asp-append-version="true">
+</head>
+<body class="admin-shell">
+    <header class="site-header">
+        <div class="container nav-wrap">
+            <a class="logo" asp-area="" asp-controller="Home" asp-action="Index">
+                <span class="logo-mark">B</span> BaccaHub
+            </a>
+            <button class="menu-toggle" type="button" aria-label="فتح القائمة"
+                    aria-controls="instructor-navigation" aria-expanded="false">☰</button>
+            <nav class="main-nav" id="instructor-navigation">
+                <a class="@(NavClass("Home"))" asp-area="" asp-controller="Home" asp-action="Index">الرئيسية</a>
+                <a class="@(NavClass("Courses"))" asp-area="" asp-controller="Courses" asp-action="Index">الكورسات</a>
+                <a class="@(NavClass("Courses", "Instructor"))" asp-area="Instructor" asp-controller="Courses" asp-action="Index">إدارة الكورسات</a>
+                <a class="@(NavClass("Coupons", "Instructor"))" asp-area="Instructor" asp-controller="Coupons" asp-action="Index">الكوبونات</a>
+                <a class="@(NavClass("Earnings", "Instructor"))" asp-area="Instructor" asp-controller="Earnings" asp-action="Index">الأرباح</a>
+                <a class="@(NavClass("Contact"))" asp-area="" asp-controller="Contact" asp-action="Index">تواصل معنا</a>
+            </nav>
+            <div class="nav-actions">
+                <partial name="_NotificationBell" />
+                <form asp-area="" asp-controller="Account" asp-action="Logout" method="post">
+                    <button class="btn btn-outline btn-small" type="submit">تسجيل الخروج</button>
+                </form>
+            </div>
+        </div>
+    </header>
+    <main class="section admin-main">
+        <div class="container">
+            @if (TempData["SuccessMessage"] is string successMessage)
+            {
+                <p class="admin-notice admin-notice-success" role="status">@successMessage</p>
+            }
+            @if (TempData["ErrorMessage"] is string errorMessage)
+            {
+                <p class="admin-notice admin-notice-error" role="alert">@errorMessage</p>
+            }
+            @RenderBody()
+        </div>
+    </main>
+    <footer class="site-footer">
+        <div class="container footer-row">
+            <a class="logo" asp-area="" asp-controller="Home" asp-action="Index"><span class="logo-mark">B</span> BaccaHub</a>
+            <p>© 2026 BaccaHub. جميع الحقوق محفوظة.</p>
+        </div>
+    </footer>
+        <script src="~/lib/jquery/dist/jquery.min.js"></script>
+    <script src="~/js/script.js" asp-append-version="true"></script>
+    @await RenderSectionAsync("Scripts", required: false)
+</body>
+</html>

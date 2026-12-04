@@ -1,0 +1,85 @@
+@model Web.ViewModel.Admin.AdminUsersIndexViewModel
+@using Web.BLL.DTOs
+@{
+    ViewData["Title"] = "إدارة المستخدمين";
+    var filters = new[]
+    {
+        (UserManagementFilter.All, "كل المستخدمين"),
+        (UserManagementFilter.PendingInstructors, "طلبات المدربين"),
+        (UserManagementFilter.Students, "الطلاب"),
+        (UserManagementFilter.Deactivated, "الحسابات المعطلة")
+    };
+}
+
+<div class="admin-page-heading">
+    <div>
+        <p class="eyebrow">إدارة الحسابات</p>
+        <h1>المستخدمون</h1>
+    </div>
+</div>
+
+<nav class="admin-actions" aria-label="تصفية المستخدمين">
+    @foreach (var (filter, label) in filters)
+    {
+        <a class="btn @(Model.Filter == filter ? "btn-primary" : "btn-light")" asp-area="Admin" asp-controller="Users" asp-action="Index" asp-route-filter="@filter">@label</a>
+    }
+</nav>
+
+@if (Model.Users.Count == 0)
+{
+    <p class="admin-empty">لا توجد حسابات في هذا القسم.</p>
+}
+else
+{
+    <div class="admin-table-wrap">
+        <table class="admin-table">
+            <thead>
+                <tr><th>المستخدم</th><th>البريد الإلكتروني</th><th>الحالة</th><th>الإجراءات</th></tr>
+            </thead>
+            <tbody>
+                @foreach (var user in Model.Users)
+                {
+                    <tr>
+                        <td>@user.FullName</td>
+                        <td>@user.Email</td>
+                        <td>@user.StatusLabel</td>
+                        <td class="admin-actions">
+                            @if (user.CanReviewInstructor)
+                            {
+                                <a class="btn btn-outline btn-small" asp-area="Admin" asp-controller="Users" asp-action="GetCredential" asp-route-userId="@user.UserId">تنزيل الإثبات</a>
+                                <form asp-area="Admin" asp-controller="Users" asp-action="ApproveInstructor" asp-route-userId="@user.UserId" asp-route-filter="@Model.Filter" method="post">
+                                    <button class="btn btn-primary btn-small" type="submit">موافقة</button>
+                                </form>
+                                <form asp-area="Admin" asp-controller="Users" asp-action="RejectInstructor" asp-route-userId="@user.UserId" asp-route-filter="@Model.Filter" method="post">
+                                    <input type="text" name="reason" maxlength="1000" required aria-label="سبب الرفض" placeholder="سبب الرفض" />
+                                    <button class="btn btn-outline btn-small" type="submit">رفض</button>
+                                </form>
+                            }
+                            <form asp-area="Admin" asp-controller="Users" asp-action="ToggleDeactivate" asp-route-userId="@user.UserId" asp-route-filter="@Model.Filter" method="post">
+                                <button class="btn btn-outline btn-small" type="submit">@(user.IsActive ? "تعطيل" : "تفعيل")</button>
+                            </form>
+                            <form asp-area="Admin" asp-controller="Users" asp-action="DeleteUser" asp-route-userId="@user.UserId" asp-route-filter="@Model.Filter" method="post">
+                                <button class="btn btn-danger btn-small" type="submit">حذف</button>
+                            </form>
+                        </td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+    </div>
+    <p class="admin-help">عدد النتائج: @Model.TotalCount</p>
+    @if (Model.TotalPages > 1)
+    {
+        <nav aria-label="صفحات المستخدمين">
+            @if (Model.Page > 1)
+            {
+                <a class="btn btn-light" asp-area="Admin" asp-controller="Users" asp-action="Index" asp-route-filter="@Model.Filter" asp-route-page="@(Model.Page - 1)">السابق</a>
+            }
+            <span>الصفحة @Model.Page من @Model.TotalPages</span>
+            @if (Model.Page < Model.TotalPages)
+            {
+                <a class="btn btn-light" asp-area="Admin" asp-controller="Users" asp-action="Index" asp-route-filter="@Model.Filter" asp-route-page="@(Model.Page + 1)">التالي</a>
+            }
+        </nav>
+    }
+}

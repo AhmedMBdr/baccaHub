@@ -6,10 +6,18 @@
     ViewData["Title"] = Model.Title;
 }
 
-<main>
-    <section class="page-hero">
+<main class="lesson-page">
+    <section class="page-hero lesson-page-hero">
         <div class="container">
-            <a class="text-link" asp-controller="Courses" asp-action="Details" asp-route-id="@Model.CourseId">العودة إلى @Model.CourseTitle</a>
+            @if (Model.IsAdminPreview)
+            {
+                <p class="admin-notice" role="status">وضع معاينة الإدارة — تظهر النسخة الحالية دون أدوات الطالب.</p>
+                <a class="text-link" asp-area="Admin" asp-controller="Courses" asp-action="Preview" asp-route-id="@Model.CourseId">العودة إلى معاينة الكورس @Model.CourseTitle</a>
+            }
+            else
+            {
+                <a class="text-link" asp-controller="Courses" asp-action="Details" asp-route-id="@Model.CourseId">العودة إلى @Model.CourseTitle</a>
+            }
             <span class="eyebrow">درس من الكورس</span>
             <h1>@Model.Title</h1>
         </div>
@@ -56,7 +64,11 @@
                     <a class="btn btn-outline" asp-controller="Lessons" asp-action="Details" asp-route-id="@Model.NextLessonId.Value">الدرس التالي</a>
                 }
             </nav>
-            @if (Model.IsCompleted)
+            @if (Model.IsAdminPreview)
+            {
+                <p class="muted">هذه معاينة إدارية فقط؛ لا يمكن تسجيل إكمال الدرس أو بدء الاختبار.</p>
+            }
+            else if (Model.IsCompleted)
             {
                 <p class="form-message success">تم إكمال الدرس.</p>
             }

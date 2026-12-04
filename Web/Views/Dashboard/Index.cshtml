@@ -2,12 +2,13 @@
 
 @{
 	Layout = "_LayoutDashboard";
+	ViewData["Title"] = "لوحة الطالب";
 }
-<main>
+<main class="dashboard-page">
     <section class="page-hero">
         <div class="container">
             <span class="eyebrow">مساحتك التعليمية</span>
-            <h1>أهلاً بك في لوحة الطالب 👋</h1>
+            <h1>أهلاً بك في لوحة الطالب</h1>
             <p>تابع تقدمك واستكمل الكورسات التي بدأت بها.</p>
         </div>
     </section>
@@ -16,13 +17,20 @@
             <div class="dashboard-stats">
                 <div class="stat-card"><span>الكورسات المسجل بها</span><strong>@Model.EnrolledCourseCount</strong></div>
                 <div class="stat-card"><span>الدروس المكتملة</span><strong>@Model.CompletedLessonCount</strong></div>
-                <div class="stat-card"><span>نسبة التقدم الكلية</span><strong>@Model.OverallProgressPercentage.ToString("0.#")%</strong></div>
+                <div class="stat-card stat-progress-card">
+                    <span>نسبة التقدم الكلية</span>
+                    <strong>@Model.OverallProgressPercentage.ToString("0.#")%</strong>
+                    <div class="stat-progress-track" role="progressbar" aria-label="نسبة التقدم الكلية" aria-valuemin="0" aria-valuemax="100" aria-valuenow="@(Model.OverallProgressPercentage.ToString("0.#", System.Globalization.CultureInfo.InvariantCulture))">
+                        <span style="width:@(Model.OverallProgressPercentage.ToString("0.##", System.Globalization.CultureInfo.InvariantCulture))%"></span>
+                    </div>
+                </div>
             </div>
             <div class="section-heading dashboard-heading">
                 <div>
                     <span class="eyebrow">واصل التقدم</span>
                     <h2>كورساتي</h2>
                 </div><a asp-controller="Courses" asp-action="index" class="text-link">اكتشف المزيد ←</a>
+                <a asp-controller="Certificates" asp-action="Index" class="text-link">شهاداتي</a>
             </div>
             @if (Model.Courses.Count == 0)
             {
@@ -37,13 +45,18 @@
                         <div class="dashboard-course-info">
                             <h3>@course.Title</h3>
                             <p>@course.CompletedLessonCount من @course.LessonCount درس مكتمل</p>
-                            <div class="progress-track"><span style="width:@course.ProgressWidth"></span></div>
+                            <div class="dashboard-course-progress">
+                                <div class="progress-track" role="progressbar" aria-label="نسبة إنجاز @course.Title" aria-valuemin="0" aria-valuemax="100" aria-valuenow="@(course.ProgressPercentage.ToString("0.#", System.Globalization.CultureInfo.InvariantCulture))">
+                                    <span style="width:@course.ProgressWidth"></span>
+                                </div>
+                                <strong>@course.ProgressPercentage.ToString("0.#")%</strong>
+                            </div>
                             @if (course.NextLessonTitle is not null)
                             {
                                 <small>الخطوة التالية: @course.NextLessonTitle</small>
                             }
+                            <a class="text-link" asp-controller="CourseCommunity" asp-action="Index" asp-route-courseId="@course.CourseId">مجتمع الكورس</a>
                         </div>
-                        <strong>@course.ProgressPercentage.ToString("0.#")%</strong>
                         @if (course.NextAction == Web.BLL.DTOs.DashboardNextAction.TakeQuiz && course.NextLessonId.HasValue)
                         {
                             <a class="btn btn-primary btn-small" asp-controller="Quizzes" asp-action="Take" asp-route-lessonId="@course.NextLessonId.Value">ابدأ الاختبار</a>

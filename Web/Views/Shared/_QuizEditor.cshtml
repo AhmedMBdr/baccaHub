@@ -1,0 +1,94 @@
+@model Web.BLL.DTOs.QuizEditDto
+@{
+    var area = ViewContext.RouteData.Values["area"]?.ToString();
+}
+
+<p class="eyebrow">@Model.LessonTitle</p>
+<h1>إدارة اختبار الدرس</h1>
+<p class="admin-help">أضف أسئلة اختيار من متعدد وحدد إجابة صحيحة واحدة لكل سؤال.</p>
+<form asp-area="@area" asp-controller="Quizzes" asp-action="Edit" method="post" id="quiz-editor-form" class="admin-form">
+    <div asp-validation-summary="ModelOnly" class="validation-summary"></div>
+    <input type="hidden" asp-for="LessonId" />
+    <div id="quiz-questions">
+        @for (var questionIndex = 0; questionIndex < Model.Questions.Count; questionIndex++)
+        {
+            var question = Model.Questions[questionIndex];
+            <fieldset class="quiz-question">
+                <legend>السؤال <span class="question-number">@(questionIndex + 1)</span></legend>
+                <label>نص السؤال</label>
+                <div class="quiz-editor-tools" role="toolbar" aria-label="تنسيق نص السؤال">
+                    <button type="button" class="btn btn-light btn-small" data-quiz-format="inline" title="نص كودي قصير">نص كودي قصير</button>
+                    <select data-quiz-language aria-label="لغة مقطع الكود">
+                        <option value="python">Python</option><option value="javascript">JavaScript</option><option value="csharp">C#</option><option value="java">Java</option><option value="cpp">C++</option><option value="html">HTML</option><option value="css">CSS</option><option value="sql">SQL</option><option value="text">نص عادي</option>
+                    </select>
+                    <button type="button" class="btn btn-light btn-small" data-quiz-format="block" title="نص كودي">نص كودي</button>
+                </div>
+                <textarea class="quiz-editor-input" name="Questions[@questionIndex].Text" maxlength="1000" rows="4" required>@question.Text</textarea>
+                <div class="quiz-answers">
+                    @for (var answerIndex = 0; answerIndex < question.Answers.Count; answerIndex++)
+                    {
+                        <div class="quiz-answer">
+                            <label>الإجابة <span class="answer-number">@(answerIndex + 1)</span></label>
+                            <div class="quiz-editor-tools" role="toolbar" aria-label="تنسيق نص الإجابة">
+                                <button type="button" class="btn btn-light btn-small" data-quiz-format="inline" title="نص كودي قصير">نص كودي قصير</button>
+                                <select data-quiz-language aria-label="لغة مقطع الكود">
+                                    <option value="python">Python</option><option value="javascript">JavaScript</option><option value="csharp">C#</option><option value="java">Java</option><option value="cpp">C++</option><option value="html">HTML</option><option value="css">CSS</option><option value="sql">SQL</option><option value="text">نص عادي</option>
+                                </select>
+                                <button type="button" class="btn btn-light btn-small" data-quiz-format="block" title="نص كودي">نص كودي</button>
+                            </div>
+                            <textarea class="quiz-editor-input" name="Questions[@questionIndex].Answers[@answerIndex]" maxlength="500" rows="2" required>@question.Answers[answerIndex]</textarea>
+                            <label><input type="radio" name="Questions[@questionIndex].CorrectIndex" value="@answerIndex" checked="@(question.CorrectIndex == answerIndex)" required /> الإجابة الصحيحة</label>
+                            <button type="button" class="btn btn-light btn-small remove-answer">إزالة الإجابة</button>
+                        </div>
+                    }
+                </div>
+                <button type="button" class="btn btn-light btn-small add-answer">إضافة إجابة</button>
+                <button type="button" class="btn btn-danger btn-small remove-question">حذف السؤال</button>
+            </fieldset>
+        }
+    </div>
+    <button type="button" class="btn btn-outline" id="add-question">إضافة سؤال</button>
+    <div class="admin-form-actions">
+        <button type="submit" class="btn btn-primary">حفظ الاختبار</button>
+        <a class="btn btn-light" asp-area="@area" asp-controller="Lessons" asp-action="Index" asp-route-courseId="@Model.CourseId">عودة للدروس</a>
+    </div>
+</form>
+<form asp-area="@area" asp-controller="Quizzes" asp-action="Delete" method="post" onsubmit="return confirm('هل تريد حذف الاختبار؟');">
+    <input type="hidden" name="lessonId" value="@Model.LessonId" />
+    <button class="btn btn-danger" type="submit">حذف الاختبار</button>
+</form>
+
+<template id="quiz-question-template">
+    <fieldset class="quiz-question">
+        <legend>السؤال <span class="question-number"></span></legend>
+        <label>نص السؤال</label>
+        <div class="quiz-editor-tools" role="toolbar" aria-label="تنسيق نص السؤال">
+            <button type="button" class="btn btn-light btn-small" data-quiz-format="inline" title="نص كودي قصير">نص كودي قصير</button>
+            <select data-quiz-language aria-label="لغة مقطع الكود">
+                <option value="python">Python</option><option value="javascript">JavaScript</option><option value="csharp">C#</option><option value="java">Java</option><option value="cpp">C++</option><option value="html">HTML</option><option value="css">CSS</option><option value="sql">SQL</option><option value="text">نص عادي</option>
+            </select>
+            <button type="button" class="btn btn-light btn-small" data-quiz-format="block" title="نص كودي">نص كودي</button>
+        </div>
+        <textarea class="quiz-editor-input" name="Questions[0].Text" maxlength="1000" rows="4" required></textarea>
+        <div class="quiz-answers">
+            @for (var answerIndex = 0; answerIndex < 4; answerIndex++)
+            {
+                <div class="quiz-answer">
+                    <label>الإجابة <span class="answer-number">@(answerIndex + 1)</span></label>
+                    <div class="quiz-editor-tools" role="toolbar" aria-label="تنسيق نص الإجابة">
+                        <button type="button" class="btn btn-light btn-small" data-quiz-format="inline" title="نص كودي قصير">نص كودي قصير</button>
+                        <select data-quiz-language aria-label="لغة مقطع الكود">
+                            <option value="python">Python</option><option value="javascript">JavaScript</option><option value="csharp">C#</option><option value="java">Java</option><option value="cpp">C++</option><option value="html">HTML</option><option value="css">CSS</option><option value="sql">SQL</option><option value="text">نص عادي</option>
+                        </select>
+                        <button type="button" class="btn btn-light btn-small" data-quiz-format="block" title="نص كودي">نص كودي</button>
+                    </div>
+                    <textarea class="quiz-editor-input" name="Questions[0].Answers[@answerIndex]" maxlength="500" rows="2" required></textarea>
+                    <label><input type="radio" name="Questions[0].CorrectIndex" value="@answerIndex" checked="@(answerIndex == 0)" required /> الإجابة الصحيحة</label>
+                    <button type="button" class="btn btn-light btn-small remove-answer">إزالة الإجابة</button>
+                </div>
+            }
+        </div>
+        <button type="button" class="btn btn-light btn-small add-answer">إضافة إجابة</button>
+        <button type="button" class="btn btn-danger btn-small remove-question">حذف السؤال</button>
+    </fieldset>
+</template>

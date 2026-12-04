@@ -36,6 +36,17 @@ namespace Web.DAL.Context
         public DbSet<QuizQuestion> QuizQuestions { get; set; }
         public DbSet<QuizAnswer> QuizAnswers { get; set; }
         public DbSet<QuizAttempt> QuizAttempts { get; set; }
+        public DbSet<Payment> Payments { get; set; }
+        public DbSet<PlatformSetting> PlatformSettings { get; set; }
+        public DbSet<InstructorReview> InstructorReviews { get; set; }
+        public DbSet<Coupon> Coupons { get; set; }
+        public DbSet<PayoutRequest> PayoutRequests { get; set; }
+        public DbSet<DiscussionPost> DiscussionPosts { get; set; }
+        public DbSet<DiscussionReply> DiscussionReplies { get; set; }
+        public DbSet<CourseAnnouncement> CourseAnnouncements { get; set; }
+        public DbSet<Certificate> Certificates { get; set; }
+        public DbSet<Notification> Notifications { get; set; }
+        public DbSet<SupportTicket> SupportTickets { get; set; }
 
     }
 }

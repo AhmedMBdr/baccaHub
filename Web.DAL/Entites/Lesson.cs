@@ -1,6 +1,7 @@
 ﻿using System;
 using System.Collections.Generic;
 using System.Text;
+using Web.DAL.Enums;
 
 namespace Web.DAL.Entites
 {
@@ -14,6 +15,10 @@ namespace Web.DAL.Entites
         public int CourseId { get; set; }
         public Course Course { get; set; }
         public Quiz? Quiz { get; set; }
+        public bool IsFreePreview { get; set; } = false;
+        public ContentApprovalStatus ApprovalStatus { get; set; } = ContentApprovalStatus.PendingApproval;
+        public string? RejectionReason { get; set; }
+        public DateTime? ApprovedAt { get; set; }
         public List<LessonProgress> LessonProgresses { get; set; } = new List<LessonProgress>();
 
     }

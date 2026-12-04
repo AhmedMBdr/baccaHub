@@ -30,6 +30,16 @@
             <input asp-for="ImageURL" dir="ltr" />
             <span asp-validation-for="ImageURL" class="field-validation-error"></span>
         </div>
+        <div class="admin-field">
+            <label asp-for="Price">سعر الكورس (بالجنيه)</label>
+            <input asp-for="Price" type="number" min="0" step="0.01" />
+            <span asp-validation-for="Price" class="field-validation-error"></span>
+        </div>
+        <div class="admin-field">
+            <label asp-for="DiscountPrice">سعر الخصم (اختياري)</label>
+            <input asp-for="DiscountPrice" type="number" min="0" step="0.01" />
+            <span asp-validation-for="DiscountPrice" class="field-validation-error"></span>
+        </div>
         <div class="admin-form-actions">
             <button class="btn btn-primary" type="submit">حفظ التعديلات</button>
             <a class="btn btn-light" asp-area="Admin" asp-controller="Courses" asp-action="Index">إلغاء</a>

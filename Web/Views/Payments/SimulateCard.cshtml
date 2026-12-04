@@ -1,0 +1,34 @@
+@model Web.ViewModel.Payments.PaymentSimulationViewModel
+@{
+    ViewData["Title"] = "محاكاة الدفع بالبطاقة";
+}
+
+<main class="section">
+    <div class="container">
+        <section class="admin-form">
+            <h1>محاكاة الدفع بالبطاقة</h1>
+            <p>@Model.CourseTitle — @Model.AmountDue.ToString("N2") ج.م</p>
+            @if (Model.CouponError is not null)
+            {
+                <p class="admin-notice admin-notice-error" role="alert">@Model.CouponError</p>
+            }
+            <p>وضع تجريبي: لا يتم إرسال أو حفظ بيانات البطاقة.</p>
+            <form asp-action="SimulateCard" asp-route-courseId="@Model.CourseId" method="post">
+                <div asp-validation-summary="All" class="admin-notice admin-notice-error" role="alert" tabindex="-1"></div>
+                <input asp-for="CouponCode" type="hidden" />
+                <div class="form-group">
+                    <label asp-for="CardNumber">رقم البطاقة التجريبي</label>
+                    <input asp-for="CardNumber" inputmode="numeric" autocomplete="cc-number" />
+                    <span asp-validation-for="CardNumber"></span>
+                </div>
+                <div class="form-group">
+                    <label asp-for="OtpCode">رمز التحقق (6 أرقام)</label>
+                    <input asp-for="OtpCode" inputmode="numeric" autocomplete="one-time-code" />
+                    <span asp-validation-for="OtpCode"></span>
+                </div>
+                <button class="btn btn-primary" type="submit">تأكيد الدفع التجريبي</button>
+                <a class="btn btn-outline" asp-action="Checkout" asp-route-courseId="@Model.CourseId" asp-route-couponCode="@Model.CouponCode">رجوع</a>
+            </form>
+        </section>
+    </div>
+</main>

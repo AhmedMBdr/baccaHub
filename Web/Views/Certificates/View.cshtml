@@ -1,0 +1,66 @@
+@using Web.BLL.DTOs
+@model CertificateViewDto
+@{
+    Layout = null;
+    var verifyUrl = $"{Context.Request.Scheme}://{Context.Request.Host}{Url.Action("Verify", "Certificates", new { code = Model.CertificateCode })}";
+}
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>شهادة إتمام - @Model.CourseTitle</title>
+    <style>
+        * { box-sizing: border-box; }
+        body { margin: 0; background: #eef2f7; color: #1f2937; font-family: "Segoe UI", Tahoma, Arial, sans-serif; }
+        .certificate-sheet { width: min(1000px, 96vw); margin: 32px auto; padding: 56px; background: #fff; border: 12px double #7c3aed; border-radius: 8px; position: relative; }
+        .certificate-brand { color: #7c3aed; font-weight: 700; font-size: 1.2rem; }
+        .certificate-title { text-align: center; font-size: 2.4rem; margin: 24px 0 4px; }
+        .certificate-subtitle { text-align: center; color: #6b7280; letter-spacing: .08em; text-transform: uppercase; margin: 0 0 36px; }
+        .certificate-body { text-align: center; line-height: 2; font-size: 1.15rem; }
+        .certificate-name { font-size: 2rem; color: #111827; margin: 12px 0; }
+        .certificate-course { font-size: 1.5rem; color: #7c3aed; margin: 12px 0; }
+        .certificate-meta { display: flex; justify-content: space-between; gap: 16px; margin-top: 48px; padding-top: 24px; border-top: 1px solid #e5e7eb; text-align: center; }
+        .certificate-meta strong { display: block; margin-bottom: 4px; }
+        .certificate-code { text-align: center; margin-top: 24px; font-family: Consolas, monospace; letter-spacing: .08em; color: #374151; }
+        .certificate-verify { text-align: center; margin-top: 8px; font-size: .9rem; color: #6b7280; }
+        .certificate-actions { text-align: center; margin: 24px auto 48px; }
+        .certificate-actions a, .certificate-actions button { display: inline-block; margin: 4px; padding: 10px 18px; border-radius: 6px; border: 1px solid #7c3aed; background: #7c3aed; color: #fff; text-decoration: none; cursor: pointer; font: inherit; }
+        .certificate-actions a.secondary { background: #fff; color: #7c3aed; }
+        @@media print {
+            body { background: #fff; }
+            .certificate-sheet { width: 100%; margin: 0; border-width: 8px; }
+            .no-print { display: none !important; }
+        }
+    </style>
+</head>
+<body>
+    <div class="certificate-sheet">
+        <div class="certificate-brand">BaccaHub</div>
+        <h1 class="certificate-title">شهادة إتمام</h1>
+        <p class="certificate-subtitle">Certificate of Completion</p>
+        <div class="certificate-body">
+            <p>تشهد منصة BaccaHub بأن</p>
+            <p class="certificate-name">@Model.StudentName</p>
+            <p>قد أكمل بنجاح جميع متطلبات كورس</p>
+            <p class="certificate-course">@Model.CourseTitle</p>
+        </div>
+        <div class="certificate-meta">
+            <div>
+                <strong>المدرب</strong>
+                <span>@Model.InstructorName</span>
+            </div>
+            <div>
+                <strong>تاريخ الإصدار</strong>
+                <span>@Model.IssuedAt.ToLocalTime().ToString("d")</span>
+            </div>
+        </div>
+        <p class="certificate-code">@Model.CertificateCode</p>
+        <p class="certificate-verify">للتحقق: @verifyUrl</p>
+    </div>
+    <div class="certificate-actions no-print">
+        <button type="button" onclick="window.print()">طباعة الشهادة</button>
+        <a class="secondary" asp-controller="Certificates" asp-action="Index">العودة إلى شهاداتي</a>
+    </div>
+</body>
+</html>

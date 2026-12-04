@@ -2,6 +2,7 @@ using Microsoft.AspNetCore.Identity;
 using Microsoft.Extensions.Logging;
 using Web.BLL.ServicesInterfaces;
 using Web.DAL.Entites;
+using Web.DAL.Enums;
 
 namespace Web.BLL.ServicesImplement
 {
@@ -21,11 +22,18 @@ namespace Web.BLL.ServicesImplement
             _logger = logger;
         }
 
-        public async Task SeedAsync(string? email, string? password, string? fullName)
+        public async Task SeedAsync(
+            string? email,
+            string? password,
+            string? fullName,
+            string? instructorEmail = null,
+            string? instructorPassword = null,
+            string? instructorFullName = null)
         {
             await EnsureRoleAsync(AppRoles.Admin);
             await EnsureRoleAsync(AppRoles.Student);
-            await RemoveLegacyInstructorRoleAsync();
+            await EnsureRoleAsync(AppRoles.Instructor);
+            await SeedInstructorAsync(instructorEmail, instructorPassword, instructorFullName);
 
             if (string.IsNullOrWhiteSpace(email) || string.IsNullOrWhiteSpace(password))
             {
@@ -72,40 +80,57 @@ namespace Web.BLL.ServicesImplement
             }
         }
 
-        private async Task RemoveLegacyInstructorRoleAsync()
+        private async Task SeedInstructorAsync(string? email, string? password, string? fullName)
         {
-            const string legacyRole = "Instructor";
-            if (!await _roleManager.RoleExistsAsync(legacyRole))
+            if (string.IsNullOrWhiteSpace(email) && string.IsNullOrWhiteSpace(password))
             {
                 return;
             }
 
-            foreach (var user in await _userManager.GetUsersInRoleAsync(legacyRole))
+            if (string.IsNullOrWhiteSpace(email) || string.IsNullOrWhiteSpace(password))
             {
-                var removeResult = await _userManager.RemoveFromRoleAsync(user, legacyRole);
-                if (!removeResult.Succeeded)
-                {
-                    LogIdentityErrors("removing the legacy Instructor role", removeResult);
-                    throw new InvalidOperationException("Legacy Instructor role cleanup failed.");
-                }
-
-                if (!await _userManager.IsInRoleAsync(user, AppRoles.Admin))
-                {
-                    var studentResult = await _userManager.AddToRoleAsync(user, AppRoles.Student);
-                    if (!studentResult.Succeeded)
-                    {
-                        LogIdentityErrors("assigning Student role to a legacy Instructor", studentResult);
-                        throw new InvalidOperationException("Legacy Instructor role cleanup failed.");
-                    }
-                }
+                _logger.LogWarning("Instructor seeding skipped because InstructorSeed:Email and InstructorSeed:Password must both be configured.");
+                return;
             }
 
-            var deleteResult = await _roleManager.DeleteAsync(await _roleManager.FindByNameAsync(legacyRole)
-                ?? throw new InvalidOperationException("Legacy Instructor role disappeared during cleanup."));
-            if (!deleteResult.Succeeded)
+            email = email.Trim();
+            var existingUser = await _userManager.FindByEmailAsync(email);
+            if (existingUser is not null)
             {
-                LogIdentityErrors("deleting the legacy Instructor role", deleteResult);
-                throw new InvalidOperationException("Legacy Instructor role cleanup failed.");
+                if (!await _userManager.IsInRoleAsync(existingUser, AppRoles.Instructor))
+                {
+                    _logger.LogWarning("The configured instructor seed email belongs to an account without the Instructor role; the account was not promoted.");
+                }
+
+                return;
+            }
+
+            var user = new User
+            {
+                UserName = email,
+                Email = email,
+                FullName = string.IsNullOrWhiteSpace(fullName) ? "مدرب تجريبي" : fullName.Trim(),
+                AccountStatus = AccountStatus.Active,
+                IsActive = true,
+                CreatedAt = DateTime.UtcNow
+            };
+
+            var createResult = await _userManager.CreateAsync(user, password);
+            if (!createResult.Succeeded)
+            {
+                LogIdentityErrors("creating the instructor seed user", createResult);
+                return;
+            }
+
+            var roleResult = await _userManager.AddToRoleAsync(user, AppRoles.Instructor);
+            if (!roleResult.Succeeded)
+            {
+                LogIdentityErrors("assigning the Instructor role to the seed user", roleResult);
+                var deleteResult = await _userManager.DeleteAsync(user);
+                if (!deleteResult.Succeeded)
+                {
+                    LogIdentityErrors("deleting the instructor seed user after role assignment failed", deleteResult);
+                }
             }
         }
 

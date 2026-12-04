@@ -1,3 +1,4 @@
+@using Web.DAL.Enums
 @model Web.ViewModel.AdminCoursesIndexViewModel
 @{
     ViewData["Title"] = "إدارة الكورسات";
@@ -30,31 +31,58 @@ else
                         <td>@course.CategoryName</td>
                         <td>@course.LessonCount</td>
                         <td>
-                            @if (course.IsPublished)
-                            {
-                                <span class="admin-badge admin-badge-published">منشور</span>
-                            }
-                            else
-                            {
-                                <span class="admin-badge admin-badge-draft">مسودة</span>
-                            }
+                            <div class="table-status-stack">
+                                <span class="admin-badge @ApprovalClass(course.ApprovalStatus)">@ApprovalLabel(course.ApprovalStatus)</span>
+                                <span class="admin-badge @(course.IsPublished ? "admin-badge-published" : "admin-badge-draft")">@(course.IsPublished ? "منشور" : "مسودة")</span>
+                                @if (course.ApprovalStatus == ContentApprovalStatus.Rejected && !string.IsNullOrWhiteSpace(course.RejectionReason))
+                                {
+                                    <span class="admin-help">@course.RejectionReason</span>
+                                }
+                            </div>
                         </td>
-                        <td class="admin-actions">
-                            <a class="btn btn-outline btn-small" asp-area="Admin" asp-controller="Courses" asp-action="Edit" asp-route-id="@course.CourseId">تعديل</a>
-                            <a class="btn btn-light btn-small" asp-area="Admin" asp-controller="Lessons" asp-action="Index" asp-route-courseId="@course.CourseId">إدارة الدروس</a>
-                            @if (course.IsPublished)
-                            {
-                                <form asp-area="Admin" asp-controller="Courses" asp-action="Unpublish" asp-route-id="@course.CourseId" method="post">
-                                    <button class="btn btn-outline btn-small" type="submit">إلغاء النشر</button>
-                                </form>
-                            }
-                            else
-                            {
-                                <form asp-area="Admin" asp-controller="Courses" asp-action="Publish" asp-route-id="@course.CourseId" method="post">
-                                    <button class="btn btn-primary btn-small" type="submit">نشر</button>
-                                </form>
-                            }
-                            <a class="btn btn-danger btn-small" asp-area="Admin" asp-controller="Courses" asp-action="Delete" asp-route-id="@course.CourseId">حذف</a>
+                        <td>
+                            <div class="admin-actions">
+                                <a class="btn btn-light btn-small" asp-area="Admin" asp-controller="Courses" asp-action="Preview" asp-route-id="@course.CourseId">معاينة</a>
+                                <a class="btn btn-outline btn-small" asp-area="Admin" asp-controller="Courses" asp-action="Edit" asp-route-id="@course.CourseId">تعديل</a>
+                                <a class="btn btn-light btn-small" asp-area="Admin" asp-controller="Lessons" asp-action="Index" asp-route-courseId="@course.CourseId">إدارة الدروس</a>
+                                <details class="action-menu">
+                                    <summary class="btn btn-light btn-small">إدارة الاعتماد</summary>
+                                    <div class="action-menu-panel">
+                                        @if (course.ApprovalStatus != ContentApprovalStatus.Approved)
+                                        {
+                                            <form asp-area="Admin" asp-controller="Courses" asp-action="ApproveCourse" asp-route-id="@course.CourseId" method="post">
+                                                <button class="btn btn-primary btn-small" type="submit">اعتماد</button>
+                                            </form>
+                                        }
+                                        else
+                                        {
+                                            <form asp-area="Admin" asp-controller="Courses" asp-action="UnapproveCourse" asp-route-id="@course.CourseId" method="post">
+                                                <button class="btn btn-outline btn-small" type="submit">إلغاء الاعتماد</button>
+                                            </form>
+                                        }
+                                        <form asp-area="Admin" asp-controller="Courses" asp-action="RejectCourse" asp-route-id="@course.CourseId" method="post">
+                                            <input type="text" name="reason" maxlength="1000" required aria-label="سبب رفض الكورس" placeholder="سبب الرفض" />
+                                            <button class="btn btn-outline btn-small" type="submit">رفض</button>
+                                        </form>
+                                        @if (course.ApprovalStatus == ContentApprovalStatus.Approved)
+                                        {
+                                            @if (course.IsPublished)
+                                            {
+                                                <form asp-area="Admin" asp-controller="Courses" asp-action="Unpublish" asp-route-id="@course.CourseId" method="post">
+                                                    <button class="btn btn-outline btn-small" type="submit">إلغاء النشر</button>
+                                                </form>
+                                            }
+                                            else
+                                            {
+                                                <form asp-area="Admin" asp-controller="Courses" asp-action="Publish" asp-route-id="@course.CourseId" method="post">
+                                                    <button class="btn btn-primary btn-small" type="submit">نشر</button>
+                                                </form>
+                                            }
+                                        }
+                                        <a class="btn btn-danger btn-small" asp-area="Admin" asp-controller="Courses" asp-action="Delete" asp-route-id="@course.CourseId">حذف</a>
+                                    </div>
+                                </details>
+                            </div>
                         </td>
                     </tr>
                 }
@@ -70,6 +98,24 @@ else
             @if (Model.HasNext) { <a class="btn btn-light" asp-area="Admin" asp-controller="Courses" asp-action="Index" asp-route-page="@(Model.Page + 1)">التالي</a> }
         </nav>
     }
+}
+
+@functions {
+    private static string ApprovalLabel(ContentApprovalStatus status) => status switch
+    {
+        ContentApprovalStatus.Approved => "معتمد",
+        ContentApprovalStatus.Rejected => "مرفوض",
+        ContentApprovalStatus.PendingApproval => "قيد المراجعة",
+        _ => "مسودة"
+    };
+
+    private static string ApprovalClass(ContentApprovalStatus status) => status switch
+    {
+        ContentApprovalStatus.Approved => "admin-badge-approved",
+        ContentApprovalStatus.Rejected => "admin-badge-rejected",
+        ContentApprovalStatus.PendingApproval => "admin-badge-pending",
+        _ => "admin-badge-draft"
+    };
 }
 
 @section Scripts {

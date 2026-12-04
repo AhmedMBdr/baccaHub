@@ -2,10 +2,11 @@
 @model LoginViewModel
 @{
     Layout = "_AuthLayout";
+    ViewData["Title"] = "تسجيل الدخول";
 }
 <main class="auth-section">
     <div class="auth-card">
-        <div class="auth-symbol">E</div>
+        <div class="auth-symbol">B</div>
         <span class="eyebrow">أهلاً بعودتك</span>
         <h1>تسجيل الدخول</h1>
         <p class="muted">سجل دخولك لمتابعة رحلة التعلم.</p>
@@ -17,13 +18,13 @@
 
             <label>
                 البريد الإلكتروني
-                <input asp-for="Email" type="email" placeholder="name@example.com" />
+                <input asp-for="Email" type="email" autocomplete="email" placeholder="name@example.com" />
                 <span asp-validation-for="Email" class="text-danger"></span>
             </label>
 
             <label>
                 كلمة المرور
-                <input asp-for="Password" type="password" placeholder="أدخل كلمة المرور" />
+                <input asp-for="Password" type="password" autocomplete="current-password" placeholder="أدخل كلمة المرور" />
                 <span asp-validation-for="Password" class="text-danger"></span>
             </label>
 
@@ -31,7 +32,7 @@
                 <label class="remember">
                     <input asp-for="RememberMe" type="checkbox" /> تذكرني
                 </label>
-                <a href="#" class="text-link">نسيت كلمة المرور؟</a>
+                <a asp-controller="Contact" asp-action="Index" class="text-link">تحتاج مساعدة في الدخول؟</a>
             </div>
 
             <button class="btn btn-primary btn-full" type="submit">تسجيل الدخول</button>

@@ -1,0 +1,45 @@
+@model InstructorCourseFormViewModel
+@{
+    var actionName = Model.CourseId == 0 ? "Create" : "Edit";
+    var buttonText = Model.CourseId == 0 ? "حفظ كمسودة" : "حفظ التعديلات";
+}
+
+<form asp-area="Instructor" asp-controller="Courses" asp-action="@actionName" asp-route-id="@(Model.CourseId == 0 ? null : Model.CourseId)" method="post" class="admin-form">
+    <div asp-validation-summary="ModelOnly" class="validation-summary"></div>
+    <input type="hidden" asp-for="CourseId" />
+    <div class="admin-field">
+        <label asp-for="Title">عنوان الكورس</label>
+        <input asp-for="Title" autocomplete="off" />
+        <span asp-validation-for="Title" class="field-validation-error"></span>
+    </div>
+    <div class="admin-field">
+        <label asp-for="Descripation">الوصف</label>
+        <textarea asp-for="Descripation" rows="6"></textarea>
+        <span asp-validation-for="Descripation" class="field-validation-error"></span>
+    </div>
+    <div class="admin-field">
+        <label asp-for="CategoryId">التصنيف</label>
+        <select asp-for="CategoryId" asp-items="Model.Categories"><option value="0">اختر تصنيفاً</option></select>
+        <span asp-validation-for="CategoryId" class="field-validation-error"></span>
+    </div>
+    <div class="admin-field">
+        <label asp-for="ImageURL">رابط الصورة (اختياري)</label>
+        <input asp-for="ImageURL" dir="ltr" />
+        <span asp-validation-for="ImageURL" class="field-validation-error"></span>
+    </div>
+    <div class="admin-field">
+        <label asp-for="Price">سعر الكورس (بالجنيه)</label>
+        <input asp-for="Price" type="number" min="0" step="0.01" />
+        <span asp-validation-for="Price" class="field-validation-error"></span>
+    </div>
+    <div class="admin-field">
+        <label asp-for="DiscountPrice">سعر الخصم (اختياري)</label>
+        <input asp-for="DiscountPrice" type="number" min="0" step="0.01" />
+        <span asp-validation-for="DiscountPrice" class="field-validation-error"></span>
+    </div>
+    <div class="admin-form-actions">
+        <button class="btn btn-primary" type="submit">@buttonText</button>
+        <a class="btn btn-light" asp-area="Instructor" asp-controller="Courses" asp-action="Index">إلغاء</a>
+    </div>
+</form>
+

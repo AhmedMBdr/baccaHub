@@ -1,47 +1,39 @@
-﻿using Microsoft.EntityFrameworkCore;
+using Microsoft.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore.Metadata.Builders;
-using System;
-using System.Collections.Generic;
-using System.Text;
 using Web.DAL.Entites;
 
-namespace Web.DAL.Configration
+namespace Web.DAL.Configration;
+
+public class PaymentConfig : IEntityTypeConfiguration<Payment>
 {
-   
-        public class PaymentConfig : IEntityTypeConfiguration<Payment>
-        {
-            public void Configure(EntityTypeBuilder<Payment> builder)
-            {
-                builder.HasKey(p => p.PaymentId);
+    public void Configure(EntityTypeBuilder<Payment> builder)
+    {
+        builder.HasKey(payment => payment.PaymentId);
+        builder.Property(payment => payment.Amount).HasPrecision(10, 2);
+        builder.Property(payment => payment.PaymentMethod).IsRequired().HasMaxLength(50);
+        builder.Property(payment => payment.Status).IsRequired().HasMaxLength(20);
+        builder.Property(payment => payment.TransactionId).HasMaxLength(200);
+        builder.Property(payment => payment.PaymentDate).IsRequired();
+        builder.Property(payment => payment.OriginalCoursePrice).HasPrecision(10, 2);
+        builder.Property(payment => payment.DiscountAmount).HasPrecision(10, 2).HasDefaultValue(0m);
+        builder.Property(payment => payment.PlatformFeePercentage).HasPrecision(5, 2);
+        builder.Property(payment => payment.PlatformFeeAmount).HasPrecision(10, 2);
+        builder.Property(payment => payment.InstructorNetAmount).HasPrecision(10, 2);
+        builder.Property(payment => payment.ReferenceNumber).HasMaxLength(100);
+        builder.Property(payment => payment.ProofImagePath).HasMaxLength(500);
+        builder.Property(payment => payment.AdminNotes).HasMaxLength(500);
 
-                builder.Property(p => p.Amount)
-                    .HasPrecision(10, 2)
-                    .IsRequired();
-
-                builder.Property(p => p.PaymentMethod)
-                    .IsRequired()
-                    .HasMaxLength(50);
-
-                builder.Property(p => p.Status)
-                    .IsRequired()
-                    .HasMaxLength(20);
-
-                builder.Property(p => p.TransactionId)
-                    .HasMaxLength(200);
-
-                builder.Property(p => p.PaymentDate)
-                    .IsRequired();
-                //relation payment&&User
-                builder.HasOne(p => p.User)
-                    .WithMany(u => u.Payments)
-                    .HasForeignKey(p => p.UserId)
-                    .OnDelete(DeleteBehavior.Restrict);
-                //relation Course&&payment
-                builder.HasOne(p => p.Course)
-                   .WithMany(c => c.Payments)
-                   .HasForeignKey(p => p.CourseId)
-                   .OnDelete(DeleteBehavior.Restrict);
-            }
-        }
+        builder.HasOne<User>()
+            .WithMany()
+            .HasForeignKey(payment => payment.UserId)
+            .OnDelete(DeleteBehavior.Restrict);
+        builder.HasOne<Course>()
+            .WithMany()
+            .HasForeignKey(payment => payment.CourseId)
+            .OnDelete(DeleteBehavior.Restrict);
+        builder.HasOne(payment => payment.Coupon)
+            .WithMany()
+            .HasForeignKey(payment => payment.CouponId)
+            .OnDelete(DeleteBehavior.Restrict);
     }
-
+}

@@ -2,6 +2,7 @@ using Microsoft.AspNetCore.Mvc;
 using Web.BLL.DTOs;
 using Web.BLL.ServicesInterfaces;
 using Web.Helpers;
+using Web.ViewModel;
 using Web.ViewModel.Admin;
 
 namespace Web.Areas.Admin.Controllers
@@ -37,6 +38,27 @@ namespace Web.Areas.Admin.Controllers
                 CourseId = course.CourseId,
                 CourseTitle = course.Title,
                 Lessons = lessons.Select(lesson => ToViewModel(lesson, course.Title)).ToList()
+            });
+        }
+
+        [HttpGet]
+        public async Task<IActionResult> Preview(int id, CancellationToken cancellationToken)
+        {
+            var lesson = await _lessonService.GetForAdminPreviewAsync(id, cancellationToken);
+            if (lesson is null || !lesson.CourseId.HasValue)
+            {
+                return NotFound();
+            }
+
+            return View("~/Views/Lessons/Details.cshtml", new LessonReadingViewModel
+            {
+                LessonId = lesson.LessonId,
+                CourseId = lesson.CourseId.Value,
+                CourseTitle = lesson.CourseTitle,
+                Title = lesson.Title,
+                VideoUrl = lesson.VideoUrl,
+                Segments = LessonContentParser.Parse(lesson.Content),
+                IsAdminPreview = true
             });
         }
 
@@ -208,6 +230,33 @@ namespace Web.Areas.Admin.Controllers
             return RedirectToAction(nameof(Index), new { courseId = lesson.CourseId });
         }
 
+        [HttpPost, ValidateAntiForgeryToken]
+        public async Task<IActionResult> ApproveLesson(int id, int? courseId, CancellationToken cancellationToken)
+        {
+            var result = await _lessonService.ApproveLessonAsync(id, cancellationToken);
+            SetModerationMessage(result, "تم اعتماد الدرس.");
+            return RedirectToAction(nameof(Index), new { courseId = courseId ?? await GetCourseIdAsync(id, cancellationToken) });
+        }
+
+        [HttpPost, ValidateAntiForgeryToken]
+        public async Task<IActionResult> RejectLesson(int id, string reason, int? courseId, CancellationToken cancellationToken)
+        {
+            var result = await _lessonService.RejectLessonAsync(id, reason, cancellationToken);
+            SetModerationMessage(result, "تم رفض الدرس.");
+            return RedirectToAction(nameof(Index), new { courseId = courseId ?? await GetCourseIdAsync(id, cancellationToken) });
+        }
+
+        private async Task<int?> GetCourseIdAsync(int lessonId, CancellationToken cancellationToken)
+        {
+            return (await _lessonService.GetForEditAsync(lessonId, cancellationToken))?.CourseId;
+        }
+
+        private void SetModerationMessage(Web.BLL.DTOs.OperationResult result, string successMessage)
+        {
+            TempData[result.Succeeded ? "SuccessMessage" : "ErrorMessage"] =
+                result.Succeeded ? successMessage : result.Error ?? "تعذر تحديث حالة الاعتماد.";
+        }
+
         private static AdminLessonViewModel ToViewModel(LessonDto dto, string courseTitle)
         {
             return new AdminLessonViewModel
@@ -218,7 +267,9 @@ namespace Web.Areas.Admin.Controllers
                 Title = dto.Title,
                 Content = dto.Content,
                 VideoUrl = dto.VideoUrl,
-                OrderNumber = dto.OrderNumber
+                OrderNumber = dto.OrderNumber,
+                ApprovalStatus = dto.ApprovalStatus,
+                RejectionReason = dto.RejectionReason
             };
         }
 

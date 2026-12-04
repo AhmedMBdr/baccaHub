@@ -585,7 +585,7 @@
             return [{
                 type: "code",
                 language: sanitizeLanguage(code.dataset.language || element.dataset.language || "text"),
-                code: code.textContent
+                code: getCodeText(code)
             }];
         }
         if (tag === "table") return [serializeTable(element)];
@@ -769,8 +769,10 @@
             let code = pre.querySelector("code");
             if (!code) {
                 code = document.createElement("code");
-                code.textContent = pre.textContent;
+                code.textContent = getCodeText(pre);
                 pre.replaceChildren(code);
+            } else {
+                code.textContent = getCodeText(code);
             }
 
             const language = sanitizeLanguage(code.dataset.language || pre.dataset.language || "text");
@@ -847,6 +849,30 @@
             fragment.appendChild(document.createTextNode(source.slice(offset)));
             code.replaceChildren(fragment);
         });
+    }
+
+    function getCodeText(root) {
+        let text = "";
+
+        function appendChildren(parent) {
+            for (const child of parent.childNodes) {
+                const isLine = child.nodeType === Node.ELEMENT_NODE && ["DIV", "P"].includes(child.tagName);
+                if (isLine && text && !text.endsWith("\n")) text += "\n";
+
+                if (child.nodeType === Node.TEXT_NODE) {
+                    text += child.nodeValue;
+                } else if (child.nodeType === Node.ELEMENT_NODE && child.tagName === "BR") {
+                    text += "\n";
+                } else if (child.nodeType === Node.ELEMENT_NODE) {
+                    appendChildren(child);
+                }
+
+                if (isLine && child.nextSibling && !text.endsWith("\n")) text += "\n";
+            }
+        }
+
+        appendChildren(root);
+        return text.replace(/\u00a0/g, " ");
     }
 
     function normalizeLink(value) {

@@ -1,0 +1,30 @@
+@model Web.ViewModel.Payments.InstaPayPaymentViewModel
+@{
+    ViewData["Title"] = "الدفع عبر InstaPay";
+}
+
+<main class="section">
+    <div class="container">
+        <section class="admin-form">
+            <h1>الدفع عبر InstaPay</h1>
+            <p>@Model.CourseTitle — المبلغ المطلوب: <strong>@Model.AmountDue.ToString("N2") ج.م</strong></p>
+            <p>حوّل إلى <strong>@Model.InstaPayAccountName</strong> على العنوان <strong dir="ltr">@Model.InstaPayAddress</strong> ثم أرسل رقم المرجع وصورة الإيصال.</p>
+            <form asp-action="InstaPay" asp-route-courseId="@Model.CourseId" method="post" enctype="multipart/form-data">
+                <div asp-validation-summary="All" class="admin-notice admin-notice-error" role="alert" tabindex="-1"></div>
+                <input asp-for="CouponCode" type="hidden" />
+                <div class="form-group">
+                    <label asp-for="ReferenceNumber">رقم مرجع التحويل</label>
+                    <input asp-for="ReferenceNumber" autocomplete="off" maxlength="100" />
+                    <span asp-validation-for="ReferenceNumber"></span>
+                </div>
+                <div class="form-group">
+                    <label asp-for="Receipt">صورة الإيصال (PNG أو JPEG، حتى 5 ميجابايت)</label>
+                    <input asp-for="Receipt" type="file" accept="image/png,image/jpeg" />
+                    <span asp-validation-for="Receipt"></span>
+                </div>
+                <button class="btn btn-primary" type="submit">إرسال للتحقق</button>
+                <a class="btn btn-outline" asp-action="Checkout" asp-route-courseId="@Model.CourseId" asp-route-couponCode="@Model.CouponCode">رجوع</a>
+            </form>
+        </section>
+    </div>
+</main>

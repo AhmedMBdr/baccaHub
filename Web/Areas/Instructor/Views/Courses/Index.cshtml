@@ -1,0 +1,99 @@
+@using Web.DAL.Enums
+@model PagedResult<CourseDto>
+@{
+    ViewData["Title"] = "كورساتي";
+}
+
+<div class="admin-page-heading">
+    <div>
+        <p class="eyebrow">إدارة المحتوى</p>
+        <h1>كورساتي</h1>
+    </div>
+    <a class="btn btn-primary" asp-area="Instructor" asp-controller="Courses" asp-action="Create">إضافة كورس</a>
+</div>
+
+@if (Model.Items.Count == 0)
+{
+    <p class="admin-empty">لا توجد كورسات حتى الآن.</p>
+}
+else
+{
+    <div class="admin-table-wrap">
+        <table class="admin-table">
+            <thead>
+                <tr><th>الكورس</th><th>التصنيف</th><th>الدروس</th><th>الحالة</th><th>الإجراءات</th></tr>
+            </thead>
+            <tbody>
+                @foreach (var course in Model.Items)
+                {
+                    <tr>
+                        <td>@course.Title</td>
+                        <td>@course.CategoryName</td>
+                        <td>@course.LessonCount</td>
+                        <td>
+                            <div class="table-status-stack">
+                                <span class="admin-badge @ApprovalClass(course.ApprovalStatus)">@ApprovalLabel(course.ApprovalStatus)</span>
+                                <span class="admin-badge @(course.IsPublished ? "admin-badge-published" : "admin-badge-draft")">@(course.IsPublished ? "منشور" : "مسودة")</span>
+                                @if (course.ApprovalStatus == ContentApprovalStatus.Rejected && !string.IsNullOrWhiteSpace(course.RejectionReason))
+                                {
+                                    <span class="admin-help">@course.RejectionReason</span>
+                                }
+                            </div>
+                        </td>
+                        <td>
+                            <div class="admin-actions">
+                                <a class="btn btn-outline btn-small" asp-area="Instructor" asp-controller="Courses" asp-action="Edit" asp-route-id="@course.CourseId">تعديل</a>
+                                <a class="btn btn-light btn-small" asp-area="Instructor" asp-controller="Lessons" asp-action="Index" asp-route-courseId="@course.CourseId">إدارة الدروس</a>
+                                <a class="btn btn-light btn-small" asp-area="Instructor" asp-controller="Announcements" asp-action="Index" asp-route-courseId="@course.CourseId">الإعلانات</a>
+                                @if (course.ApprovalStatus == ContentApprovalStatus.Approved)
+                                {
+                                    <form asp-area="Instructor" asp-controller="Courses" asp-action="SetPublished" asp-route-id="@course.CourseId" method="post">
+                                        <input type="hidden" name="isPublished" value="@(!course.IsPublished)" />
+                                        <button class="btn btn-primary btn-small" type="submit">@(course.IsPublished ? "إلغاء النشر" : "نشر")</button>
+                                    </form>
+                                }
+                                else
+                                {
+                                    <span class="admin-help">بانتظار اعتماد الإدارة قبل النشر.</span>
+                                }
+                            </div>
+                        </td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+    </div>
+    <p class="admin-help">عرض @Model.Items.Count من @Model.TotalCount كورس.</p>
+    @if (Model.TotalPages > 1)
+    {
+        <nav aria-label="صفحات الكورسات">
+            @if (Model.HasPrevious)
+            {
+                <a class="btn btn-light" asp-area="Instructor" asp-controller="Courses" asp-action="Index" asp-route-page="@(Model.Page - 1)">السابق</a>
+            }
+            <span>الصفحة @Model.Page من @Model.TotalPages</span>
+            @if (Model.HasNext)
+            {
+                <a class="btn btn-light" asp-area="Instructor" asp-controller="Courses" asp-action="Index" asp-route-page="@(Model.Page + 1)">التالي</a>
+            }
+        </nav>
+    }
+}
+
+@functions {
+    private static string ApprovalLabel(ContentApprovalStatus status) => status switch
+    {
+        ContentApprovalStatus.Approved => "معتمد",
+        ContentApprovalStatus.Rejected => "مرفوض",
+        ContentApprovalStatus.PendingApproval => "قيد المراجعة",
+        _ => "مسودة"
+    };
+
+    private static string ApprovalClass(ContentApprovalStatus status) => status switch
+    {
+        ContentApprovalStatus.Approved => "admin-badge-approved",
+        ContentApprovalStatus.Rejected => "admin-badge-rejected",
+        ContentApprovalStatus.PendingApproval => "admin-badge-pending",
+        _ => "admin-badge-draft"
+    };
+}

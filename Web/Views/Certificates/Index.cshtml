@@ -1,0 +1,43 @@
+@using Web.BLL.DTOs
+@model IReadOnlyList<CertificateSummaryDto>
+@{
+    Layout = "_LayoutDashboard";
+    ViewData["Title"] = "شهاداتي";
+}
+
+<main class="dashboard-page">
+    <section class="page-hero">
+        <div class="container">
+            <span class="eyebrow">إنجازاتك</span>
+            <h1>شهادات إتمام الكورسات</h1>
+            <p>تُصدر الشهادة تلقائيًا بعد إكمال جميع دروس الكورس المعتمدة واجتياز اختباراتها.</p>
+        </div>
+    </section>
+    <section class="section">
+        <div class="container">
+            <partial name="_FlashMessage" />
+            @if (Model.Count == 0)
+            {
+                <p class="empty-state">لا توجد شهادات بعد. أكمل كورسًا واجتز اختباراته للحصول على شهادتك.</p>
+            }
+            else
+            {
+                foreach (var certificate in Model)
+                {
+                    <article class="review-card">
+                        <div class="review-heading">
+                            <h3>@certificate.CourseTitle</h3>
+                            <time datetime="@certificate.IssuedAt.ToString("O")">@certificate.IssuedAt.ToLocalTime().ToString("d")</time>
+                        </div>
+                        <p>المدرب: @certificate.InstructorName</p>
+                        <p class="muted">كود الشهادة: @certificate.CertificateCode</p>
+                        <div class="admin-actions">
+                            <a class="btn btn-primary btn-small" asp-controller="Certificates" asp-action="View" asp-route-code="@certificate.CertificateCode">عرض الشهادة</a>
+                            <a class="btn btn-outline btn-small" asp-controller="Certificates" asp-action="Verify" asp-route-code="@certificate.CertificateCode">التحقق</a>
+                        </div>
+                    </article>
+                }
+            }
+        </div>
+    </section>
+</main>

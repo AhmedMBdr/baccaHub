@@ -5,7 +5,7 @@
     ViewData["Title"] = Model.Title;
 }
 
-<main>
+<main class="course-details-page">
     <section class="page-hero">
         <div class="container">
             <span class="eyebrow">تفاصيل الكورس</span>
@@ -15,6 +15,10 @@
     </section>
     <section class="section">
         <div class="container">
+            @if (Model.IsAdminPreview)
+            {
+                <p class="admin-notice" role="status">وضع معاينة الإدارة — تظهر النسخة الحالية دون أدوات الطالب.</p>
+            }
             <partial name="_FlashMessage" />
             <div class="details-layout">
                 <div class="details-main">
@@ -32,6 +36,10 @@
                     <ul class="check-list">
                         <li>التصنيف: @Model.CategoryName</li>
                         <li>عدد الدروس: @Model.Lessons.Count</li>
+                        @if (!Model.IsAdminPreview)
+                        {
+                            <li>السعر: @(Model.IsPaid ? $"{Model.EffectivePrice:N2} ج.م" : "مجاني")</li>
+                        }
                     </ul>
                     <h2>محتوى الكورس</h2>
                     @if (Model.Lessons.Count == 0)
@@ -45,7 +53,11 @@
                             {
                                 <div>
                                     <span>@lesson.OrderNumber.ToString("D2")</span>
-                                    @if (Model.IsEnrolled)
+                                    @if (Model.IsAdminPreview)
+                                    {
+                                        <p><a asp-area="Admin" asp-controller="Lessons" asp-action="Preview" asp-route-id="@lesson.LessonId">@lesson.Title</a></p>
+                                    }
+                                    else if (Model.IsEnrolled)
                                     {
                                         <p><a asp-controller="Lessons" asp-action="Details" asp-route-id="@lesson.LessonId">@lesson.Title</a></p>
                                         @if (lesson.IsCompleted)
@@ -67,8 +79,25 @@
                     <h2>@Model.Title</h2>
                     <p>@Model.CategoryName</p>
                     <p>@Model.Lessons.Count درس</p>
+                    @if (!string.IsNullOrWhiteSpace(Model.InstructorName))
+                    {
+                        <p>المدرب: <a asp-controller="Instructors" asp-action="Profile" asp-route-id="@Model.InstructorId">@Model.InstructorName</a></p>
+                        <p>تقييم المدرب: @(Model.InstructorAverageRating.HasValue ? $"★ {Model.InstructorAverageRating.Value.ToString("0.0", System.Globalization.CultureInfo.InvariantCulture)} ({Model.InstructorReviewCount} تقييم)" : "لا توجد تقييمات بعد")</p>
+                    }
+                    @if (Model.IsPaid)
+                    {
+                        <p>السعر: <strong>@Model.EffectivePrice.ToString("N2") ج.م</strong></p>
+                        @if (Model.DiscountPrice is decimal discount && discount > 0m && discount < Model.Price)
+                        {
+                            <p class="muted"><s>@Model.Price.ToString("N2") ج.م</s></p>
+                        }
+                    }
                     <hr />
-                    @if (Model.IsEnrolled)
+                    @if (Model.IsAdminPreview)
+                    {
+                        <a class="btn btn-outline btn-full" asp-area="Admin" asp-controller="Courses" asp-action="Index">العودة إلى إدارة الكورسات</a>
+                    }
+                    else if (Model.IsEnrolled)
                     {
                         <p class="form-message success">أنت مشترك بالفعل في هذا الكورس.</p>
                         @if (Model.ContinueLessonId.HasValue)
@@ -79,20 +108,30 @@
                         {
                             <p class="muted">لا توجد دروس في هذا الكورس حاليًا.</p>
                         }
+                        <a class="btn btn-outline btn-full" asp-controller="CourseCommunity" asp-action="Index" asp-route-courseId="@Model.CourseId">مجتمع الكورس</a>
                     }
                     else if (User.Identity?.IsAuthenticated == true)
                     {
-                        <form asp-controller="Courses" asp-action="Enroll" asp-route-id="@Model.CourseId" method="post">
-                            <button class="btn btn-primary btn-full" type="submit">اشترك مجانًا وابدأ التعلم</button>
-                        </form>
+                        if (Model.IsPaid)
+                        {
+                            <a class="btn btn-primary btn-full" asp-controller="Payments" asp-action="Checkout" asp-route-courseId="@Model.CourseId">شراء الكورس والدفع</a>
+                        }
+                        else
+                        {
+                            <form asp-controller="Courses" asp-action="Enroll" asp-route-id="@Model.CourseId" method="post">
+                                <button class="btn btn-primary btn-full" type="submit">اشترك مجانًا وابدأ التعلم</button>
+                            </form>
+                        }
                     }
                     else
                     {
-                        <a class="btn btn-primary btn-full" asp-controller="Account" asp-action="Login" asp-route-returnUrl="@Url.Action("Details", "Courses", new { id = Model.CourseId })">اشترك مجانًا وابدأ التعلم</a>
-                        <small class="muted">سجل الدخول أولًا لإتمام الاشتراك.</small>
+                        <a class="btn btn-primary btn-full" asp-controller="Account" asp-action="Login" asp-route-returnUrl="@Url.Action("Details", "Courses", new { id = Model.CourseId })">@(Model.IsPaid ? "اشترِ الكورس" : "اشترك مجانًا وابدأ التعلم")</a>
+                        <small class="muted">سجل الدخول أولًا لإتمام @(Model.IsPaid ? "الشراء." : "الاشتراك.")</small>
                     }
                 </aside>
             </div>
+            @if (!Model.IsAdminPreview)
+            {
             <section class="course-reviews">
                 <h2>تقييمات الكورس</h2>
                 @if (Model.ReviewCount == 0)
@@ -105,6 +144,12 @@
                     {
                         <div class="review-summary">
                             <strong>@Model.AverageRating.Value.ToString("0.0", System.Globalization.CultureInfo.InvariantCulture)</strong>
+                            <span class="review-stars" role="img" aria-label="متوسط التقييم @Model.AverageRating.Value.ToString("0.0", System.Globalization.CultureInfo.InvariantCulture) من 5">
+                                @for (var star = 1; star <= 5; star++)
+                                {
+                                    <span aria-hidden="true">@(star <= Math.Round(Model.AverageRating.Value) ? "★" : "☆")</span>
+                                }
+                            </span>
                             <span>متوسط التقييم من @Model.ReviewCount تقييم</span>
                         </div>
                     }
@@ -114,8 +159,13 @@
                             <article class="review-card">
                                 <div class="review-heading">
                                     <strong>@review.ReviewerFullName</strong>
-                                    <span>@review.Rating / 5</span>
-                                    <time datetime="@review.CreatedAt.ToString("O")">@review.CreatedAt.ToString("d")</time>
+                                    <span class="review-stars" role="img" aria-label="التقييم @review.Rating من 5">
+                                        @for (var star = 1; star <= 5; star++)
+                                        {
+                                            <span aria-hidden="true">@(star <= review.Rating ? "★" : "☆")</span>
+                                        }
+                                    </span>
+                                    <time datetime="@review.CreatedAt.ToString("O")" dir="ltr">@review.CreatedAt.ToString("yyyy/MM/dd")</time>
                                 </div>
                                 @if (!string.IsNullOrWhiteSpace(review.Comment))
                                 {
@@ -154,6 +204,7 @@
                     </div>
                 }
             </section>
+            }
         </div>
     </section>
 </main>

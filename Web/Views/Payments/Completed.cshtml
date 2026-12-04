@@ -1,0 +1,14 @@
+@model int
+@{
+    ViewData["Title"] = "اكتمل الدفع";
+}
+
+<main class="section">
+    <div class="container">
+        <section class="admin-form">
+            <h1>تم الدفع والاشتراك بنجاح</h1>
+            <p>أصبحت مشتركًا في هذا الكورس.</p>
+            <a class="btn btn-primary" asp-controller="Courses" asp-action="Details" asp-route-id="@Model">العودة إلى الكورس</a>
+        </section>
+    </div>
+</main>

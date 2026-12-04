@@ -44,6 +44,8 @@ namespace Web.Controllers
                     LessonCount = course.LessonCount,
                     AverageRating = course.AverageRating,
                     ReviewCount = course.ReviewCount,
+                    Price = course.Price,
+                    DiscountPrice = course.DiscountPrice,
                     CoverClass = coverClasses[Math.Abs(course.CourseId % coverClasses.Length)]
                 }).ToList(),
                 CourseCount = courseDtos.Count

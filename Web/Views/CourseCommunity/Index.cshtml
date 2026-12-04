@@ -1,0 +1,105 @@
+@using Web.BLL.DTOs
+@model CommunityBoardDto
+@{
+    Layout = "_Layout";
+    ViewData["Title"] = "مجتمع " + Model.CourseTitle;
+}
+
+<main class="dashboard-page">
+    <section class="page-hero">
+        <div class="container">
+            <span class="eyebrow">مجتمع الكورس</span>
+            <h1>@Model.CourseTitle</h1>
+            <p>اطرح سؤالك، شارك تجربتك، وتابع ردود المدرب وزملائك.</p>
+            <a class="text-link" asp-controller="Courses" asp-action="Details" asp-route-id="@Model.CourseId">العودة إلى الكورس</a>
+        </div>
+    </section>
+    <section class="section">
+        <div class="container">
+            <partial name="_FlashMessage" />
+            <div class="details-layout">
+                <div class="details-main">
+                    <div class="section-heading dashboard-heading">
+                        <div>
+                            <span class="eyebrow">النقاشات</span>
+                            <h2>المواضيع</h2>
+                        </div>
+                    </div>
+                    @if (Model.Posts.Count == 0)
+                    {
+                        <p class="empty-state">لا توجد مواضيع بعد. كن أول من يبدأ النقاش.</p>
+                    }
+                    else
+                    {
+                        foreach (var post in Model.Posts)
+                        {
+                            <article class="review-card">
+                                <div class="review-heading">
+                                    <h3>
+                                        <a class="text-link" asp-controller="CourseCommunity" asp-action="PostDetails" asp-route-postId="@post.PostId">@post.Title</a>
+                                    </h3>
+                                    <time datetime="@post.CreatedAt.ToString("O")">@post.CreatedAt.ToLocalTime().ToString("g")</time>
+                                </div>
+                                <p>@post.Body</p>
+                                <p class="muted">
+                                    @post.AuthorName
+                                    @if (post.IsInstructorAuthor)
+                                    {
+                                        <span class="admin-badge admin-badge-published">مدرب معتمد</span>
+                                    }
+                                    @if (post.IsPinned)
+                                    {
+                                        <span class="admin-badge">مثبت</span>
+                                    }
+                                    @if (post.IsResolved)
+                                    {
+                                        <span class="admin-badge admin-badge-published">تم الحل</span>
+                                    }
+                                    @if (!string.IsNullOrWhiteSpace(post.LessonTitle))
+                                    {
+                                        <span>— الدرس: @post.LessonTitle</span>
+                                    }
+                                </p>
+                                <p class="muted">@post.ReplyCount رد</p>
+                                @if (Model.CanModerate)
+                                {
+                                    <form asp-controller="CourseCommunity" asp-action="TogglePin" method="post" class="admin-actions">
+                                        <input type="hidden" name="postId" value="@post.PostId" />
+                                        <input type="hidden" name="courseId" value="@Model.CourseId" />
+                                        <button class="btn btn-light btn-small" type="submit">@(post.IsPinned ? "إلغاء التثبيت" : "تثبيت الموضوع")</button>
+                                    </form>
+                                }
+                            </article>
+                        }
+                    }
+                </div>
+                <aside class="enroll-card">
+                    <span class="eyebrow">شارك</span>
+                    <h2>موضوع جديد</h2>
+                    <form asp-controller="CourseCommunity" asp-action="CreatePost" method="post" class="admin-form">
+                        <input type="hidden" name="courseId" value="@Model.CourseId" />
+                        <div class="admin-field">
+                            <label for="PostTitle">العنوان</label>
+                            <input id="PostTitle" name="title" maxlength="200" required />
+                        </div>
+                        <div class="admin-field">
+                            <label for="PostLesson">الدرس المرتبط (اختياري)</label>
+                            <select id="PostLesson" name="lessonId">
+                                <option value="">بدون درس</option>
+                                @foreach (var lesson in Model.Lessons)
+                                {
+                                    <option value="@lesson.LessonId">@lesson.Title</option>
+                                }
+                            </select>
+                        </div>
+                        <div class="admin-field">
+                            <label for="PostBody">المحتوى</label>
+                            <textarea id="PostBody" name="body" maxlength="4000" required></textarea>
+                        </div>
+                        <button class="btn btn-primary btn-full" type="submit">نشر الموضوع</button>
+                    </form>
+                </aside>
+            </div>
+        </div>
+    </section>
+</main>

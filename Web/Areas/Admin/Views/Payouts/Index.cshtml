@@ -1,0 +1,42 @@
+@model IReadOnlyList<Web.BLL.DTOs.PayoutRequestDto>
+@{
+    ViewData["Title"] = "طلبات السحب";
+}
+
+<section class="section">
+    <h1>طلبات السحب</h1>
+    @if (Model.Count == 0)
+    {
+        <p class="admin-empty">لا توجد طلبات معلقة.</p>
+    }
+    else
+    {
+        <div class="admin-table-wrap">
+            <table class="admin-table">
+                <thead><tr><th>المدرب</th><th>المبلغ</th><th>الطريقة</th><th>بيانات الاستلام</th><th>تاريخ الطلب</th><th>الإجراء</th></tr></thead>
+                <tbody>
+                @foreach (var request in Model)
+                {
+                    <tr>
+                        <td>@request.InstructorId</td>
+                        <td>@request.Amount.ToString("N2")</td>
+                        <td>@request.PayoutMethod</td>
+                        <td>@request.AccountDetails</td>
+                        <td>@request.RequestedAt.ToString("yyyy-MM-dd")</td>
+                        <td>
+                            <form asp-action="Transfer" method="post">
+                                <input type="hidden" name="id" value="@request.PayoutRequestId" />
+                                <label for="reference-@request.PayoutRequestId">مرجع التحويل</label>
+                                <input id="reference-@request.PayoutRequestId" name="reference" maxlength="150" required />
+                                <label for="notes-@request.PayoutRequestId">ملاحظات</label>
+                                <input id="notes-@request.PayoutRequestId" name="notes" maxlength="500" />
+                                <button class="btn btn-primary btn-small" type="submit">تم التحويل</button>
+                            </form>
+                        </td>
+                    </tr>
+                }
+                </tbody>
+            </table>
+        </div>
+    }
+</section>

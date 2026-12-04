@@ -58,6 +58,8 @@ namespace Web.Controllers
                     LessonCount = course.LessonCount,
                     AverageRating = course.AverageRating,
                     ReviewCount = course.ReviewCount,
+                    Price = course.Price,
+                    DiscountPrice = course.DiscountPrice,
                     CoverClass = coverClasses[Math.Abs(course.CourseId % coverClasses.Length)]
                 }).ToList(),
                 SelectedCategoryId = selectedCategoryId,
@@ -92,6 +94,12 @@ namespace Web.Controllers
                 Title = course.Title,
                 Descripation = course.Descripation,
                 CategoryName = course.CategoryName,
+                Price = course.Price,
+                DiscountPrice = course.DiscountPrice,
+                InstructorId = course.InstructorId,
+                InstructorName = course.InstructorName,
+                InstructorAverageRating = course.InstructorAverageRating,
+                InstructorReviewCount = course.InstructorReviewCount,
                 Lessons = course.Lessons.Select(lesson => new CourseDetailsLessonViewModel
                 {
                     LessonId = lesson.LessonId,

@@ -1,0 +1,48 @@
+@model IReadOnlyList<Web.BLL.DTOs.CouponDto>
+@{
+    ViewData["Title"] = "كوبوناتي";
+}
+
+<section class="section">
+    <div class="admin-page-heading">
+        <div>
+            <p class="eyebrow">كوبونات الخصم</p>
+            <h1>كوبونات الكورسات</h1>
+        </div>
+        <a class="btn btn-primary" asp-action="Create">إنشاء كوبون</a>
+    </div>
+    @if (Model.Count == 0)
+    {
+        <p class="admin-empty">لا توجد كوبونات حتى الآن.</p>
+    }
+    else
+    {
+        <div class="admin-table-wrap">
+            <table class="admin-table">
+                <thead><tr><th>الرمز</th><th>الكورس</th><th>الخصم</th><th>الاستخدام</th><th>الانتهاء</th><th>الحالة</th><th></th></tr></thead>
+                <tbody>
+                @foreach (var coupon in Model)
+                {
+                    <tr>
+                        <td>@coupon.Code</td>
+                        <td>@coupon.CourseTitle</td>
+                        <td>@coupon.DiscountPercentage%</td>
+                        <td>@coupon.UsedCount / @coupon.MaxUses</td>
+                        <td>@coupon.ExpiresAt.ToString("yyyy-MM-dd")</td>
+                        <td>@(coupon.IsActive ? "نشط" : "متوقف")</td>
+                        <td>
+                            @if (coupon.IsActive)
+                            {
+                                <form asp-action="Deactivate" method="post">
+                                    <input type="hidden" name="id" value="@coupon.CouponId" />
+                                    <button class="btn btn-danger btn-small" type="submit">إيقاف</button>
+                                </form>
+                            }
+                        </td>
+                    </tr>
+                }
+                </tbody>
+            </table>
+        </div>
+    }
+</section>

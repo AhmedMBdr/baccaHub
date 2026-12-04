@@ -24,6 +24,49 @@ namespace Web.Controllers
             return View();
         }
 
+        [HttpGet]
+        public IActionResult InstructorRegistration()
+        {
+            return View();
+        }
+
+        [HttpPost, ValidateAntiForgeryToken, EnableRateLimiting(SecurityConfiguration.AuthRateLimitPolicy)]
+        public async Task<IActionResult> InstructorRegistration(InstructorRegistrationViewModel model, CancellationToken cancellationToken)
+        {
+            if (!ModelState.IsValid) return View(model);
+
+            if (model.Credential is null || model.Credential.Length is <= 0 or > 10 * 1024 * 1024)
+            {
+                ModelState.AddModelError(nameof(model.Credential), "يجب رفع ملف إثبات لا يتجاوز حجمه 10 ميجابايت.");
+                return View(model);
+            }
+
+            using var credential = model.Credential.OpenReadStream();
+            var result = await _authService.RegisterInstructorAsync(
+                new RegisterDto
+                {
+                    FullName = model.FullName,
+                    Email = model.Email,
+                    Password = model.Password
+                },
+                credential,
+                model.Credential.FileName,
+                model.Credential.ContentType,
+                model.Credential.Length,
+                cancellationToken);
+
+            if (result.Succeeded) return RedirectToAction(nameof(PendingApproval));
+
+            foreach (var error in result.Errors) ModelState.AddModelError("", error.Description);
+            return View(model);
+        }
+
+        [HttpGet]
+        public IActionResult PendingApproval()
+        {
+            return View();
+        }
+
         [HttpPost, ValidateAntiForgeryToken, EnableRateLimiting(SecurityConfiguration.AuthRateLimitPolicy)]
         public async Task<IActionResult> Register(RegisterViewModel model)
         {

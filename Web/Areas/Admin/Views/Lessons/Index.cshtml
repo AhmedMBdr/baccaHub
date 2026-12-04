@@ -1,3 +1,4 @@
+@using Web.DAL.Enums
 @model AdminLessonsIndexViewModel
 @{
     ViewData["Title"] = "إدارة الدروس";
@@ -24,7 +25,7 @@ else
     <div class="admin-table-wrap">
         <table class="admin-table">
             <thead>
-                <tr><th>الترتيب</th><th>عنوان الدرس</th><th>الإجراءات</th></tr>
+                <tr><th>الترتيب</th><th>عنوان الدرس</th><th>الحالة</th><th>الإجراءات</th></tr>
             </thead>
             <tbody>
                 @foreach (var lesson in Model.Lessons)
@@ -32,14 +33,62 @@ else
                     <tr>
                         <td>@lesson.OrderNumber</td>
                         <td>@lesson.Title</td>
-                        <td class="admin-actions">
-                            <a class="btn btn-outline btn-small" asp-area="Admin" asp-controller="Lessons" asp-action="Edit" asp-route-id="@lesson.LessonId">تعديل</a>
-                            <a class="btn btn-primary btn-small" asp-area="Admin" asp-controller="Quizzes" asp-action="Edit" asp-route-lessonId="@lesson.LessonId">إدارة الاختبار</a>
-                            <a class="btn btn-danger btn-small" asp-area="Admin" asp-controller="Lessons" asp-action="Delete" asp-route-id="@lesson.LessonId">حذف</a>
+                        <td>
+                            <div class="table-status-stack">
+                                <span class="admin-badge @ApprovalClass(lesson.ApprovalStatus)">@ApprovalLabel(lesson.ApprovalStatus)</span>
+                                @if (lesson.ApprovalStatus == ContentApprovalStatus.Rejected && !string.IsNullOrWhiteSpace(lesson.RejectionReason))
+                                {
+                                    <span class="admin-help">@lesson.RejectionReason</span>
+                                }
+                            </div>
+                        </td>
+                        <td>
+                            <div class="admin-actions">
+                                <a class="btn btn-light btn-small" asp-area="Admin" asp-controller="Lessons" asp-action="Preview" asp-route-id="@lesson.LessonId">معاينة</a>
+                                <a class="btn btn-outline btn-small" asp-area="Admin" asp-controller="Lessons" asp-action="Edit" asp-route-id="@lesson.LessonId">تعديل</a>
+                                <a class="btn btn-primary btn-small" asp-area="Admin" asp-controller="Quizzes" asp-action="Edit" asp-route-lessonId="@lesson.LessonId">إدارة الاختبار</a>
+                                <details class="action-menu">
+                                    <summary class="btn btn-light btn-small">إدارة الاعتماد</summary>
+                                    <div class="action-menu-panel">
+                                        @if (lesson.ApprovalStatus != ContentApprovalStatus.Approved)
+                                        {
+                                            <form asp-area="Admin" asp-controller="Lessons" asp-action="ApproveLesson" asp-route-id="@lesson.LessonId" asp-route-courseId="@Model.CourseId" method="post">
+                                                <button class="btn btn-primary btn-small" type="submit">اعتماد</button>
+                                            </form>
+                                        }
+                                        @if (lesson.ApprovalStatus != ContentApprovalStatus.Rejected)
+                                        {
+                                            <form asp-area="Admin" asp-controller="Lessons" asp-action="RejectLesson" asp-route-id="@lesson.LessonId" asp-route-courseId="@Model.CourseId" method="post">
+                                                <input type="text" name="reason" maxlength="1000" required aria-label="سبب رفض الدرس" placeholder="سبب الرفض" />
+                                                <button class="btn btn-outline btn-small" type="submit">رفض</button>
+                                            </form>
+                                        }
+                                        <a class="btn btn-danger btn-small" asp-area="Admin" asp-controller="Lessons" asp-action="Delete" asp-route-id="@lesson.LessonId">حذف</a>
+                                    </div>
+                                </details>
+                            </div>
                         </td>
                     </tr>
                 }
             </tbody>
         </table>
     </div>
+}
+
+@functions {
+    private static string ApprovalLabel(ContentApprovalStatus status) => status switch
+    {
+        ContentApprovalStatus.Approved => "معتمد",
+        ContentApprovalStatus.Rejected => "مرفوض",
+        ContentApprovalStatus.PendingApproval => "قيد المراجعة",
+        _ => "مسودة"
+    };
+
+    private static string ApprovalClass(ContentApprovalStatus status) => status switch
+    {
+        ContentApprovalStatus.Approved => "admin-badge-approved",
+        ContentApprovalStatus.Rejected => "admin-badge-rejected",
+        ContentApprovalStatus.PendingApproval => "admin-badge-pending",
+        _ => "admin-badge-draft"
+    };
 }

@@ -1,4 +1,5 @@
 using System.ComponentModel.DataAnnotations;
+using Web.DAL.Enums;
 
 namespace Web.ViewModel.Admin
 {
@@ -20,6 +21,8 @@ namespace Web.ViewModel.Admin
 
         [Range(1, int.MaxValue, ErrorMessage = "يجب أن يكون رقم الترتيب 1 أو أكثر.")]
         public int OrderNumber { get; set; }
+        public ContentApprovalStatus ApprovalStatus { get; set; }
+        public string? RejectionReason { get; set; }
     }
 
     public class AdminLessonsIndexViewModel

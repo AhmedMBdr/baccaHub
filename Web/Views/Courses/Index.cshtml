@@ -2,9 +2,10 @@
 @model CoursesIndexViewModel
 @{
     Layout = "_Layout";
+    ViewData["Title"] = "الكورسات";
 }
 
-<main>
+<main class="catalog-page">
     <section class="page-hero">
         <div class="container">
             <span class="eyebrow">مكتبة التعلم</span>
@@ -16,16 +17,32 @@
         <div class="container">
             <partial name="_FlashMessage" />
             <form asp-controller="Courses" asp-action="Index" method="get" class="catalog-tools">
-                <input class="search-input" name="q" type="search" maxlength="100" value="@Model.SearchQuery" placeholder="ابحث عن كورس..." aria-label="ابحث في الكورسات">
-                <select name="categoryId" class="select-input" aria-label="التصنيف">
-                    <option value="">كل المجالات</option>
-                    @foreach (var category in Model.Categories)
-                    {
-                        <option value="@category.CategoryId" selected="@(Model.SelectedCategoryId == category.CategoryId)">@category.CategoryName</option>
-                    }
-                </select>
-                <button class="btn btn-primary" type="submit">بحث</button>
+                <label class="catalog-search-field">
+                    <span>ابحث عن دورة</span>
+                    <input class="search-input" name="q" type="search" maxlength="100" value="@Model.SearchQuery" placeholder="مثال: تطوير الويب" aria-label="ابحث في الكورسات">
+                </label>
+                <label class="catalog-category-field">
+                    <span>المجال</span>
+                    <select name="categoryId" class="select-input" aria-label="التصنيف">
+                        <option value="">كل المجالات</option>
+                        @foreach (var category in Model.Categories)
+                        {
+                            <option value="@category.CategoryId" selected="@(Model.SelectedCategoryId == category.CategoryId)">@category.CategoryName</option>
+                        }
+                    </select>
+                </label>
+                <button class="btn btn-primary" type="submit">عرض النتائج</button>
             </form>
+            @if (Model.HasVisibleCourses)
+            {
+                <div class="catalog-results-heading">
+                    <div>
+                        <h2>الدورات المتاحة</h2>
+                        <p>اعثر على الدورة المناسبة وابدأ التعلم بخطوات واضحة.</p>
+                    </div>
+                    <span class="catalog-result-count">@Model.TotalCount دورة</span>
+                </div>
+            }
             <div class="course-grid" id="courseList">
                 @foreach (var course in Model.Courses)
                 {
@@ -41,22 +58,30 @@
                             }
                         </div>
                         <div class="course-body">
-                            <div class="course-meta"><span>@course.CategoryName</span><span>⌛ @course.LessonCount درس</span></div>
+                            <div class="course-meta"><span>@course.CategoryName</span><span><svg class="course-meta-icon" aria-hidden="true" focusable="false" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9" /><path d="M12 7v5l3 2" /></svg>@course.LessonCount درس</span></div>
                             <h3>@course.Title</h3>
                             <p>@course.Descripation</p>
                             <p class="course-rating">@(course.AverageRating.HasValue ? $"★ {course.AverageRating.Value:0.0} ({course.ReviewCount} تقييم)" : "لا توجد تقييمات بعد")</p>
-                            <div class="course-footer"><strong>مجاني</strong><a asp-controller="Courses" asp-action="Details" asp-route-id="@course.CourseId">التفاصيل ←</a></div>
+                            <div class="course-footer"><strong>@(course.IsPaid ? $"{course.EffectivePrice:N2} ج.م" : "مجاني")</strong><a asp-controller="Courses" asp-action="Details" asp-route-id="@course.CourseId">التفاصيل ←</a></div>
                         </div>
                     </article>
                 }
             </div>
             @if (!Model.HasVisibleCourses)
             {
-                <p class="empty-state">لا توجد كورسات متاحة أو مطابقة لاختيارك.</p>
+                <div class="catalog-empty-state">
+                    <span aria-hidden="true">⌕</span>
+                    <h2>لم نعثر على دورات مطابقة</h2>
+                    <p>جرّب كلمات بحث مختلفة أو اختر مجالًا آخر.</p>
+                    @if (!string.IsNullOrWhiteSpace(Model.SearchQuery) || Model.SelectedCategoryId.HasValue)
+                    {
+                        <a class="btn btn-outline" asp-controller="Courses" asp-action="Index">عرض كل الدورات</a>
+                    }
+                </div>
             }
             else
             {
-                <p class="admin-help">عرض @((Model.Page - 1) * Model.PageSize + 1)–@Math.Min(Model.Page * Model.PageSize, Model.TotalCount) من @Model.TotalCount كورس.</p>
+                <p class="catalog-range">عرض @((Model.Page - 1) * Model.PageSize + 1)–@Math.Min(Model.Page * Model.PageSize, Model.TotalCount) من @Model.TotalCount دورة</p>
                 @if (Model.TotalPages > 1)
                 {
                     <nav class="catalog-pagination" aria-label="صفحات الكورسات">

@@ -1,0 +1,84 @@
+@using Web.Helpers
+@model Web.ViewModel.RichEditorViewModel
+
+<div class="lesson-editor" data-rich-lesson-editor>
+    <div class="lesson-editor-toolbar" role="toolbar" aria-label="أدوات التنسيق" hidden>
+        <select data-editor-action="block" aria-label="نمط النص">
+            <option value="p">نص عادي</option>
+            <option value="h1">عنوان 1</option>
+            <option value="h2">عنوان 2</option>
+            <option value="h3">عنوان 3</option>
+            <option value="h4">عنوان 4</option>
+        </select>
+        <button type="button" data-editor-action="bold" aria-label="غامق"><strong>غامق</strong></button>
+        <button type="button" data-editor-action="italic" aria-label="مائل"><em>مائل</em></button>
+        <button type="button" data-editor-action="underline" aria-label="تسطير"><u>تسطير</u></button>
+        <button type="button" data-editor-action="strikeThrough" aria-label="يتوسطه خط"><s>يتوسطه خط</s></button>
+        <label class="lesson-editor-color" title="لون النص المحدد">
+            لون النص <input type="color" value="#17213b" data-editor-action="text-color" aria-label="لون النص المحدد">
+        </label>
+        <label class="lesson-editor-color" title="لون العنوان الحالي">
+            لون العنوان <input type="color" value="#3157d5" data-editor-action="heading-color" aria-label="لون العنوان الحالي">
+        </label>
+        <label class="lesson-editor-color" title="لون الرابط المحدد">
+            لون الرابط <input type="color" value="#2563eb" data-editor-action="link-color" aria-label="لون الرابط المحدد">
+        </label>
+        <button type="button" data-editor-action="insertUnorderedList" aria-label="قائمة نقطية">قائمة نقطية</button>
+        <button type="button" data-editor-action="insertOrderedList" aria-label="قائمة مرقمة">قائمة مرقمة</button>
+        <button type="button" data-editor-action="justifyRight" aria-label="محاذاة لليمين">يمين</button>
+        <button type="button" data-editor-action="justifyCenter" aria-label="توسيط">توسيط</button>
+        <button type="button" data-editor-action="justifyLeft" aria-label="محاذاة لليسار">يسار</button>
+        <button type="button" data-editor-action="link" aria-label="إضافة رابط">رابط</button>
+        <button type="button" data-editor-action="table-toggle" aria-label="إدراج جدول">إدراج جدول</button>
+        <button type="button" data-editor-action="inline-code" aria-label="إضافة كود ضمن السطر">كود قصير</button>
+        <select data-code-language aria-label="لغة مقطع الكود">
+            <option value="javascript">JavaScript</option>
+            <option value="typescript">TypeScript</option>
+            <option value="python">Python</option>
+            <option value="csharp">C#</option>
+            <option value="java">Java</option>
+            <option value="cpp">C++</option>
+            <option value="html">HTML</option>
+            <option value="css">CSS</option>
+            <option value="sql">SQL</option>
+            <option value="bash">Bash</option>
+            <option value="text">نص عادي</option>
+        </select>
+        <button type="button" data-editor-action="code-block" aria-label="إضافة مقطع كود">مقطع كود</button>
+        <button type="button" data-editor-action="undo" aria-label="تراجع">تراجع</button>
+        <button type="button" data-editor-action="redo" aria-label="إعادة">إعادة</button>
+        <button type="button" data-editor-action="removeFormat" aria-label="مسح التنسيق">مسح التنسيق</button>
+    </div>
+
+    <div class="lesson-table-picker" data-table-picker hidden role="group" aria-label="إعدادات الجدول الجديد">
+        <label>الصفوف <input type="number" min="1" max="30" value="3" data-table-rows></label>
+        <label>الأعمدة <input type="number" min="1" max="12" value="3" data-table-columns></label>
+        <label class="lesson-table-header-option"><input type="checkbox" checked data-table-header> صف عناوين</label>
+        <button type="button" class="btn btn-primary btn-small" data-editor-action="table-insert">إدراج الجدول</button>
+        <button type="button" class="btn btn-light btn-small" data-editor-action="table-cancel">إلغاء</button>
+    </div>
+
+    <div class="lesson-table-tools" data-table-tools hidden role="group" aria-label="تعديل الجدول المحدد">
+        <span data-table-description>الجدول المحدد</span>
+        <button type="button" data-editor-action="row-above">صف قبل</button>
+        <button type="button" data-editor-action="row-below">صف بعد</button>
+        <button type="button" data-editor-action="row-remove">حذف الصف</button>
+        <button type="button" data-editor-action="column-before">عمود قبل</button>
+        <button type="button" data-editor-action="column-after">عمود بعد</button>
+        <button type="button" data-editor-action="column-remove">حذف العمود</button>
+        <button type="button" data-editor-action="header-toggle">تبديل صف العناوين</button>
+        <button type="button" class="lesson-table-delete" data-editor-action="table-remove">حذف الجدول</button>
+    </div>
+
+    <div class="lesson-editor-surface" contenteditable="true" role="textbox" aria-label="@Model.AriaLabel" aria-multiline="true" dir="auto" spellcheck="true" hidden>@Html.Raw(LessonContentParser.RenderEditorHtml(Model.Value))</div>
+    <textarea name="@Model.Name" id="@Model.Name" class="lesson-editor-source" rows="20" dir="auto" spellcheck="false">@Model.Value</textarea>
+
+    <div class="lesson-editor-footer">
+        <button type="button" class="btn btn-outline btn-small" data-editor-action="preview-toggle">معاينة المحتوى</button>
+        <span class="admin-help">التنسيق يظهر كما سيظهر للقارئ. استخدم «نسخ الكود» لمشاركة الأمثلة البرمجية.</span>
+    </div>
+    <section class="lesson-editor-preview" data-editor-preview hidden aria-label="معاينة المحتوى">
+        <h2>معاينة المحتوى</h2>
+        <article class="lesson-editor-preview-content lesson-content" dir="auto"></article>
+    </section>
+</div>

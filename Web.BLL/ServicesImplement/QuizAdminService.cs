@@ -45,11 +45,56 @@ public sealed class QuizAdminService : IQuizAdminService
         };
     }
 
-    public async Task<OperationResult> SaveAsync(QuizEditDto dto, CancellationToken cancellationToken = default)
+    public async Task<QuizEditDto?> GetForInstructorEditAsync(string instructorId, int lessonId, CancellationToken cancellationToken = default)
+    {
+        var lesson = await _context.Lessons.AsNoTracking()
+            .Where(item => item.LessonId == lessonId && item.Course.InstructorId == instructorId)
+            .Select(item => new { item.LessonId, item.CourseId, item.Title })
+            .FirstOrDefaultAsync(cancellationToken);
+        if (lesson is null) return null;
+
+        var quiz = await _context.Quizzes.AsNoTracking()
+            .Where(item => item.LessonId == lessonId && item.Lesson.Course.InstructorId == instructorId)
+            .Include(item => item.Questions.OrderBy(question => question.OrderNumber))
+            .ThenInclude(question => question.Answers.OrderBy(answer => answer.OrderNumber))
+            .FirstOrDefaultAsync(cancellationToken);
+
+        return new QuizEditDto
+        {
+            LessonId = lesson.LessonId,
+            CourseId = lesson.CourseId,
+            LessonTitle = lesson.Title,
+            Questions = quiz?.Questions.Select(question => new QuizQuestionEditDto
+            {
+                Text = question.Text,
+                Answers = question.Answers.Select(answer => answer.Text).ToList(),
+                CorrectIndex = question.Answers.ToList().FindIndex(answer => answer.IsCorrect)
+            }).ToList() ?? new List<QuizQuestionEditDto>()
+        };
+    }
+
+    public Task<OperationResult> SaveAsync(QuizEditDto dto, CancellationToken cancellationToken = default)
+    {
+        return SaveCoreAsync(dto, null, cancellationToken);
+    }
+
+    public Task<OperationResult> SaveForInstructorAsync(string instructorId, QuizEditDto dto, CancellationToken cancellationToken = default)
+    {
+        return SaveCoreAsync(dto, instructorId, cancellationToken);
+    }
+
+    private async Task<OperationResult> SaveCoreAsync(QuizEditDto dto, string? instructorId, CancellationToken cancellationToken)
     {
         if (dto.Questions is null || dto.Questions.Count is < QuizRules.MinQuestions or > QuizRules.MaxQuestions)
             return InvalidQuiz();
-        if (!await _context.Lessons.AnyAsync(lesson => lesson.LessonId == dto.LessonId, cancellationToken))
+
+        var lessons = _context.Lessons.Where(lesson => lesson.LessonId == dto.LessonId);
+        if (instructorId is not null)
+        {
+            lessons = lessons.Where(lesson => lesson.Course.InstructorId == instructorId);
+        }
+
+        if (!await lessons.AnyAsync(cancellationToken))
             return new OperationResult(false, "الدرس غير موجود.");
 
         foreach (var question in dto.Questions)
@@ -61,8 +106,14 @@ public sealed class QuizAdminService : IQuizAdminService
                 return InvalidQuiz();
         }
 
-        var quiz = await _context.Quizzes.Include(item => item.Questions)
-            .FirstOrDefaultAsync(item => item.LessonId == dto.LessonId, cancellationToken);
+        var quizzes = _context.Quizzes.Where(item => item.LessonId == dto.LessonId);
+        if (instructorId is not null)
+        {
+            quizzes = quizzes.Where(item => item.Lesson.Course.InstructorId == instructorId);
+        }
+
+        var quiz = await quizzes.Include(item => item.Questions)
+            .FirstOrDefaultAsync(cancellationToken);
         if (quiz is null)
         {
             quiz = new Quiz { LessonId = dto.LessonId };
@@ -97,9 +148,32 @@ public sealed class QuizAdminService : IQuizAdminService
         }
     }
 
-    public async Task<OperationResult> DeleteAsync(int lessonId, CancellationToken cancellationToken = default)
+    public Task<OperationResult> DeleteAsync(int lessonId, CancellationToken cancellationToken = default)
     {
-        var quiz = await _context.Quizzes.FirstOrDefaultAsync(item => item.LessonId == lessonId, cancellationToken);
+        return DeleteCoreAsync(lessonId, null, cancellationToken);
+    }
+
+    public Task<OperationResult> DeleteForInstructorAsync(string instructorId, int lessonId, CancellationToken cancellationToken = default)
+    {
+        return DeleteCoreAsync(lessonId, instructorId, cancellationToken);
+    }
+
+    private async Task<OperationResult> DeleteCoreAsync(int lessonId, string? instructorId, CancellationToken cancellationToken)
+    {
+        if (instructorId is not null && !await _context.Lessons.AnyAsync(
+                lesson => lesson.LessonId == lessonId && lesson.Course.InstructorId == instructorId,
+                cancellationToken))
+        {
+            return new OperationResult(false, "الدرس غير موجود.");
+        }
+
+        var quizzes = _context.Quizzes.Where(item => item.LessonId == lessonId);
+        if (instructorId is not null)
+        {
+            quizzes = quizzes.Where(item => item.Lesson.Course.InstructorId == instructorId);
+        }
+
+        var quiz = await quizzes.FirstOrDefaultAsync(cancellationToken);
         if (quiz is null) return new OperationResult(true, null);
         if (await _context.QuizAttempts.AnyAsync(attempt => attempt.QuizId == quiz.QuizId, cancellationToken))
             return new OperationResult(false, "لا يمكن حذف اختبار بدأ الطلاب بمحاولته؛ يمكنك تعديل الأسئلة بدلاً من ذلك.");

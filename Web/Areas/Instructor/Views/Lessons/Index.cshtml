@@ -1,0 +1,74 @@
+@using Web.DAL.Enums
+@model IReadOnlyList<LessonDto>
+@{
+    var course = (CourseDto)ViewBag.Course;
+    ViewData["Title"] = "دروس الكورس";
+}
+
+<div class="admin-page-heading">
+    <div>
+        <p class="eyebrow">دروس الكورس</p>
+        <h1>@course.Title</h1>
+    </div>
+    <a class="btn btn-primary" asp-area="Instructor" asp-controller="Lessons" asp-action="Create" asp-route-courseId="@course.CourseId">إضافة درس</a>
+</div>
+
+<p><a class="text-link" asp-area="Instructor" asp-controller="Courses" asp-action="Index">العودة إلى الكورسات</a></p>
+
+@if (Model.Count == 0)
+{
+    <p class="admin-empty">لا توجد دروس في هذا الكورس حالياً.</p>
+}
+else
+{
+    <div class="admin-table-wrap">
+        <table class="admin-table">
+            <thead>
+                <tr><th>الترتيب</th><th>عنوان الدرس</th><th>المعاينة المجانية</th><th>الحالة</th><th>الإجراءات</th></tr>
+            </thead>
+            <tbody>
+                @foreach (var lesson in Model)
+                {
+                    <tr>
+                        <td>@lesson.OrderNumber</td>
+                        <td>@lesson.Title</td>
+                        <td>@(lesson.IsFreePreview ? "نعم" : "لا")</td>
+                        <td>
+                            <div class="table-status-stack">
+                                <span class="admin-badge @ApprovalClass(lesson.ApprovalStatus)">@ApprovalLabel(lesson.ApprovalStatus)</span>
+                                @if (lesson.ApprovalStatus == ContentApprovalStatus.Rejected && !string.IsNullOrWhiteSpace(lesson.RejectionReason))
+                                {
+                                    <span class="admin-help">@lesson.RejectionReason</span>
+                                }
+                            </div>
+                        </td>
+                        <td>
+                            <div class="admin-actions">
+                                <a class="btn btn-outline btn-small" asp-area="Instructor" asp-controller="Lessons" asp-action="Edit" asp-route-id="@lesson.LessonId">تعديل</a>
+                                <a class="btn btn-primary btn-small" asp-area="Instructor" asp-controller="Quizzes" asp-action="Edit" asp-route-lessonId="@lesson.LessonId">إدارة الاختبار</a>
+                            </div>
+                        </td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+    </div>
+}
+
+@functions {
+    private static string ApprovalLabel(ContentApprovalStatus status) => status switch
+    {
+        ContentApprovalStatus.Approved => "معتمد",
+        ContentApprovalStatus.Rejected => "مرفوض",
+        ContentApprovalStatus.PendingApproval => "قيد المراجعة",
+        _ => "مسودة"
+    };
+
+    private static string ApprovalClass(ContentApprovalStatus status) => status switch
+    {
+        ContentApprovalStatus.Approved => "admin-badge-approved",
+        ContentApprovalStatus.Rejected => "admin-badge-rejected",
+        ContentApprovalStatus.PendingApproval => "admin-badge-pending",
+        _ => "admin-badge-draft"
+    };
+}

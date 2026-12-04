@@ -1,26 +1,50 @@
-﻿
+﻿@{
+    var pageTitle = ViewData["Title"] as string;
+    var currentController = ViewContext.RouteData.Values["controller"]?.ToString();
+    var currentAction = ViewContext.RouteData.Values["action"]?.ToString();
+    string? NavClass(string controller, string? action = null) =>
+        string.Equals(currentController, controller, StringComparison.OrdinalIgnoreCase) &&
+        (action is null || string.Equals(currentAction, action, StringComparison.OrdinalIgnoreCase)) ? "active" : null;
+}
 <!DOCTYPE html>
 <html lang="ar" dir="rtl">
 
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>لوحة الطالب | BaccaHub</title>
-    <link rel="stylesheet" href="/css/style.css">
+    <title>@(string.IsNullOrWhiteSpace(pageTitle) ? "لوحة الطالب" : pageTitle) | BaccaHub</title>
+    <link rel="stylesheet" href="~/css/style.css" asp-append-version="true">
 </head>
 
 <body>
     <header class="site-header">
         <div class="container nav-wrap"><a class="logo" asp-controller="Home" asp-action="Index"><span class="logo-mark">B</span>
-                BaccaHub</a><button class="menu-toggle" aria-label="فتح القائمة" aria-expanded="false">☰</button>
-            <nav class="main-nav"><a asp-controller="Home" asp-action="Index">الرئيسية</a><a asp-controller="Courses" asp-action="Index">الكورسات</a>@if (User.IsInRole("Admin"))
+                BaccaHub</a><button class="menu-toggle" type="button" aria-label="فتح القائمة" aria-controls="primary-navigation" aria-expanded="false">☰</button>
+            <nav class="main-nav" id="primary-navigation">
+                <a class="@(NavClass("Home", "Index"))" asp-controller="Home" asp-action="Index">الرئيسية</a>
+                <a class="@(NavClass("Courses"))" asp-controller="Courses" asp-action="Index">الكورسات</a>
+                @if (User.IsInRole("Admin"))
                 {
-                    <a asp-area="Admin" asp-controller="Courses" asp-action="Index">إدارة الكورسات</a>
-                }<a class="active"
-                    asp-controller="Dashboard" asp-action="Index">لوحة الطالب</a><a asp-controller="Contact" asp-action="Index">تواصل معنا</a></nav>
+                    <a asp-area="Admin" asp-controller="Courses" asp-action="Index">لوحة الإدارة</a>
+                }
+                else if (User.IsInRole("Instructor"))
+                {
+                    <a asp-area="Instructor" asp-controller="Courses" asp-action="Index">لوحة المدرب</a>
+                }
+                else
+                {
+                    <a class="@(NavClass("Dashboard"))" asp-controller="Dashboard" asp-action="Index">لوحة الطالب</a>
+                }
+                @if (User.IsInRole("Student"))
+                {
+                    <a class="@(NavClass("Certificates"))" asp-controller="Certificates" asp-action="Index">شهاداتي</a>
+                }
+                <a class="@(NavClass("Contact"))" asp-controller="Contact" asp-action="Index">تواصل معنا</a>
+            </nav>
             <div class="nav-actions">
                 @if (User.Identity?.IsAuthenticated == true)
                 {
+                    <partial name="_NotificationBell" />
                     <form asp-controller="Account" asp-action="Logout" method="post">
                         <button class="btn btn-outline btn-small" type="submit">تسجيل الخروج</button>
                     </form>
@@ -37,11 +61,15 @@
         <footer class="site-footer">
             <div class="container footer-row">
                 <a class="logo" asp-controller="Home" asp-action="Index"><span class="logo-mark">B</span> BaccaHub</a>
+                <nav class="footer-links" aria-label="روابط التذييل">
+                    <a asp-controller="About" asp-action="Index">من نحن</a>
+                    <a asp-controller="Contact" asp-action="Index">تواصل معنا</a>
+                    <a asp-controller="Home" asp-action="Privacy">سياسة الخصوصية</a>
+                </nav>
                 <p>© 2026 BaccaHub. جميع الحقوق محفوظة.</p>
-                
             </div>
         </footer>
-        <script src="/js/script.js"></script>
+        <script src="~/js/script.js" asp-append-version="true"></script>
     </body>
 
 </html>

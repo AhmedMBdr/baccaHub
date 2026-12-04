@@ -1,0 +1,40 @@
+@model InstructorLessonFormViewModel
+@{
+    var actionName = Model.LessonId == 0 ? "Create" : "Edit";
+}
+
+<form asp-area="Instructor" asp-controller="Lessons" asp-action="@actionName" asp-route-id="@(Model.LessonId == 0 ? null : Model.LessonId)" asp-route-courseId="@Model.CourseId" method="post" class="admin-form">
+    <div asp-validation-summary="ModelOnly" class="validation-summary"></div>
+    <input type="hidden" asp-for="LessonId" />
+    <input type="hidden" asp-for="CourseId" />
+    <p class="eyebrow">@Model.CourseTitle</p>
+    <div class="admin-field">
+        <label asp-for="Title">عنوان الدرس</label>
+        <input asp-for="Title" />
+        <span asp-validation-for="Title" class="field-validation-error"></span>
+    </div>
+    <div class="admin-field">
+        <label asp-for="Content">محتوى الدرس</label>
+        <p class="admin-help">اكتب الدرس ونسّقه مباشرة. يمكنك إضافة جداول وألوان للنص والعناوين ومقاطع كود.</p>
+        <partial name="_RichEditor" model="new Web.ViewModel.RichEditorViewModel { Name = nameof(Model.Content), Value = Model.Content }" />
+        <span asp-validation-for="Content" class="field-validation-error"></span>
+    </div>
+    <div class="admin-field">
+        <label asp-for="VideoUrl">رابط الفيديو (اختياري)</label>
+        <input asp-for="VideoUrl" dir="ltr" />
+        <span asp-validation-for="VideoUrl" class="field-validation-error"></span>
+    </div>
+    <div class="admin-field">
+        <label asp-for="OrderNumber">ترتيب الدرس</label>
+        <input asp-for="OrderNumber" type="number" min="1" />
+        <span asp-validation-for="OrderNumber" class="field-validation-error"></span>
+    </div>
+    <div class="admin-field">
+        <label class="checkbox-label"><input asp-for="IsFreePreview" /> إتاحة معاينة مجانية لهذا الدرس</label>
+    </div>
+    <div class="admin-form-actions">
+        <button class="btn btn-primary" type="submit">حفظ الدرس</button>
+        <a class="btn btn-light" asp-area="Instructor" asp-controller="Lessons" asp-action="Index" asp-route-courseId="@Model.CourseId">إلغاء</a>
+    </div>
+</form>
+

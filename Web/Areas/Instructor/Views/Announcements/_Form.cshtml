@@ -1,0 +1,26 @@
+@model InstructorAnnouncementFormViewModel
+@{
+    var actionName = Model.CourseAnnouncementId == 0 ? "Create" : "Edit";
+}
+
+<form asp-area="Instructor" asp-controller="Announcements" asp-action="@actionName" asp-route-id="@(Model.CourseAnnouncementId == 0 ? null : Model.CourseAnnouncementId)" asp-route-courseId="@Model.CourseId" method="post" class="admin-form">
+    <div asp-validation-summary="ModelOnly" class="validation-summary"></div>
+    <input type="hidden" asp-for="CourseId" />
+    <input type="hidden" asp-for="CourseAnnouncementId" />
+    <div class="admin-field">
+        <label asp-for="Title">عنوان الإعلان</label>
+        <input asp-for="Title" />
+        <span asp-validation-for="Title" class="field-validation-error"></span>
+    </div>
+    <div class="admin-field">
+        <label asp-for="Body">نص الإعلان</label>
+        <p class="admin-help">اكتب الإعلان ونسّقه مباشرة. يمكنك إضافة جداول وألوان للنص والعناوين ومقاطع كود.</p>
+        <partial name="_RichEditor" model="@(new Web.ViewModel.RichEditorViewModel { Name = nameof(Model.Body), Value = Model.Body, AriaLabel = "نص الإعلان" })" />
+        <span asp-validation-for="Body" class="field-validation-error"></span>
+    </div>
+    <div class="admin-form-actions">
+        <button class="btn btn-primary" type="submit">حفظ الإعلان</button>
+        <a class="btn btn-light" asp-area="Instructor" asp-controller="Announcements" asp-action="Index" asp-route-courseId="@Model.CourseId">إلغاء</a>
+    </div>
+</form>
+

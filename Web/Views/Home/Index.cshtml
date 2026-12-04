@@ -1,7 +1,7 @@
 ﻿@using Web.ViewModel
 @model HomeIndexViewModel
 
-<main>
+<main class="home-page">
     <section class="hero">
         <div class="container hero-grid">
             <div class="hero-content">
@@ -24,7 +24,13 @@
                     <div class="progress-line"><span></span></div>
                     <small>استمر في التقدم</small>
                 </div>
-                <div class="floating-note note-one">🎓 تعلم في أي وقت</div>
+                <div class="floating-note note-one">
+                    <svg class="floating-note-icon" aria-hidden="true" focusable="false" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+                        <path d="m3 9 9-4 9 4-9 4-9-4Z" />
+                        <path d="M6 10.5v4.4c3.8 2.4 8.2 2.4 12 0v-4.4M21 9v5" />
+                    </svg>
+                    <span>تعلم في أي وقت</span>
+                </div>
                 <div class="floating-note note-two">✓ خطط لمسارك</div>
                 <div class="hero-orbit"></div>
             </div>
@@ -90,11 +96,11 @@
                                 }
                             </div>
                             <div class="course-body">
-                                <div class="course-meta"><span>@course.CategoryName</span><span>⌛ @course.LessonCount درس</span></div>
+                                <div class="course-meta"><span>@course.CategoryName</span><span><svg class="course-meta-icon" aria-hidden="true" focusable="false" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9" /><path d="M12 7v5l3 2" /></svg>@course.LessonCount درس</span></div>
                                 <h3>@course.Title</h3>
                                 <p>@course.Descripation</p>
                                 <p class="course-rating">@(course.AverageRating.HasValue ? $"★ {course.AverageRating.Value:0.0} ({course.ReviewCount} تقييم)" : "لا توجد تقييمات بعد")</p>
-                                <div class="course-footer"><strong>مجاني</strong><a asp-controller="Courses" asp-action="Details" asp-route-id="@course.CourseId">التفاصيل ←</a></div>
+                                <div class="course-footer"><strong>@(course.IsPaid ? $"{course.EffectivePrice:N2} ج.م" : "مجاني")</strong><a asp-controller="Courses" asp-action="Details" asp-route-id="@course.CourseId">التفاصيل ←</a></div>
                             </div>
                         </article>
                     }

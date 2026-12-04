@@ -4,5 +4,6 @@ namespace Web.BLL
     {
         public const string Admin = "Admin";
         public const string Student = "Student";
+        public const string Instructor = "Instructor";
     }
 }

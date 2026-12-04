@@ -1,0 +1,46 @@
+@using Web.ViewModel
+@model CertificateVerifyViewModel
+@{
+    Layout = "_Layout";
+    ViewData["Title"] = "التحقق من شهادة";
+}
+
+<main class="dashboard-page">
+    <section class="page-hero">
+        <div class="container">
+            <span class="eyebrow">التحقق العام</span>
+            <h1>التحقق من صحة شهادة</h1>
+            <p>أدخل كود الشهادة للتأكد من صدورها من منصة BaccaHub.</p>
+        </div>
+    </section>
+    <section class="section">
+        <div class="container">
+            <form asp-controller="Certificates" asp-action="Verify" method="get" class="admin-form">
+                <div class="admin-field">
+                    <label for="Code">كود الشهادة</label>
+                    <input id="Code" name="code" value="@Model.Code" maxlength="40" placeholder="BH-2026-XXXXXXXX" required />
+                </div>
+                <button class="btn btn-primary" type="submit">تحقق</button>
+            </form>
+
+            @if (!string.IsNullOrWhiteSpace(Model.Code))
+            {
+                if (Model.Certificate is null)
+                {
+                    <p class="form-message error">لا توجد شهادة صادرة بهذا الكود.</p>
+                }
+                else
+                {
+                    <article class="review-card">
+                        <h2>شهادة صحيحة</h2>
+                        <p>الطالب: @Model.Certificate.StudentName</p>
+                        <p>الكورس: @Model.Certificate.CourseTitle</p>
+                        <p>المدرب: @Model.Certificate.InstructorName</p>
+                        <p>تاريخ الإصدار: @Model.Certificate.IssuedAt.ToLocalTime().ToString("d")</p>
+                        <p class="muted">كود الشهادة: @Model.Certificate.CertificateCode</p>
+                    </article>
+                }
+            }
+        </div>
+    </section>
+</main>

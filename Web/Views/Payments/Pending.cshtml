@@ -2,12 +2,11 @@
     ViewData["Title"] = "الدفع قيد التحقق";
 }
 
-<main class="section">
-    <div class="container">
-        <section class="admin-form">
-            <h1>تم إرسال إثبات الدفع</h1>
-            <p>سيُفعّل الاشتراك بعد مراجعة الإيصال من فريق الإدارة.</p>
-            <a class="btn btn-outline" asp-controller="Courses" asp-action="Index">العودة إلى الكورسات</a>
-        </section>
+<main id="main-content" class="auth-section">
+    <div class="auth-card">
+        <span class="ui-badge ui-badge-amber" style="margin-bottom: 12px;">قيد المراجعة</span>
+        <h1 style="margin: 0 0 10px; font-weight: 800;">تم إرسال إثبات الدفع</h1>
+        <p class="muted" style="margin-bottom: 22px;">سيُفعّل الاشتراك بعد مراجعة الإيصال من فريق الإدارة.</p>
+        <a class="btn btn-outline btn-full" asp-controller="Courses" asp-action="Index">العودة إلى الكورسات</a>
     </div>
 </main>

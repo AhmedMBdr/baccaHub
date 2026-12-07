@@ -3,58 +3,43 @@ using Microsoft.Extensions.Logging;
 using Web.BLL.DTOs;
 using Web.BLL.ServicesInterfaces;
 using Web.DAL.Context;
-using Web.DAL.Entites;
+using Web.DAL.Entities;
 
 namespace Web.BLL.ServicesImplement;
 
 public sealed class QuizAdminService : IQuizAdminService
 {
-    private readonly EcommerceDbContext _context;
+    private readonly AppDbContext _context;
     private readonly ILogger<QuizAdminService> _logger;
 
-    public QuizAdminService(EcommerceDbContext context, ILogger<QuizAdminService> logger)
+    public QuizAdminService(AppDbContext context, ILogger<QuizAdminService> logger)
     {
         _context = context;
         _logger = logger;
     }
 
-    public async Task<QuizEditDto?> GetForEditAsync(int lessonId, CancellationToken cancellationToken = default)
+    public async Task<QuizEditDto?> GetForEditAsync(ActorContext actor, int lessonId, CancellationToken cancellationToken = default)
     {
-        var lesson = await _context.Lessons.AsNoTracking()
-            .Where(item => item.LessonId == lessonId)
-            .Select(item => new { item.LessonId, item.CourseId, item.Title })
-            .FirstOrDefaultAsync(cancellationToken);
-        if (lesson is null) return null;
-
-        var quiz = await _context.Quizzes.AsNoTracking()
-            .Include(item => item.Questions.OrderBy(question => question.OrderNumber))
-            .ThenInclude(question => question.Answers.OrderBy(answer => answer.OrderNumber))
-            .FirstOrDefaultAsync(item => item.LessonId == lessonId, cancellationToken);
-
-        return new QuizEditDto
+        var lessons = _context.Lessons.AsNoTracking()
+            .Where(item => item.LessonId == lessonId);
+        if (!actor.IsAdmin)
         {
-            LessonId = lesson.LessonId,
-            CourseId = lesson.CourseId,
-            LessonTitle = lesson.Title,
-            Questions = quiz?.Questions.Select(question => new QuizQuestionEditDto
-            {
-                Text = question.Text,
-                Answers = question.Answers.Select(answer => answer.Text).ToList(),
-                CorrectIndex = question.Answers.ToList().FindIndex(answer => answer.IsCorrect)
-            }).ToList() ?? new List<QuizQuestionEditDto>()
-        };
-    }
+            lessons = lessons.Where(item => item.Course.InstructorId == actor.InstructorId);
+        }
 
-    public async Task<QuizEditDto?> GetForInstructorEditAsync(string instructorId, int lessonId, CancellationToken cancellationToken = default)
-    {
-        var lesson = await _context.Lessons.AsNoTracking()
-            .Where(item => item.LessonId == lessonId && item.Course.InstructorId == instructorId)
+        var lesson = await lessons
             .Select(item => new { item.LessonId, item.CourseId, item.Title })
             .FirstOrDefaultAsync(cancellationToken);
         if (lesson is null) return null;
 
-        var quiz = await _context.Quizzes.AsNoTracking()
-            .Where(item => item.LessonId == lessonId && item.Lesson.Course.InstructorId == instructorId)
+        var quizzes = _context.Quizzes.AsNoTracking()
+            .Where(item => item.LessonId == lessonId);
+        if (!actor.IsAdmin)
+        {
+            quizzes = quizzes.Where(item => item.Lesson.Course.InstructorId == actor.InstructorId);
+        }
+
+        var quiz = await quizzes
             .Include(item => item.Questions.OrderBy(question => question.OrderNumber))
             .ThenInclude(question => question.Answers.OrderBy(answer => answer.OrderNumber))
             .FirstOrDefaultAsync(cancellationToken);
@@ -73,18 +58,9 @@ public sealed class QuizAdminService : IQuizAdminService
         };
     }
 
-    public Task<OperationResult> SaveAsync(QuizEditDto dto, CancellationToken cancellationToken = default)
+    public async Task<OperationResult> SaveAsync(ActorContext actor, QuizEditDto dto, CancellationToken cancellationToken = default)
     {
-        return SaveCoreAsync(dto, null, cancellationToken);
-    }
-
-    public Task<OperationResult> SaveForInstructorAsync(string instructorId, QuizEditDto dto, CancellationToken cancellationToken = default)
-    {
-        return SaveCoreAsync(dto, instructorId, cancellationToken);
-    }
-
-    private async Task<OperationResult> SaveCoreAsync(QuizEditDto dto, string? instructorId, CancellationToken cancellationToken)
-    {
+        var instructorId = actor.IsAdmin ? null : actor.InstructorId;
         if (dto.Questions is null || dto.Questions.Count is < QuizRules.MinQuestions or > QuizRules.MaxQuestions)
             return InvalidQuiz();
 
@@ -148,18 +124,9 @@ public sealed class QuizAdminService : IQuizAdminService
         }
     }
 
-    public Task<OperationResult> DeleteAsync(int lessonId, CancellationToken cancellationToken = default)
+    public async Task<OperationResult> DeleteAsync(ActorContext actor, int lessonId, CancellationToken cancellationToken = default)
     {
-        return DeleteCoreAsync(lessonId, null, cancellationToken);
-    }
-
-    public Task<OperationResult> DeleteForInstructorAsync(string instructorId, int lessonId, CancellationToken cancellationToken = default)
-    {
-        return DeleteCoreAsync(lessonId, instructorId, cancellationToken);
-    }
-
-    private async Task<OperationResult> DeleteCoreAsync(int lessonId, string? instructorId, CancellationToken cancellationToken)
-    {
+        var instructorId = actor.IsAdmin ? null : actor.InstructorId;
         if (instructorId is not null && !await _context.Lessons.AnyAsync(
                 lesson => lesson.LessonId == lessonId && lesson.Course.InstructorId == instructorId,
                 cancellationToken))

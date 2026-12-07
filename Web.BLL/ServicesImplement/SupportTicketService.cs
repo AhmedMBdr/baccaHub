@@ -3,18 +3,18 @@ using Microsoft.EntityFrameworkCore;
 using Web.BLL.DTOs;
 using Web.BLL.ServicesInterfaces;
 using Web.DAL.Context;
-using Web.DAL.Entites;
+using Web.DAL.Entities;
 using Web.DAL.Enums;
 
 namespace Web.BLL.ServicesImplement;
 
 public sealed class SupportTicketService : ISupportTicketService
 {
-    private readonly EcommerceDbContext _context;
+    private readonly AppDbContext _context;
     private readonly INotificationService? _notificationService;
 
     public SupportTicketService(
-        EcommerceDbContext context,
+        AppDbContext context,
         INotificationService? notificationService = null)
     {
         _context = context;

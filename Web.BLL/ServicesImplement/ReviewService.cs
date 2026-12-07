@@ -3,17 +3,17 @@ using Microsoft.Extensions.Logging;
 using Web.BLL.DTOs;
 using Web.BLL.ServicesInterfaces;
 using Web.DAL.Context;
-using Web.DAL.Entites;
+using Web.DAL.Entities;
 using Web.DAL.Enums;
 
 namespace Web.BLL.ServicesImplement
 {
     public class ReviewService : IReviewService
     {
-        private readonly EcommerceDbContext _context;
+        private readonly AppDbContext _context;
         private readonly ILogger<ReviewService> _logger;
 
-        public ReviewService(EcommerceDbContext context, ILogger<ReviewService> logger)
+        public ReviewService(AppDbContext context, ILogger<ReviewService> logger)
         {
             _context = context;
             _logger = logger;
@@ -98,7 +98,7 @@ namespace Web.BLL.ServicesImplement
                     course.ApprovalStatus == ContentApprovalStatus.Approved, cancellationToken);
             if (!courseIsAvailable)
             {
-                return new OperationResult(false, "الكورس غير متاح.");
+                return new OperationResult(false, "الكورس غير متاح.", OperationErrorCode.CourseUnavailable);
             }
 
             var isEnrolled = await _context.Enrollments

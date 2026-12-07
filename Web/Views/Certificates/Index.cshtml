@@ -5,7 +5,7 @@
     ViewData["Title"] = "شهاداتي";
 }
 
-<main class="dashboard-page">
+<main id="main-content" class="dashboard-page">
     <section class="page-hero">
         <div class="container">
             <span class="eyebrow">إنجازاتك</span>
@@ -13,30 +13,38 @@
             <p>تُصدر الشهادة تلقائيًا بعد إكمال جميع دروس الكورس المعتمدة واجتياز اختباراتها.</p>
         </div>
     </section>
+
     <section class="section">
         <div class="container">
             <partial name="_FlashMessage" />
             @if (Model.Count == 0)
             {
-                <p class="empty-state">لا توجد شهادات بعد. أكمل كورسًا واجتز اختباراته للحصول على شهادتك.</p>
+                <div class="catalog-empty-state">
+                    <h2>لا توجد شهادات بعد</h2>
+                    <p class="muted">أكمل كورسًا واجتز اختباراته للحصول على شهادتك.</p>
+                    <a class="btn btn-primary" asp-controller="Dashboard" asp-action="Index">العودة إلى لوحة الطالب</a>
+                </div>
             }
             else
             {
-                foreach (var certificate in Model)
-                {
-                    <article class="review-card">
-                        <div class="review-heading">
-                            <h3>@certificate.CourseTitle</h3>
-                            <time datetime="@certificate.IssuedAt.ToString("O")">@certificate.IssuedAt.ToLocalTime().ToString("d")</time>
-                        </div>
-                        <p>المدرب: @certificate.InstructorName</p>
-                        <p class="muted">كود الشهادة: @certificate.CertificateCode</p>
-                        <div class="admin-actions">
-                            <a class="btn btn-primary btn-small" asp-controller="Certificates" asp-action="View" asp-route-code="@certificate.CertificateCode">عرض الشهادة</a>
-                            <a class="btn btn-outline btn-small" asp-controller="Certificates" asp-action="Verify" asp-route-code="@certificate.CertificateCode">التحقق</a>
-                        </div>
-                    </article>
-                }
+                <div class="course-grid">
+                    @foreach (var certificate in Model)
+                    {
+                        <article class="ui-card" style="padding: 22px; display: flex; flex-direction: column; gap: 10px;">
+                            <div class="review-heading" style="margin-bottom: 0;">
+                                <span class="ui-badge ui-badge-emerald">شهادة معتمدة</span>
+                                <time class="muted" datetime="@certificate.IssuedAt.ToString("O")">@certificate.IssuedAt.ToLocalTime().ToString("d")</time>
+                            </div>
+                            <h2 style="margin: 4px 0 0; font-size: 1.15rem; font-weight: 800;">@certificate.CourseTitle</h2>
+                            <p class="muted" style="margin: 0;">المدرب: @certificate.InstructorName</p>
+                            <p class="muted tabular-nums" style="margin: 0; font-size: 0.84rem;" dir="ltr">@certificate.CertificateCode</p>
+                            <div style="display: flex; gap: 8px; flex-wrap: wrap; margin-top: auto; padding-top: 10px;">
+                                <a class="btn btn-primary btn-small" asp-controller="Certificates" asp-action="View" asp-route-code="@certificate.CertificateCode">عرض الشهادة</a>
+                                <a class="btn btn-outline btn-small" asp-controller="Certificates" asp-action="Verify" asp-route-code="@certificate.CertificateCode">التحقق</a>
+                            </div>
+                        </article>
+                    }
+                </div>
             }
         </div>
     </section>

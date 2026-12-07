@@ -4,17 +4,17 @@ using Web.BLL.DTOs;
 using Web.BLL.ServicesInterfaces;
 using Web.BLL;
 using Web.DAL.Context;
-using Web.DAL.Entites;
+using Web.DAL.Entities;
 using Web.DAL.Enums;
 
 namespace Web.BLL.ServicesImplement
 {
     public class EnrollmentService : IEnrollmentService
     {
-        private readonly EcommerceDbContext _context;
+        private readonly AppDbContext _context;
         private readonly ILogger<EnrollmentService> _logger;
 
-        public EnrollmentService(EcommerceDbContext context, ILogger<EnrollmentService> logger)
+        public EnrollmentService(AppDbContext context, ILogger<EnrollmentService> logger)
         {
             _context = context;
             _logger = logger;
@@ -49,7 +49,7 @@ namespace Web.BLL.ServicesImplement
                 .SingleOrDefaultAsync(cancellationToken);
             if (course is null || !course.IsPublished || course.ApprovalStatus != ContentApprovalStatus.Approved)
             {
-                return new OperationResult(false, "الكورس غير متاح.");
+                return new OperationResult(false, "الكورس غير متاح.", OperationErrorCode.CourseUnavailable);
             }
 
             if (await IsEnrolledAsync(userId, courseId, cancellationToken))
@@ -89,6 +89,21 @@ namespace Web.BLL.ServicesImplement
                 _logger.LogError(exception, "Enrollment failed for user {UserId} and course {CourseId}.", userId, courseId);
                 return new OperationResult(false, "تعذر الاشتراك في الكورس الآن. حاول مرة أخرى.");
             }
+        }
+
+        public async Task<bool> HasActiveEnrollmentWithInstructorAsync(string studentId, string instructorId, CancellationToken cancellationToken = default)
+        {
+            if (string.IsNullOrWhiteSpace(studentId) || string.IsNullOrWhiteSpace(instructorId))
+            {
+                return false;
+            }
+
+            return await _context.Enrollments
+                .AsNoTracking()
+                .AnyAsync(enrollment =>
+                    enrollment.UserId == studentId &&
+                    enrollment.statues == EnrollmentStatuses.Active &&
+                    enrollment.Course.InstructorId == instructorId, cancellationToken);
         }
     }
 }

@@ -4,7 +4,7 @@ using Microsoft.Extensions.Logging;
 using Web.BLL.DTOs;
 using Web.BLL.ServicesInterfaces;
 using Web.DAL.Context;
-using Web.DAL.Entites;
+using Web.DAL.Entities;
 using Web.DAL.Enums;
 
 namespace Web.BLL.ServicesImplement;
@@ -13,14 +13,14 @@ public sealed class UserAdminService : IUserAdminService
 {
     private readonly UserManager<User> _userManager;
     private readonly RoleManager<IdentityRole> _roleManager;
-    private readonly EcommerceDbContext _context;
+    private readonly AppDbContext _context;
     private readonly ILogger<UserAdminService> _logger;
     private readonly INotificationService? _notificationService;
 
     public UserAdminService(
         UserManager<User> userManager,
         RoleManager<IdentityRole> roleManager,
-        EcommerceDbContext context,
+        AppDbContext context,
         ILogger<UserAdminService> logger,
         INotificationService? notificationService = null)
     {

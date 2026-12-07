@@ -4,7 +4,7 @@ using Microsoft.Extensions.Logging;
 using Web.BLL.DTOs;
 using Web.BLL.ServicesInterfaces;
 using Web.DAL.Context;
-using Web.DAL.Entites;
+using Web.DAL.Entities;
 using Web.DAL.Enums;
 
 namespace Web.BLL.ServicesImplement;
@@ -12,12 +12,12 @@ namespace Web.BLL.ServicesImplement;
 public sealed class PayoutService : IPayoutService
 {
     private static readonly string[] SupportedMethods = ["InstaPay", "Vodafone Cash", "Bank Transfer"];
-    private readonly EcommerceDbContext _context;
+    private readonly AppDbContext _context;
     private readonly ILogger<PayoutService> _logger;
     private readonly INotificationService? _notificationService;
 
     public PayoutService(
-        EcommerceDbContext context,
+        AppDbContext context,
         ILogger<PayoutService> logger,
         INotificationService? notificationService = null)
     {

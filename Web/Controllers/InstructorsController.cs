@@ -1,27 +1,42 @@
 using System.Security.Claims;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
-using Microsoft.EntityFrameworkCore;
 using Web.BLL;
-using Web.DAL.Context;
-using Web.DAL.Entites;
-using Web.DAL.Enums;
+using Web.BLL.DTOs;
+using Web.BLL.ServicesInterfaces;
 using Web.ViewModel;
 
 namespace Web.Controllers;
 
 public sealed class InstructorsController : Controller
 {
-    private const int ReviewsPerPage = 10;
-    private readonly EcommerceDbContext _db;
+    private readonly IInstructorProfileService _instructorProfileService;
 
-    public InstructorsController(EcommerceDbContext db) => _db = db;
+    public InstructorsController(IInstructorProfileService instructorProfileService)
+    {
+        _instructorProfileService = instructorProfileService;
+    }
 
     [HttpGet]
     public async Task<IActionResult> Profile(string id, int reviewPage = 1, CancellationToken cancellationToken = default)
     {
-        var profile = await GetProfileAsync(id, reviewPage, cancellationToken);
-        return profile is null ? NotFound() : View("Profile", profile);
+        var profile = await _instructorProfileService.GetProfileAsync(id, reviewPage, cancellationToken);
+        if (profile is null) return NotFound();
+
+        // Add review form for eligible students (matching original behavior)
+        InstructorReviewFormViewModel? reviewForm = null;
+        var viewerId = User.FindFirstValue(ClaimTypes.NameIdentifier);
+        if (User.IsInRole(AppRoles.Student) && !string.IsNullOrWhiteSpace(viewerId))
+        {
+            var enrollmentService = HttpContext.RequestServices.GetRequiredService<IEnrollmentService>();
+            var hasEnrollment = await enrollmentService.HasActiveEnrollmentWithInstructorAsync(viewerId, id, cancellationToken);
+            if (hasEnrollment)
+            {
+                reviewForm = new InstructorReviewFormViewModel();
+            }
+        }
+
+        return View("Profile", ToViewModel(profile, reviewForm));
     }
 
     [HttpPost]
@@ -36,180 +51,67 @@ public sealed class InstructorsController : Controller
         if (string.IsNullOrWhiteSpace(studentId) || !User.IsInRole(AppRoles.Student))
             return Forbid();
 
-        if (!await IsInstructorAsync(id, cancellationToken))
-            return NotFound();
-
-        if (!await HasActiveEnrollmentAsync(studentId, id, cancellationToken))
-            return Forbid();
-
         if (!ModelState.IsValid)
         {
-            var profile = await GetProfileAsync(id, 1, cancellationToken);
+            var profile = await _instructorProfileService.GetProfileAsync(id, 1, cancellationToken);
             if (profile is null) return NotFound();
-            profile.ReviewForm = model;
-            return View("Profile", profile);
+            return View("Profile", ToViewModel(profile, model));
         }
 
-        var existingReview = await _db.InstructorReviews
-            .SingleOrDefaultAsync(
-                review => review.InstructorId == id && review.StudentId == studentId,
-                cancellationToken);
-        if (existingReview is null)
+        var result = await _instructorProfileService.SubmitReviewAsync(
+            studentId, id, model.Rating, model.Comment.Trim(), cancellationToken);
+
+        if (!result.Succeeded)
         {
-            _db.InstructorReviews.Add(new InstructorReview
-            {
-                InstructorId = id,
-                StudentId = studentId,
-                Rating = model.Rating,
-                Comment = model.Comment.Trim(),
-                CreatedAt = DateTime.UtcNow
-            });
-        }
-        else
-        {
-            existingReview.Rating = model.Rating;
-            existingReview.Comment = model.Comment.Trim();
+            // Map specific errors to ModelState for form-field validation display
+            if (result.Error?.Contains("تقييم") == true || result.Error?.Contains("rating") == true)
+                ModelState.AddModelError(nameof(model.Rating), result.Error);
+            else if (result.Error?.Contains("تعليق") == true || result.Error?.Contains("comment") == true)
+                ModelState.AddModelError(nameof(model.Comment), result.Error);
+            else if (result.Error?.Contains("مدرب") == true)
+                ModelState.AddModelError(string.Empty, result.Error); // "Instructor not found"
+            else if (result.Error?.Contains("مسجل") == true)
+                ModelState.AddModelError(string.Empty, result.Error); // "Not enrolled"
+            else
+                ModelState.AddModelError(string.Empty, result.Error ?? "تعذر حفظ التقييم.");
+
+            var profile = await _instructorProfileService.GetProfileAsync(id, 1, cancellationToken);
+            if (profile is null) return NotFound();
+            return View("Profile", ToViewModel(profile, model));
         }
 
-        await _db.SaveChangesAsync(cancellationToken);
         TempData["SuccessMessage"] = "تم حفظ تقييمك للمدرب.";
         return RedirectToAction(nameof(Profile), new { id });
     }
 
-    private async Task<InstructorProfileViewModel?> GetProfileAsync(
-        string instructorId,
-        int reviewPage,
-        CancellationToken cancellationToken)
+    private static InstructorProfileViewModel ToViewModel(InstructorProfileDto dto, InstructorReviewFormViewModel? reviewForm = null)
     {
-        var instructor = await _db.Users
-            .AsNoTracking()
-            .Where(user => user.Id == instructorId && user.IsActive)
-            .Where(user => _db.UserRoles.Any(userRole =>
-                userRole.UserId == user.Id &&
-                _db.Roles.Any(role => role.Id == userRole.RoleId && role.Name == AppRoles.Instructor)))
-            .Select(user => new
-            {
-                user.Id,
-                user.FullName,
-                user.Bio,
-                user.Headline,
-                user.PortfolioUrl
-            })
-            .SingleOrDefaultAsync(cancellationToken);
-        if (instructor is null) return null;
-
-        var courseReviews = await _db.Courses
-            .AsNoTracking()
-            .Where(course =>
-                course.InstructorId == instructorId &&
-                course.IsPublished &&
-                course.ApprovalStatus == ContentApprovalStatus.Approved)
-            .OrderBy(course => course.Title)
-            .Select(course => new
-            {
-                course.CourseId,
-                course.Title,
-                ReviewCount = course.Reviews.Count,
-                RatingTotal = course.Reviews.Sum(review => review.Rating)
-            })
-            .ToListAsync(cancellationToken);
-
-        var courseReviewCount = courseReviews.Sum(course => course.ReviewCount);
-        var courseRatingTotal = courseReviews.Sum(course => course.RatingTotal);
-        var reviewsQuery =
-            from review in _db.InstructorReviews.AsNoTracking()
-            join student in _db.Users.AsNoTracking() on review.StudentId equals student.Id
-            where review.InstructorId == instructorId
-            orderby review.CreatedAt descending, review.InstructorReviewId descending
-            select new
-            {
-                student.FullName,
-                review.Rating,
-                review.Comment,
-                review.CreatedAt
-            };
-
-        var reviewCount = await reviewsQuery.CountAsync(cancellationToken);
-        var totalReviewPages = Math.Max(1, (int)Math.Ceiling(reviewCount / (double)ReviewsPerPage));
-        reviewPage = Math.Clamp(reviewPage, 1, totalReviewPages);
-        var publicReviews = await reviewsQuery
-            .Skip((reviewPage - 1) * ReviewsPerPage)
-            .Take(ReviewsPerPage)
-            .ToListAsync(cancellationToken);
-
-        InstructorReviewFormViewModel? reviewForm = null;
-        var viewerId = User.FindFirstValue(ClaimTypes.NameIdentifier);
-        if (User.IsInRole(AppRoles.Student) &&
-            !string.IsNullOrWhiteSpace(viewerId) &&
-            await HasActiveEnrollmentAsync(viewerId, instructorId, cancellationToken))
-        {
-            reviewForm = new InstructorReviewFormViewModel();
-        }
-
         return new InstructorProfileViewModel
         {
-            InstructorId = instructor.Id,
-            FullName = instructor.FullName,
-            Bio = instructor.Bio,
-            Headline = instructor.Headline,
-            PortfolioUrl = GetSafePortfolioUrl(instructor.PortfolioUrl),
-            Courses = courseReviews.Select(course => new InstructorPublicCourseViewModel
+            InstructorId = dto.InstructorId,
+            FullName = dto.FullName,
+            Bio = dto.Bio,
+            Headline = dto.Headline,
+            PortfolioUrl = dto.PortfolioUrl,
+            Courses = dto.Courses.Select(c => new InstructorPublicCourseViewModel
             {
-                CourseId = course.CourseId,
-                Title = course.Title,
-                ReviewCount = course.ReviewCount,
-                AverageRating = course.ReviewCount == 0
-                    ? null
-                    : Math.Round((decimal)course.RatingTotal / course.ReviewCount, 1, MidpointRounding.AwayFromZero)
+                CourseId = c.CourseId,
+                Title = c.Title,
+                ReviewCount = c.ReviewCount,
+                AverageRating = c.AverageRating
             }).ToList(),
-            AverageCourseRating = courseReviewCount == 0
-                ? null
-                : Math.Round((decimal)courseRatingTotal / courseReviewCount, 1, MidpointRounding.AwayFromZero),
-            CourseReviewCount = courseReviewCount,
-            InstructorReviews = publicReviews.Select(review => new InstructorPublicReviewViewModel
+            AverageCourseRating = dto.AverageCourseRating,
+            CourseReviewCount = dto.CourseReviewCount,
+            InstructorReviews = dto.InstructorReviews.Select(r => new InstructorPublicReviewViewModel
             {
-                ReviewerDisplayName = GetReviewerDisplayName(review.FullName),
-                Rating = review.Rating,
-                Comment = review.Comment,
-                CreatedAt = review.CreatedAt
+                ReviewerDisplayName = r.ReviewerDisplayName,
+                Rating = r.Rating,
+                Comment = r.Comment,
+                CreatedAt = r.CreatedAt
             }).ToList(),
-            ReviewPage = reviewPage,
-            ReviewTotalPages = totalReviewPages,
+            ReviewPage = dto.ReviewPage,
+            ReviewTotalPages = dto.ReviewTotalPages,
             ReviewForm = reviewForm
         };
-    }
-
-    private Task<bool> IsInstructorAsync(string instructorId, CancellationToken cancellationToken) =>
-        _db.Users
-            .AsNoTracking()
-            .Where(user => user.Id == instructorId && user.IsActive)
-            .AnyAsync(user => _db.UserRoles.Any(userRole =>
-                userRole.UserId == user.Id &&
-                _db.Roles.Any(role => role.Id == userRole.RoleId && role.Name == AppRoles.Instructor)),
-                cancellationToken);
-
-    private Task<bool> HasActiveEnrollmentAsync(
-        string studentId,
-        string instructorId,
-        CancellationToken cancellationToken) =>
-        _db.Enrollments
-            .AsNoTracking()
-            .AnyAsync(enrollment =>
-                enrollment.UserId == studentId &&
-                enrollment.statues == EnrollmentStatuses.Active &&
-                enrollment.Course.InstructorId == instructorId,
-                cancellationToken);
-
-    private static string? GetSafePortfolioUrl(string? value) =>
-        Uri.TryCreate(value, UriKind.Absolute, out var uri) &&
-        (uri.Scheme == Uri.UriSchemeHttps || uri.Scheme == Uri.UriSchemeHttp)
-            ? uri.ToString()
-            : null;
-
-    private static string GetReviewerDisplayName(string fullName)
-    {
-        var trimmedName = fullName.Trim();
-        var separator = trimmedName.IndexOf(' ');
-        return separator < 0 ? trimmedName : trimmedName[..separator];
     }
 }

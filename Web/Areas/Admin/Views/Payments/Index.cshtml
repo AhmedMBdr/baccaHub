@@ -3,38 +3,48 @@
     ViewData["Title"] = "مراجعة مدفوعات InstaPay";
 }
 
-<section class="section">
-    <h1>مراجعة مدفوعات InstaPay</h1>
-    @if (Model.Count == 0)
-    {
-        <p class="admin-empty">لا توجد تحويلات قيد المراجعة.</p>
-    }
-    else
-    {
-        <div class="admin-form">
+<div class="admin-page-heading">
+    <div>
+        <p class="eyebrow">المالية</p>
+        <h1>مراجعة مدفوعات InstaPay</h1>
+    </div>
+</div>
+
+@if (Model.Count == 0)
+{
+    <p class="admin-empty">لا توجد تحويلات قيد المراجعة.</p>
+}
+else
+{
+    <div style="display: grid; gap: 20px;">
         @foreach (var payment in Model)
         {
-            <article class="admin-form-card">
-                <h2>@payment.CourseTitle</h2>
-                <p>الطالب: @payment.StudentName</p>
-                <p>المبلغ: @payment.Amount.ToString("N2") ج.م</p>
-                <p>رقم المرجع: <span dir="ltr">@payment.ReferenceNumber</span></p>
-                <p>تاريخ الإرسال: @payment.PaymentDate.ToString("yyyy-MM-dd HH:mm")</p>
-                <img src="@Url.Action("GetReceiptImage", "Payments", new { area = "Admin", id = payment.PaymentId })"
-                     alt="إيصال الدفع للكورس @payment.CourseTitle" loading="lazy" style="max-width:100%;height:auto" />
-                <form asp-action="Review" method="post" class="admin-form">
+            <article class="ui-card" style="padding: 24px; display: grid; gap: 14px;">
+                <div class="review-heading" style="margin-bottom: 0;">
+                    <h2 style="margin: 0; font-size: 1.2rem; font-weight: 800;">@payment.CourseTitle</h2>
+                    <span class="ui-badge ui-badge-amber tabular-nums">@payment.Amount.ToString("N2") ج.م</span>
+                </div>
+                <div style="display: flex; gap: 20px; flex-wrap: wrap; font-size: 0.92rem;" class="muted">
+                    <span><strong>الطالب:</strong> @payment.StudentName</span>
+                    <span><strong>رقم المرجع:</strong> <span dir="ltr">@payment.ReferenceNumber</span></span>
+                    <span><strong>تاريخ الإرسال:</strong> <span dir="ltr">@payment.PaymentDate.ToString("yyyy-MM-dd HH:mm")</span></span>
+                </div>
+                <div style="background: var(--bg-subtle); border: 1px solid var(--border-hairline); border-radius: var(--radius-md); padding: 12px; max-width: 480px;">
+                    <img src="@Url.Action("GetReceiptImage", "Payments", new { area = "Admin", id = payment.PaymentId })"
+                         alt="إيصال الدفع للكورس @payment.CourseTitle" loading="lazy" style="max-width:100%;height:auto;border-radius:var(--radius-sm);display:block;" />
+                </div>
+                <form asp-action="Review" method="post" style="display: grid; gap: 12px; max-width: 540px;">
                     <input type="hidden" name="id" value="@payment.PaymentId" />
-                    <div class="form-group">
+                    <div class="admin-field" style="margin-bottom: 0;">
                         <label for="notes-@payment.PaymentId">ملاحظات الإدارة</label>
-                        <input id="notes-@payment.PaymentId" name="notes" maxlength="500" />
+                        <input id="notes-@payment.PaymentId" name="notes" maxlength="500" placeholder="اختياري" />
                     </div>
-                    <div class="admin-form-actions">
-                        <button class="btn btn-primary" type="submit" name="approve" value="true">اعتماد وتفعيل الاشتراك</button>
-                        <button class="btn btn-danger" type="submit" name="approve" value="false">رفض</button>
+                    <div class="admin-actions">
+                        <button class="btn btn-primary btn-small" type="submit" name="approve" value="true">اعتماد وتفعيل الاشتراك</button>
+                        <button class="btn btn-danger btn-small" type="submit" name="approve" value="false">رفض</button>
                     </div>
                 </form>
             </article>
         }
-        </div>
-    }
-</section>
+    </div>
+}

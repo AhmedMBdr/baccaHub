@@ -21,7 +21,7 @@ public sealed class AnnouncementsController : InstructorControllerBase
     {
         var instructorId = User.FindFirstValue(ClaimTypes.NameIdentifier);
         if (string.IsNullOrWhiteSpace(instructorId)) return Challenge();
-        var course = await _courseService.GetForInstructorEditAsync(instructorId, courseId, cancellationToken);
+        var course = await _courseService.GetForEditAsync(ActorContext, courseId, cancellationToken);
         if (course is null) return NotFound();
         ViewBag.Course = course;
         return View(await _announcementService.GetForInstructorAsync(instructorId, courseId, cancellationToken));
@@ -32,7 +32,7 @@ public sealed class AnnouncementsController : InstructorControllerBase
     {
         var instructorId = User.FindFirstValue(ClaimTypes.NameIdentifier);
         if (string.IsNullOrWhiteSpace(instructorId)) return Challenge();
-        var course = await _courseService.GetForInstructorEditAsync(instructorId, courseId, cancellationToken);
+        var course = await _courseService.GetForEditAsync(ActorContext, courseId, cancellationToken);
         if (course is null) return NotFound();
         ViewBag.Course = course;
         return View(new InstructorAnnouncementFormViewModel { CourseId = courseId });
@@ -43,7 +43,7 @@ public sealed class AnnouncementsController : InstructorControllerBase
     {
         var instructorId = User.FindFirstValue(ClaimTypes.NameIdentifier);
         if (string.IsNullOrWhiteSpace(instructorId)) return Challenge();
-        var course = await _courseService.GetForInstructorEditAsync(instructorId, courseId, cancellationToken);
+        var course = await _courseService.GetForEditAsync(ActorContext, courseId, cancellationToken);
         if (course is null) return NotFound();
         ViewBag.Course = course;
         model.CourseId = courseId;

@@ -1,69 +1,76 @@
-﻿@{
-	Layout = "_Layout";
-	ViewData["Title"] = "من نحن";
+@{
+    Layout = "_Layout";
+    ViewData["Title"] = "من نحن";
 }
-<main>
+<main id="main-content">
     <section class="page-hero">
         <div class="container">
+            <nav class="breadcrumb" aria-label="مسار التنقل">
+                <a asp-controller="Home" asp-action="Index">الرئيسية</a>
+                <span aria-hidden="true">/</span>
+                <span>من نحن</span>
+            </nav>
             <span class="eyebrow">من نحن</span>
             <h1>التعلم فرصة متاحة للجميع</h1>
             <p>نؤمن أن المعرفة هي بداية كل تغيير، ونسعى لتقديم تجربة تعلم بسيطة ومنظمة.</p>
         </div>
     </section>
+
     <section class="section">
         <div class="container about-grid">
             <div class="about-art">
                 <div class="about-art-inner">
-                    <span>BaccaHub</span><strong>تعلّم<br>تدرّب<br>تقدّم.</strong><small>
-                    معًا نحو مستقبل
-                    أفضل
-                </small>
+                    <span>BaccaHub</span>
+                    <strong>تعلّم<br>تدرّب<br>تقدّم.</strong>
+                    <small>معًا نحو مستقبل أفضل</small>
+                </div>
             </div>
-        </div>
-        <div>
-            <span class="eyebrow">قصتنا</span>
-            <h2>مساحة تساعدك على اكتشاف قدراتك</h2>
-            <p class="body-copy">
-                BaccaHub منصة عربية تساعد طلاب المرحلة الثانوية في مصر على تعلم البرمجة والاستعداد لمقرراتها،
-                من خلال محتوى تعليمي منظم وشروح نصية وأمثلة مناسبة للمبتدئين.
-            </p>
-            <p class="body-copy">
-                يمكنك استكشاف المجالات المختلفة، اختيار الكورس المناسب، ومتابعة تقدمك التعليمي
-                من خلال لوحة الطالب.
-            </p><a class="btn btn-primary" asp-controller="Courses" asp-action="index">استكشف الكورسات</a>
-        </div>
-    </div>
-</section>
-<section class="section section-soft">
-    <div class="container">
-        <div class="section-heading">
             <div>
-                <span class="eyebrow">ما يميزنا</span>
-                <h2>تجربة تعلم أبسط</h2>
+                <span class="eyebrow">قصتنا</span>
+                <h2 style="margin: 10px 0 12px; font-weight: 800;">مساحة تساعدك على اكتشاف قدراتك</h2>
+                <p class="body-copy">
+                    BaccaHub منصة عربية تساعد طلاب المرحلة الثانوية في مصر على تعلم البرمجة والاستعداد لمقرراتها،
+                    من خلال محتوى تعليمي منظم وشروح نصية وأمثلة مناسبة للمبتدئين.
+                </p>
+                <p class="body-copy" style="margin-bottom: 20px;">
+                    يمكنك استكشاف المجالات المختلفة، اختيار الكورس المناسب، ومتابعة تقدمك التعليمي
+                    من خلال لوحة الطالب.
+                </p>
+                <a class="btn btn-primary" asp-controller="Courses" asp-action="Index">استكشف الكورسات <span aria-hidden="true">←</span></a>
             </div>
         </div>
-        <div class="category-grid">
-            <div class="category-card">
-                <span class="category-icon purple">◎</span>
-                <h3>تعلم مرن</h3>
-                <p>تعلم في الوقت والسرعة المناسبين لك.</p>
+    </section>
+
+    <section class="section section-soft">
+        <div class="container">
+            <div class="section-heading">
+                <div>
+                    <span class="eyebrow">ما يميزنا</span>
+                    <h2>تجربة تعلم أبسط</h2>
+                </div>
             </div>
-            <div class="category-card">
-                <span class="category-icon blue">▣</span>
-                <h3>محتوى منظم</h3>
-                <p>دروس مرتبة تساعدك على التقدم خطوة بخطوة.</p>
-            </div>
-            <div class="category-card">
-                <span class="category-icon green">✓</span>
-                <h3>تابع تقدمك</h3>
-                <p>راقب ما أنجزته واعرف خطوتك التالية.</p>
-            </div>
-            <div class="category-card">
-                <span class="category-icon orange">♡</span>
-                <h3>مناسب للمبتدئين</h3>
-                <p>ابدأ من الأساسيات وابنِ مهاراتك تدريجيًا.</p>
+            <div class="category-grid">
+                <div class="category-card">
+                    <span class="category-icon" aria-hidden="true">◎</span>
+                    <h3>تعلم مرن</h3>
+                    <p>تعلم في الوقت والسرعة المناسبين لك.</p>
+                </div>
+                <div class="category-card">
+                    <span class="category-icon" aria-hidden="true">▣</span>
+                    <h3>محتوى منظم</h3>
+                    <p>دروس مرتبة تساعدك على التقدم خطوة بخطوة.</p>
+                </div>
+                <div class="category-card">
+                    <span class="category-icon" aria-hidden="true">✓</span>
+                    <h3>تابع تقدمك</h3>
+                    <p>راقب ما أنجزته واعرف خطوتك التالية.</p>
+                </div>
+                <div class="category-card">
+                    <span class="category-icon" aria-hidden="true">♡</span>
+                    <h3>مناسب للمبتدئين</h3>
+                    <p>ابدأ من الأساسيات وابنِ مهاراتك تدريجيًا.</p>
+                </div>
             </div>
         </div>
-    </div>
-</section>
+    </section>
 </main>

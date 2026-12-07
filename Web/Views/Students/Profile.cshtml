@@ -1,21 +1,30 @@
-@model Web.ViewModel.StudentProfileViewModel
+@model Web.BLL.DTOs.StudentProfileDto
 @{
     ViewData["Title"] = "ملف الطالب";
 }
 
-<main class="section">
-    <div class="container">
-        <section class="page-hero">
-            <p class="eyebrow">ملف الطالب</p>
+<main id="main-content">
+    <section class="page-hero">
+        <div class="container">
+            <span class="eyebrow">ملف الطالب</span>
             <h1>@Model.FullName</h1>
             @if (!string.IsNullOrWhiteSpace(Model.Bio))
             {
                 <p>@Model.Bio</p>
             }
-            @if (!string.IsNullOrWhiteSpace(Model.Email))
-            {
-                <p>البريد الإلكتروني: @Model.Email</p>
-            }
-        </section>
-    </div>
+        </div>
+    </section>
+
+    <section class="section">
+        <div class="container">
+            <div class="ui-card" style="padding: 24px; max-width: 680px;">
+                <h2 style="margin: 0 0 12px; font-size: 1.2rem; font-weight: 800;">بيانات الحساب</h2>
+                <p style="margin: 0 0 8px;"><strong>الاسم:</strong> @Model.FullName</p>
+                @if (!string.IsNullOrWhiteSpace(Model.Email))
+                {
+                    <p style="margin: 0;"><strong>البريد الإلكتروني:</strong> <span dir="ltr">@Model.Email</span></p>
+                }
+            </div>
+        </div>
+    </section>
 </main>

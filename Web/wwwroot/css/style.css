@@ -792,6 +792,7 @@ textarea {
 
 .catalog-tools {
     display: flex;
+    flex-wrap: wrap;
     gap: 12px;
     margin-bottom: 25px;
 }
@@ -2707,6 +2708,19 @@ body.admin-shell {
     z-index: 1;
 }
 
+/* Long course titles used as cover art were clipped by the 170px cover. */
+.course-card .course-cover span {
+    display: -webkit-box;
+    overflow: hidden;
+    padding-inline: 16px;
+    font-size: 22px;
+    line-height: 1.5;
+    text-align: center;
+    overflow-wrap: anywhere;
+    -webkit-box-orient: vertical;
+    -webkit-line-clamp: 3;
+}
+
 .catalog-page .course-body,
 .home-page .course-body {
     display: flex;
@@ -2722,6 +2736,7 @@ body.admin-shell {
 .catalog-page .course-body > p:not(.course-rating) {
     display: -webkit-box;
     overflow: hidden;
+    overflow-wrap: anywhere;
     -webkit-box-orient: vertical;
     -webkit-line-clamp: 3;
 }
@@ -2781,9 +2796,7 @@ body.admin-shell {
     margin-top: 20px;
 }
 
-.dashboard-page .page-hero {
-    background: linear-gradient(115deg, var(--primitive-legacy-eef2ff) 0%, var(--primitive-legacy-fbfcff) 65%);
-}
+
 
 .dashboard-page .dashboard-stats {
     margin-top: -6px;
@@ -4017,9 +4030,7 @@ input[type="radio"] {
     color: var(--color-primary);
 }
 
-.dashboard-page .page-hero {
-    background: linear-gradient(135deg, var(--color-primary-soft), var(--color-surface));
-}
+
 
 .stat-card span,
 .dashboard-course-info p,

@@ -1,50 +1,101 @@
-﻿@using Web.ViewModel
+@using Web.ViewModel
 @model HomeIndexViewModel
 
-<main class="home-page">
-    <section class="hero">
-        <div class="container hero-grid">
-            <div class="hero-content">
+<main id="main-content" class="home-page">
+    <section class="navy-hero">
+        <div class="container home-hero-grid">
+            <div class="home-hero-content">
                 <span class="eyebrow">منصتك للتعلم المستمر</span>
                 <h1>ابدأ رحلتك نحو <span>مستقبل أفضل</span></h1>
                 <p>اتعلم مهارات جديدة، طور قدراتك، وابدأ طريقك بثقة مع مجموعة من الكورسات المصممة للطلاب والمبتدئين.</p>
-                <div class="hero-actions">
-                    <a class="btn btn-primary" asp-controller="Courses" asp-action="Index">استكشف الكورسات <span>←</span></a>
+                <div class="home-hero-actions">
+                    <a class="btn btn-primary" asp-controller="Courses" asp-action="Index">استكشف الكورسات <span aria-hidden="true">←</span></a>
                     <a class="btn btn-light" asp-controller="About" asp-action="Index">اعرف المزيد</a>
                 </div>
-                <div class="hero-stats">
-                    <div><strong>@Model.CourseCount</strong><small>كورس متاح</small></div>
+                <div class="home-hero-stats">
+                    <div class="home-hero-stat">
+                        <strong class="tabular-nums">@Model.CourseCount</strong>
+                        <small>كورس متاح</small>
+                    </div>
+                    <div class="home-hero-stat">
+                        <strong class="tabular-nums">@Model.Categories.Count</strong>
+                        <small>مسار تعليمي</small>
+                    </div>
                 </div>
             </div>
-            <div class="hero-visual">
-                <div class="visual-card visual-main">
-                    <div class="visual-icon">✦</div>
-                    <span class="visual-label">تعلم بطريقة أذكى</span>
-                    <h3>كل يوم خطوة<br>نحو هدفك.</h3>
-                    <div class="progress-line"><span></span></div>
-                    <small>استمر في التقدم</small>
+
+            <div class="hero-showcase-card">
+                <div class="hero-showcase-header">
+                    <div class="hero-showcase-icon" aria-hidden="true">
+                        <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                            <path d="m3 9 9-4 9 4-9 4-9-4Z" />
+                            <path d="M6 10.5v4.4c3.8 2.4 8.2 2.4 12 0v-4.4M21 9v5" />
+                        </svg>
+                    </div>
+                    <span class="ui-badge ui-badge-emerald">تعلّم مرن 100%</span>
                 </div>
-                <div class="floating-note note-one">
-                    <svg class="floating-note-icon" aria-hidden="true" focusable="false" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
-                        <path d="m3 9 9-4 9 4-9 4-9-4Z" />
-                        <path d="M6 10.5v4.4c3.8 2.4 8.2 2.4 12 0v-4.4M21 9v5" />
-                    </svg>
-                    <span>تعلم في أي وقت</span>
-                </div>
-                <div class="floating-note note-two">✓ خطط لمسارك</div>
-                <div class="hero-orbit"></div>
+                <h3>كل يوم خطوة نحو هدفك</h3>
+                <p>محتوى منظم يجمع بين الدروس المرئية، التمارين، والاختبارات التفاعلية لمتابعة تقدمك خطوة بخطوة.</p>
+                <ul class="hero-showcase-list">
+                    <li><span class="hero-showcase-check" aria-hidden="true">✓</span> دروس منظمة من الأساس للاحتراف</li>
+                    <li><span class="hero-showcase-check" aria-hidden="true">✓</span> اختبارات تفاعلية لقياس مستواك</li>
+                    <li><span class="hero-showcase-check" aria-hidden="true">✓</span> شهادات إتمام موثقة بعد النجاح</li>
+                </ul>
             </div>
         </div>
     </section>
 
     <section class="section">
         <div class="container">
+            <div class="feature-strip">
+                <div class="feature-item">
+                    <div class="feature-icon" aria-hidden="true">
+                        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polygon points="5 3 19 12 5 21 5 3" /></svg>
+                    </div>
+                    <div>
+                        <h3>دروس واضحة</h3>
+                        <p>شروحات عملية مركزة تناسب المبتدئ والمتقدم.</p>
+                    </div>
+                </div>
+                <div class="feature-item">
+                    <div class="feature-icon" aria-hidden="true">
+                        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 11l3 3L22 4" /><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11" /></svg>
+                    </div>
+                    <div>
+                        <h3>اختبارات فورية</h3>
+                        <p>تقييم مباشر لفهمك بعد كل وحدة تعليمية.</p>
+                    </div>
+                </div>
+                <div class="feature-item">
+                    <div class="feature-icon" aria-hidden="true">
+                        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8" r="7" /><polyline points="8.21 13.89 7 23 12 20 17 23 15.79 13.88" /></svg>
+                    </div>
+                    <div>
+                        <h3>شهادات موثقة</h3>
+                        <p>احصل على شهادة قابلة للتحقق عند إتمام الكورس.</p>
+                    </div>
+                </div>
+                <div class="feature-item">
+                    <div class="feature-icon" aria-hidden="true">
+                        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10" /><polyline points="12 6 12 12 16 14" /></svg>
+                    </div>
+                    <div>
+                        <h3>تعلّم في أي وقت</h3>
+                        <p>تابع دروسك بالوتيرة التي تناسب جدولك اليومي.</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <section class="section" style="padding-top: 0;">
+        <div class="container">
             <div class="section-heading">
                 <div>
                     <span class="eyebrow">ابدأ من هنا</span>
                     <h2>مجالات تعليمية متنوعة</h2>
                 </div>
-                <a class="text-link" asp-controller="Courses" asp-action="Index">كل الكورسات ←</a>
+                <a class="text-link" asp-controller="Courses" asp-action="Index">كل الكورسات <span aria-hidden="true">←</span></a>
             </div>
             @if (Model.Categories.Count == 0)
             {
@@ -56,9 +107,9 @@
                     @foreach (var category in Model.Categories)
                     {
                         <a class="category-card" asp-controller="Courses" asp-action="Index" asp-route-categoryId="@category.CategoryId">
-                            <span class="category-icon @category.IconClass">◈</span>
+                            <span class="category-icon @category.IconClass" aria-hidden="true">◈</span>
                             <h3>@category.CategoryName</h3>
-                            <p>@category.Descripation</p>
+                            <p>@category.Description</p>
                         </a>
                     }
                 </div>
@@ -73,7 +124,7 @@
                     <span class="eyebrow">اختياراتنا لك</span>
                     <h2>الكورسات المتاحة</h2>
                 </div>
-                <a class="text-link" asp-controller="Courses" asp-action="Index">عرض كل الكورسات ←</a>
+                <a class="text-link" asp-controller="Courses" asp-action="Index">عرض كل الكورسات <span aria-hidden="true">←</span></a>
             </div>
             @if (Model.Courses.Count == 0)
             {
@@ -86,21 +137,34 @@
                     {
                         <article class="course-card" data-title="@course.Title" data-category="@course.CategoryId">
                             <div class="course-cover @course.CoverClass">
+                                @if (!course.IsPaid)
+                                {
+                                    <span class="ui-badge ui-badge-emerald course-cover-badge">مجاني</span>
+                                }
                                 @if (!string.IsNullOrWhiteSpace(course.ImageURL))
                                 {
-                                    <img src="@course.ImageURL" alt="@course.Title" style="width:100%;height:100%;object-fit:cover;" />
+                                    <img src="@course.ImageURL" alt="@course.Title" />
                                 }
                                 else
                                 {
-                                    <span>@course.Title</span><b>@course.CourseId.ToString("D2")</b>
+                                    <span class="course-cover-title">@course.Title</span>
                                 }
                             </div>
                             <div class="course-body">
-                                <div class="course-meta"><span>@course.CategoryName</span><span><svg class="course-meta-icon" aria-hidden="true" focusable="false" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9" /><path d="M12 7v5l3 2" /></svg>@course.LessonCount درس</span></div>
+                                <div class="course-meta">
+                                    <span class="course-meta-pill">@course.CategoryName</span>
+                                    <span class="tabular-nums">
+                                        <svg class="course-meta-icon" aria-hidden="true" focusable="false" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9" /><path d="M12 7v5l3 2" /></svg>
+                                        @course.LessonCount درس
+                                    </span>
+                                </div>
                                 <h3>@course.Title</h3>
-                                <p>@course.Descripation</p>
+                                <p>@course.Description</p>
                                 <p class="course-rating">@(course.AverageRating.HasValue ? $"★ {course.AverageRating.Value:0.0} ({course.ReviewCount} تقييم)" : "لا توجد تقييمات بعد")</p>
-                                <div class="course-footer"><strong>@(course.IsPaid ? $"{course.EffectivePrice:N2} ج.م" : "مجاني")</strong><a asp-controller="Courses" asp-action="Details" asp-route-id="@course.CourseId">التفاصيل ←</a></div>
+                                <div class="course-footer">
+                                    <strong>@(course.IsPaid ? $"{course.EffectivePrice:N2} ج.م" : "مجاني")</strong>
+                                    <a class="btn btn-outline btn-small" asp-controller="Courses" asp-action="Details" asp-route-id="@course.CourseId">التفاصيل <span aria-hidden="true">←</span></a>
+                                </div>
                             </div>
                         </article>
                     }
@@ -116,7 +180,7 @@
                 <h2>مستعد تبدأ التعلم؟</h2>
                 <p>أنشئ حسابك واستكشف المحتوى التعليمي المتاح.</p>
             </div>
-            <a class="btn btn-white" asp-controller="Account" asp-action="Register">إنشاء حساب مجاني ←</a>
+            <a class="btn btn-white" asp-controller="Account" asp-action="Register">إنشاء حساب مجاني <span aria-hidden="true">←</span></a>
         </div>
     </section>
 </main>

@@ -47,10 +47,18 @@ else
                                 <a class="btn btn-light btn-small" asp-area="Instructor" asp-controller="Announcements" asp-action="Index" asp-route-courseId="@course.CourseId">الإعلانات</a>
                                 @if (course.ApprovalStatus == ContentApprovalStatus.Approved)
                                 {
-                                    <form asp-area="Instructor" asp-controller="Courses" asp-action="SetPublished" asp-route-id="@course.CourseId" method="post">
-                                        <input type="hidden" name="isPublished" value="@(!course.IsPublished)" />
-                                        <button class="btn btn-primary btn-small" type="submit">@(course.IsPublished ? "إلغاء النشر" : "نشر")</button>
-                                    </form>
+                                    @if (course.IsPublished)
+                                    {
+                                        <form asp-area="Instructor" asp-controller="Courses" asp-action="Unpublish" asp-route-id="@course.CourseId" method="post">
+                                            <button class="btn btn-outline btn-small" type="submit">إلغاء النشر</button>
+                                        </form>
+                                    }
+                                    else
+                                    {
+                                        <form asp-area="Instructor" asp-controller="Courses" asp-action="Publish" asp-route-id="@course.CourseId" method="post">
+                                            <button class="btn btn-primary btn-small" type="submit">نشر</button>
+                                        </form>
+                                    }
                                 }
                                 else
                                 {

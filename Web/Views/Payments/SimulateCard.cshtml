@@ -3,32 +3,37 @@
     ViewData["Title"] = "محاكاة الدفع بالبطاقة";
 }
 
-<main class="section">
-    <div class="container">
-        <section class="admin-form">
-            <h1>محاكاة الدفع بالبطاقة</h1>
-            <p>@Model.CourseTitle — @Model.AmountDue.ToString("N2") ج.م</p>
+<main id="main-content" class="section">
+    <div class="container" style="max-width: 620px;">
+        <div class="ui-card" style="padding: 28px; display: grid; gap: 16px;">
+            <div>
+                <span class="ui-badge ui-badge-amber">وضع تجريبي</span>
+                <h1 style="margin: 8px 0 4px; font-weight: 800; font-size: 1.45rem;">محاكاة الدفع بالبطاقة</h1>
+                <p class="muted" style="margin: 0;">@Model.CourseTitle — <strong class="tabular-nums">@Model.AmountDue.ToString("N2") ج.م</strong></p>
+            </div>
             @if (Model.CouponError is not null)
             {
                 <p class="admin-notice admin-notice-error" role="alert">@Model.CouponError</p>
             }
-            <p>وضع تجريبي: لا يتم إرسال أو حفظ بيانات البطاقة.</p>
-            <form asp-action="SimulateCard" asp-route-courseId="@Model.CourseId" method="post">
+            <p class="muted" style="margin: 0; font-size: 0.9rem;">وضع تجريبي: لا يتم إرسال أو حفظ بيانات البطاقة.</p>
+            <form asp-action="SimulateCard" asp-route-courseId="@Model.CourseId" method="post" style="display: grid; gap: 14px;">
                 <div asp-validation-summary="All" class="admin-notice admin-notice-error" role="alert" tabindex="-1"></div>
                 <input asp-for="CouponCode" type="hidden" />
-                <div class="form-group">
-                    <label asp-for="CardNumber">رقم البطاقة التجريبي</label>
-                    <input asp-for="CardNumber" inputmode="numeric" autocomplete="cc-number" />
-                    <span asp-validation-for="CardNumber"></span>
+                <label style="display: grid; gap: 6px; font-weight: 700; font-size: 0.9rem;">
+                    رقم البطاقة التجريبي
+                    <input asp-for="CardNumber" inputmode="numeric" autocomplete="cc-number" dir="ltr" />
+                    <span asp-validation-for="CardNumber" class="field-error"></span>
+                </label>
+                <label style="display: grid; gap: 6px; font-weight: 700; font-size: 0.9rem;">
+                    رمز التحقق (6 أرقام)
+                    <input asp-for="OtpCode" inputmode="numeric" autocomplete="one-time-code" dir="ltr" />
+                    <span asp-validation-for="OtpCode" class="field-error"></span>
+                </label>
+                <div style="display: flex; gap: 10px; flex-wrap: wrap;">
+                    <button class="btn btn-primary" type="submit">تأكيد الدفع التجريبي</button>
+                    <a class="btn btn-outline" asp-action="Checkout" asp-route-courseId="@Model.CourseId" asp-route-couponCode="@Model.CouponCode">رجوع</a>
                 </div>
-                <div class="form-group">
-                    <label asp-for="OtpCode">رمز التحقق (6 أرقام)</label>
-                    <input asp-for="OtpCode" inputmode="numeric" autocomplete="one-time-code" />
-                    <span asp-validation-for="OtpCode"></span>
-                </div>
-                <button class="btn btn-primary" type="submit">تأكيد الدفع التجريبي</button>
-                <a class="btn btn-outline" asp-action="Checkout" asp-route-courseId="@Model.CourseId" asp-route-couponCode="@Model.CouponCode">رجوع</a>
             </form>
-        </section>
+        </div>
     </div>
 </main>

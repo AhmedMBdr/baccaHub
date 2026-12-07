@@ -12,6 +12,6 @@ namespace Web.ViewModel.Admin
 
         [Required(ErrorMessage = "وصف التصنيف مطلوب.")]
         [StringLength(2000, ErrorMessage = "يجب ألا يزيد وصف التصنيف على 2000 حرف.")]
-        public string Descripation { get; set; } = string.Empty;
+        public string Description { get; set; } = string.Empty;
     }
 }

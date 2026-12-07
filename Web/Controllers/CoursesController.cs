@@ -1,7 +1,9 @@
-﻿using System.Security.Claims;
+using System.Security.Claims;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
+using Web.BLL.DTOs;
 using Web.BLL.ServicesInterfaces;
+using Web.Helpers;
 using Web.ViewModel;
 
 namespace Web.Controllers
@@ -28,15 +30,15 @@ namespace Web.Controllers
             _reviewService = reviewService;
         }
 
-        public async Task<IActionResult> Index(string? q, int? categoryId, int page = 1, int pageSize = 12, CancellationToken cancellationToken = default)
+        public async Task<IActionResult> Index(string? q, int? categoryId, string? sort, string? price, int page = 1, int pageSize = 12, CancellationToken cancellationToken = default)
         {
             var categoryDtos = await _categoryService.GetAllAsync(cancellationToken);
             var selectedCategoryId = categoryDtos.Any(category => category.CategoryId == categoryId) ? categoryId : null;
             q = q?.Trim();
             if (q?.Length > 100) q = q[..100];
-            var result = await _courseService.SearchPublishedAsync(q, selectedCategoryId, page, pageSize, cancellationToken);
-            var iconClasses = new[] { "purple", "blue", "orange", "green" };
-            var coverClasses = new[] { "cover-purple", "cover-blue", "cover-orange", "cover-green", "cover-dark", "cover-pink" };
+            var sortOrder = sort is "rating" or "price_asc" or "price_desc" ? sort : "newest";
+            var priceFilter = price is "free" or "paid" ? price : "all";
+            var result = await _courseService.SearchPublishedAsync(q, selectedCategoryId, page, pageSize, sortOrder, priceFilter, cancellationToken);
 
             return View(new CoursesIndexViewModel
             {
@@ -44,14 +46,14 @@ namespace Web.Controllers
                 {
                     CategoryId = category.CategoryId,
                     CategoryName = category.CategoryName,
-                    Descripation = category.Descripation,
-                    IconClass = iconClasses[category.CategoryId % iconClasses.Length]
+                    Description = category.Description,
+                    IconClass = CourseCardStyles.IconClass(category.CategoryId)
                 }).ToList(),
                 Courses = result.Items.Select(course => new CourseCardViewModel
                 {
                     CourseId = course.CourseId,
                     Title = course.Title,
-                    Descripation = course.Descripation,
+                    Description = course.Description,
                     ImageURL = course.ImageURL,
                     CategoryId = course.CategoryId,
                     CategoryName = course.CategoryName,
@@ -60,10 +62,12 @@ namespace Web.Controllers
                     ReviewCount = course.ReviewCount,
                     Price = course.Price,
                     DiscountPrice = course.DiscountPrice,
-                    CoverClass = coverClasses[Math.Abs(course.CourseId % coverClasses.Length)]
+                    CoverClass = CourseCardStyles.CoverClass(course.CourseId)
                 }).ToList(),
                 SelectedCategoryId = selectedCategoryId,
                 SearchQuery = q,
+                PriceFilter = priceFilter,
+                SortOrder = sortOrder,
                 Page = result.Page,
                 PageSize = result.PageSize,
                 TotalCount = result.TotalCount,
@@ -92,7 +96,7 @@ namespace Web.Controllers
             {
                 CourseId = course.CourseId,
                 Title = course.Title,
-                Descripation = course.Descripation,
+                Description = course.Description,
                 CategoryName = course.CategoryName,
                 Price = course.Price,
                 DiscountPrice = course.DiscountPrice,
@@ -168,7 +172,9 @@ namespace Web.Controllers
             if (!result.Succeeded)
             {
                 SetMessage(result.Error ?? "تعذر الاشتراك في الكورس.", false);
-                return RedirectToAction(nameof(Index));
+                return result.ErrorCode == OperationErrorCode.CourseUnavailable
+                    ? RedirectToAction(nameof(Index))
+                    : RedirectToAction(nameof(Details), new { id });
             }
 
             SetMessage("تم تأكيد اشتراكك في الكورس.", true);
@@ -200,7 +206,7 @@ namespace Web.Controllers
 
             var result = await _reviewService.SubmitAsync(userId, id, model.Rating, model.Comment, cancellationToken);
             SetMessage(result.Succeeded ? "تم حفظ تقييمك." : result.Error ?? "تعذر حفظ التقييم.", result.Succeeded);
-            if (result.Error == "الكورس غير متاح.")
+            if (result.ErrorCode == OperationErrorCode.CourseUnavailable)
             {
                 return RedirectToAction(nameof(Index));
             }

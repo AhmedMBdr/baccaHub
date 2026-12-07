@@ -5,7 +5,12 @@
 }
 
 <section class="section">
-    <h1>الأرباح والسحب</h1>
+    <div class="admin-page-heading">
+        <div>
+            <p class="eyebrow">المالية</p>
+            <h1>الأرباح والسحب</h1>
+        </div>
+    </div>
     <div class="dashboard-stats">
         <div class="stat-card"><span>إجمالي المبيعات</span><strong>@Model.Earnings.GrossEarnings.ToString("N2") ج.م</strong></div>
         <div class="stat-card"><span>عمولة المنصة (@Model.Earnings.AppliedCommissionPercentage%)</span><strong>@Model.Earnings.PlatformCommission.ToString("N2") ج.م</strong></div>
@@ -29,7 +34,7 @@
                 <div asp-validation-summary="All" class="admin-notice admin-notice-error" role="alert" tabindex="-1"></div>
                 <div class="form-group">
                     <label asp-for="Request.Amount">المبلغ</label>
-                    <input asp-for="Request.Amount" type="number" min="@Model.Earnings.MinimumPayoutAmount" max="@Model.Earnings.AvailableBalance" step="0.01" />
+                    <input asp-for="Request.Amount" type="number" min="@Model.Earnings.MinimumPayoutAmount" max="@(Model.Earnings.AvailableBalance >= Model.Earnings.MinimumPayoutAmount ? Model.Earnings.AvailableBalance : null)" step="0.01" />
                     <span asp-validation-for="Request.Amount"></span>
                 </div>
                 <div class="form-group">

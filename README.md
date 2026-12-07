@@ -1,88 +1,122 @@
 # BaccaHub
 
-BaccaHub is a 3-tier online learning and course management web application built with **ASP.NET Core 10 MVC**, **Entity Framework Core 10**, **ASP.NET Core Identity**, and **SQL Server**.
+BaccaHub is a 3-tier online learning marketplace built with **ASP.NET Core 10 MVC**, **Entity Framework Core 10**, **ASP.NET Core Identity**, and **SQL Server**. Students discover and take courses, instructors publish and sell them, and admins moderate the marketplace.
 
 ---
 
 ## Features
 
-- **Authentication & Role-Based Access:** ASP.NET Core Identity registration and login with Admin and Student roles; login and registration requests are rate-limited.
-- **Admin Content Management:** Admins manage free courses, categories, ordered lessons, and lesson MCQ quizzes.
-- **Lessons & Videos:** Structured lesson content with validated YouTube embeds; unsafe browser requests use anti-forgery validation.
-- **Student Learning:** Free enrollment, quiz retries, server-enforced pass-before-completion, and a quiz-aware progress dashboard.
-- **Course Discovery:** Server-side course search capped at 100 characters, paged catalog/reviews/Admin course listings, and course rating summaries.
-- **Course Deletion:** Removes lessons, enrollments, progress, reviews, quizzes, and attempts transactionally.
+### Students
+
+- Registration and login with rate-limited requests.
+- Paged course catalog with search, categories, ratings, prices, and discounts.
+- Free enrollment and paid checkout through simulated card/wallet flows or manual InstaPay transfer.
+- Coupons applied at checkout.
+- Rich lesson content with validated YouTube embeds, plus ordered lessons and free-preview flags.
+- MCQ quizzes with retries and server-enforced pass-before-completion.
+- Progress dashboard, course announcements, notifications, and certificates.
+- Course reviews and instructor reviews.
+- Course community posts.
+- Support tickets from the contact page, including guest tickets without an account.
+
+### Instructors
+
+- Instructor area with its own layout and navigation.
+- Create and edit courses, lessons, quizzes, announcements, and coupons.
+- Rich lesson and announcement editor with code formatting.
+- Earnings, available balance, and payout requests with a minimum threshold.
+- View course reviews and instructor reviews.
+- Submit courses for admin approval; approved courses are published to the catalog.
+
+### Admins
+
+- Course moderation: approve, revoke, publish/unpublish, and manage lessons and quizzes.
+- Category, course, and lesson management.
+- User management, including instructor application review.
+- Coupon management.
+- Payment and payout review.
+- Support ticket queue with replies, including a `mailto:` action for guest tickets.
+- Site settings.
+
+### Cross-cutting
+
+- Role-based authorization for Student, Instructor, and Admin.
+- Arabic RTL interface with a responsive custom stylesheet.
+- Anti-forgery validation, rate limiting, and safe lesson-content rendering.
+- Transactional course deletion that removes dependent student records.
 
 ---
 
 ## Solution Architecture
 
-The solution (`Web.slnx`) follows a layered 3-tier architecture targeting `.NET 10` (`net10.0`):
+The solution (`Web.slnx`) targets `.NET 10` (`net10.0`) and follows a layered 3-tier structure:
 
 ```text
 ├── Web.slnx                  # Solution file
-├── assets/                   # Architecture & database diagrams
+├── assets/                   # Architecture and database diagrams
 │   ├── chen-erd.svg          # Conceptual ERD (Chen's Notation)
-│   └── relational-schema.svg # Relational Database Schema
-├── Web/                      # Presentation Layer (ASP.NET Core MVC)
-│   ├── Controllers/          # MVC controllers & request handling
-│   ├── Areas/Admin/          # Admin-only MVC workflows
-│   ├── Views/                # Razor UI views
-│   ├── Migrations/           # EF Core Code-First database migrations
-│   ├── wwwroot/lib/          # Vendored frontend libraries (Bootstrap, jQuery)
-│   ├── Properties/           # launchSettings.json
-│   └── appsettings.json      # Application & connection string configuration
-├── Web.BLL/                  # Business Logic Layer (services, validation, workflows)
-└── Web.DAL/                  # Data Access Layer (entities, configurations, DbContext)
+│   └── relational-schema.svg # Relational database schema
+├── Web/                      # Presentation layer (ASP.NET Core MVC)
+│   ├── Controllers/          # Public and shared controllers
+│   ├── Areas/Admin/          # Admin workflows
+│   ├── Areas/Instructor/     # Instructor workflows
+│   ├── Views/                # Razor views and shared partials
+│   ├── ViewModel/            # Page and form view models
+│   ├── Helpers/              # Rich-content and view helpers
+│   ├── Migrations/           # EF Core Code-First migrations
+│   ├── wwwroot/              # CSS, JavaScript, and vendored libraries
+│   └── appsettings.json      # Application and connection-string configuration
+├── Web.BLL/                  # Business logic layer (services, DTOs, validation)
+└── Web.DAL/                  # Data access layer (entities, configurations, DbContext)
 ```
 
 ---
 
 ## Tech Stack
 
-- **Runtime & Framework:** .NET 10 (`net10.0`), ASP.NET Core MVC
-- **ORM & Migrations:** Entity Framework Core 10 (Code-First)
+- **Runtime and framework:** .NET 10 (`net10.0`), ASP.NET Core MVC
+- **ORM and migrations:** Entity Framework Core 10 (Code-First)
 - **Database:** Microsoft SQL Server
 - **Authentication:** ASP.NET Core Identity
-- **Frontend:** Razor Views, Bootstrap, jQuery
-
+- **Frontend:** Razor Views, custom CSS, vanilla JavaScript
 ---
 
-## Database Design & Diagrams
+## Database Design and Diagrams
 
 ### Entity-Relationship Diagram (Chen's Notation)
 
-![Entity-Relationship Diagram (Chen's Notation)](assets/ERD.svg)
+![Entity-Relationship Diagram (Chen's Notation)](assets/chen-erd.svg)
 
 ### Relational Schema (Referential Integrity)
 
 ![Relational Database Schema](assets/relational-schema.svg)
 
-### Schema & Integrity Highlights
+### Schema and Integrity Highlights
 
-- **Core Domain Tables:** `Categories`, `AspNetUsers`, `Courses`, `Lessons`, `Enrollments`, `LessonProgresses`, `Reviews`, `Quizzes`, `QuizQuestions`, `QuizAnswers`, `QuizAttempts`
-- **Identity Tables:** `AspNetRoles`, `AspNetUserRoles`, `AspNetRoleClaims`, `AspNetUserClaims`, `AspNetUserLogins`, `AspNetUserTokens`
-- **Referential & Domain Constraints:**
+- **Core domain tables:** `Categories`, `Courses`, `Lessons`, `Enrollments`, `LessonProgresses`, `Reviews`, `InstructorReviews`, `Quizzes`, `QuizQuestions`, `QuizAnswers`, `QuizAttempts`, `Certificates`, `CourseAnnouncements`, `CourseCommunities`, `CourseCommunityComments`
+- **Marketplace tables:** `Payments`, `Payouts`, `Coupons`
+- **Communication tables:** `SupportTickets`, `Notifications`
+- **Identity tables:** `AspNetUsers`, `AspNetRoles`, `AspNetUserRoles`, `AspNetRoleClaims`, `AspNetUserClaims`, `AspNetUserLogins`, `AspNetUserTokens`
+- **Referential and domain constraints:**
   - Foreign keys are restrictive by default; course-owned lessons and quiz content cascade. Course deletion explicitly removes student records transactionally. Identity tables use their configured behavior.
   - Composite unique indexes prevent duplicate enrollments (`Enrollments(UserId, CourseId)`), duplicate reviews (`Reviews(UserId, CourseId)`), duplicate lesson order numbers (`Lessons(CourseId, OrderNumber)`), and duplicate progress records (`LessonProgresses(EnrollmentId, LessonId)`).
   - Check constraint `CK_Review_Rating` enforces `Rating BETWEEN 1 AND 5`.
+  - Guest support tickets use a nullable `UserId` plus `GuestName` and `GuestEmail`.
 
 ---
 
-See [security measures](docs/security-measures.md) for rate-limit settings, proxy/HTTPS notes, anti-forgery behavior, and lesson-content safety.
-
-## Getting Started & Running the Project
+## Getting Started and Running the Project
 
 ### Prerequisites
 
 - [.NET 10 SDK](https://dotnet.microsoft.com/download)
 - SQL Server (LocalDB, SQL Server Express, or Developer Edition)
-- EF Core CLI tools (required if applying migrations from the terminal):
+- EF Core CLI tools if you apply migrations from the terminal:
   ```bash
   dotnet tool install --global dotnet-ef
   ```
 
-### Setup & Run
+### Setup and Run
 
 1. **Clone the repository**
    ```bash
@@ -91,39 +125,59 @@ See [security measures](docs/security-measures.md) for rate-limit settings, prox
    ```
 
 2. **Configure the database connection string**
-   Update `DefaultConnection` in `Web/appsettings.json` or store it via .NET User Secrets:
+
+   The default in `Web/appsettings.json` points at SQL Server Express:
+   ```json
+   "ConnectionStrings": {
+     "DefaultConnection": "Server=.\\SQLEXPRESS;Database=WebProject;Trusted_Connection=True;TrustServerCertificate=True"
+   }
+   ```
+
+   To keep a different connection string out of source control:
    ```bash
    dotnet user-secrets init --project Web
    dotnet user-secrets set "ConnectionStrings:DefaultConnection" "Server=.;Database=BaccaHubDb;Trusted_Connection=True;TrustServerCertificate=True;" --project Web
    ```
 
-3. **Review and apply EF Core migrations**
-
-   Back up the database and review pending migration SQL before applying it. The current migration removes legacy payment and instructor/course-price schema; applying it is a destructive schema change.
+3. **Apply EF Core migrations**
    ```bash
    dotnet ef database update --project Web --startup-project Web
    ```
+   Review the generated SQL and back up any existing database before applying migrations.
 
 4. **Run the application**
    ```bash
    dotnet run --project .\Web\Web.csproj
    ```
-   Open the local `https://localhost:<port>` or `http://localhost:<port>` URL printed in the terminal (defined in `Web/Properties/launchSettings.json`).
+   Open the URL printed in the terminal (defined in `Web/Properties/launchSettings.json`).
+
+5. **Run the tests**
+   ```bash
+   dotnet test Web.slnx
+   ```
+   The suite covers authentication, enrollment, quizzes, course management, payments, payouts, coupons, community, announcements, notifications, support tickets, and admin/instructor authorization.
 
 ---
 
-## Creating an Admin Account
+## Seeding an Admin and Instructor Account
 
-The application includes built-in admin seeding configured through the `AdminSeed` configuration section (`AdminSeed:Email` and `AdminSeed:Password`), keeping admin credentials out of source control.
+Admin and instructor accounts are seeded from configuration on startup. Credentials stay out of source control. Both sections use the same pattern:
+
+- `AdminSeed:Email`, `AdminSeed:Password`, `AdminSeed:FullName`
+- `InstructorSeed:Email`, `InstructorSeed:Password`, `InstructorSeed:FullName`
 
 ### Option 1: Environment Variables (Single Run)
-
-Set `AdminSeed__Email` and `AdminSeed__Password` in your terminal session before starting the web project:
 
 **PowerShell (Windows):**
 ```powershell
 $env:AdminSeed__Email = "admin@example.com"
 $env:AdminSeed__Password = "Use-a-strong-password"
+$env:AdminSeed__FullName = "Site Admin"
+
+$env:InstructorSeed__Email = "instructor@example.com"
+$env:InstructorSeed__Password = "Use-a-strong-password"
+$env:InstructorSeed__FullName = "Demo Instructor"
+
 dotnet run --project .\Web\Web.csproj
 ```
 
@@ -131,18 +185,33 @@ dotnet run --project .\Web\Web.csproj
 ```bash
 AdminSeed__Email="admin@example.com" \
 AdminSeed__Password="Use-a-strong-password" \
+AdminSeed__FullName="Site Admin" \
+InstructorSeed__Email="instructor@example.com" \
+InstructorSeed__Password="Use-a-strong-password" \
+InstructorSeed__FullName="Demo Instructor" \
 dotnet run --project ./Web/Web.csproj
 ```
 
 ### Option 2: .NET User Secrets (Persistent Local Development)
 
-To persist the seed credentials across restarts without setting environment variables every time:
-
 ```bash
 dotnet user-secrets init --project Web
 dotnet user-secrets set "AdminSeed:Email" "admin@example.com" --project Web
 dotnet user-secrets set "AdminSeed:Password" "Use-a-strong-password" --project Web
+dotnet user-secrets set "AdminSeed:FullName" "Site Admin" --project Web
+dotnet user-secrets set "InstructorSeed:Email" "instructor@example.com" --project Web
+dotnet user-secrets set "InstructorSeed:Password" "Use-a-strong-password" --project Web
+dotnet user-secrets set "InstructorSeed:FullName" "Demo Instructor" --project Web
 dotnet run --project .\Web\Web.csproj
 ```
 
-> **Note:** Ensure the password meets the ASP.NET Core Identity password policy requirements configured in `Web/Program.cs` (minimum length, uppercase, lowercase, digit, and non-alphanumeric character).
+> **Note:** Passwords must satisfy the Identity policy configured in `Web/Program.cs` (minimum length, uppercase, lowercase, digit, and non-alphanumeric character).
+
+---
+
+## Current Limits
+
+- Card and wallet payments are simulated for local development; InstaPay is a manual transfer flow.
+- Guest support replies are sent manually from the admin ticket view through a `mailto:` action. Automated email requires SMTP or a transactional email provider.
+- There is no public ticket-tracking page for guests; replies arrive by email.
+- Demo courses live in the local database only. There is no course seeder, so a fresh database starts without catalog content.

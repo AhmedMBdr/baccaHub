@@ -6,9 +6,11 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>@ViewData["Title"] | BaccaHub</title>
     <link rel="stylesheet" href="~/css/style.css" asp-append-version="true">
+    <link rel="stylesheet" href="~/css/baccahub-ui.css" asp-append-version="true">
 </head>
 
 <body class="auth-page">
+    <a class="skip-link" href="#main-content">انتقل إلى المحتوى الرئيسي</a>
     <header class="site-header">
         <div class="container nav-wrap">
             <a class="logo" asp-controller="Home" asp-action="Index">
@@ -20,8 +22,7 @@
 
     @RenderBody()
 
-    <script src="~/lib/jquery/dist/jquery.min.js"></script>
-    <script src="~/js/script.js" asp-append-version="true"></script>
+    <partial name="_Scripts" />
     @await RenderSectionAsync("Scripts", required: false)
 </body>
 

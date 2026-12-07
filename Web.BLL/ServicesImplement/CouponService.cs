@@ -1,21 +1,46 @@
+using Microsoft.AspNetCore.Mvc.Rendering;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Logging;
 using Web.BLL.DTOs;
 using Web.BLL.ServicesInterfaces;
 using Web.DAL.Context;
-using Web.DAL.Entites;
+using Web.DAL.Entities;
 
 namespace Web.BLL.ServicesImplement;
 
 public sealed class CouponService : ICouponService
 {
-    private readonly EcommerceDbContext _context;
+    private readonly AppDbContext _context;
     private readonly ILogger<CouponService> _logger;
 
-    public CouponService(EcommerceDbContext context, ILogger<CouponService> logger)
+    public CouponService(AppDbContext context, ILogger<CouponService> logger)
     {
         _context = context;
         _logger = logger;
+    }
+
+    public async Task<IReadOnlyList<SelectListItem>> GetCoursesForCouponDropdownAsync(
+        string userId,
+        bool isAdmin,
+        CancellationToken cancellationToken = default)
+    {
+        if (string.IsNullOrWhiteSpace(userId))
+        {
+            return Array.Empty<SelectListItem>();
+        }
+
+        var courses = _context.Courses.AsNoTracking();
+
+        if (!isAdmin)
+        {
+            courses = courses.Where(course => course.InstructorId == userId);
+        }
+
+        return await courses
+            .OrderBy(course => course.Title)
+            .Select(course => new SelectListItem(course.Title, course.CourseId.ToString()))
+            .Take(isAdmin ? 200 : 100)
+            .ToListAsync(cancellationToken);
     }
 
     public async Task<IReadOnlyList<CouponDto>> GetForUserAsync(

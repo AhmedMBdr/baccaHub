@@ -3,7 +3,7 @@ using Microsoft.Extensions.Logging;
 using Web.BLL.DTOs;
 using Web.BLL.ServicesInterfaces;
 using Web.DAL.Context;
-using Web.DAL.Entites;
+using Web.DAL.Entities;
 using Web.DAL.Enums;
 
 namespace Web.BLL.ServicesImplement;
@@ -11,13 +11,13 @@ namespace Web.BLL.ServicesImplement;
 public sealed class QuizService : IQuizService
 {
     private const string ChangedMessage = "تغير محتوى الاختبار. أعد فتح الاختبار وحاول مجددًا.";
-    private readonly EcommerceDbContext _context;
+    private readonly AppDbContext _context;
     private readonly ILessonProgressService _progressService;
     private readonly ICertificateService _certificateService;
     private readonly ILogger<QuizService> _logger;
 
     public QuizService(
-        EcommerceDbContext context,
+        AppDbContext context,
         ILessonProgressService progressService,
         ICertificateService certificateService,
         ILogger<QuizService> logger)
@@ -158,23 +158,11 @@ public sealed class QuizService : IQuizService
             result.LessonCompleted = completion.Succeeded;
             if (completion.Succeeded)
             {
-                await TryIssueCertificateAsync(enrollment.EnrollmentId, cancellationToken);
+                await CertificateTrigger.TryIssueAsync(_certificateService, _logger, enrollment.EnrollmentId, cancellationToken);
             }
         }
 
         return new QuizSubmissionResult { Succeeded = true, Result = result };
-    }
-
-    private async Task TryIssueCertificateAsync(int enrollmentId, CancellationToken cancellationToken)
-    {
-        try
-        {
-            await _certificateService.EnsureIssuedAsync(enrollmentId, cancellationToken);
-        }
-        catch (Exception exception) when (exception is not OperationCanceledException)
-        {
-            _logger.LogError(exception, "Issuing a certificate for enrollment {EnrollmentId} failed.", enrollmentId);
-        }
     }
 
     private static QuizSubmissionResult Failed(string message) => new() { Succeeded = false, Error = message };

@@ -1,47 +1,61 @@
-﻿@using Web.ViewModel
+@using Web.ViewModel
 @model LoginViewModel
 @{
     Layout = "_AuthLayout";
     ViewData["Title"] = "تسجيل الدخول";
 }
-<main class="auth-section">
-    <div class="auth-card">
-        <div class="auth-symbol">B</div>
-        <span class="eyebrow">أهلاً بعودتك</span>
-        <h1>تسجيل الدخول</h1>
-        <p class="muted">سجل دخولك لمتابعة رحلة التعلم.</p>
-
-        <form class="demo-form" asp-controller="Account" asp-action="Login"
-              asp-route-returnUrl="@Context.Request.Query["returnUrl"]" method="post">
-
-            <div asp-validation-summary="ModelOnly" class="form-message text-danger"></div>
-
-            <label>
-                البريد الإلكتروني
-                <input asp-for="Email" type="email" autocomplete="email" placeholder="name@example.com" />
-                <span asp-validation-for="Email" class="text-danger"></span>
-            </label>
-
-            <label>
-                كلمة المرور
-                <input asp-for="Password" type="password" autocomplete="current-password" placeholder="أدخل كلمة المرور" />
-                <span asp-validation-for="Password" class="text-danger"></span>
-            </label>
-
-            <div class="form-between">
-                <label class="remember">
-                    <input asp-for="RememberMe" type="checkbox" /> تذكرني
-                </label>
-                <a asp-controller="Contact" asp-action="Index" class="text-link">تحتاج مساعدة في الدخول؟</a>
+<main id="main-content" class="auth-section">
+    <div class="auth-split">
+        <div class="auth-promo">
+            <div>
+                <span class="eyebrow" style="background: rgba(59,158,255,0.2); color: #93c5fd;">أهلاً بعودتك</span>
+                <h2>واصل رحلتك التعليمية مع BaccaHub</h2>
+                <p>ادخل إلى لوحة الطالب أو المدرب لمتابعة دروسك واختباراتك وشهاداتك في مكان واحد.</p>
+                <ul class="auth-benefits">
+                    <li><span class="auth-benefit-icon" aria-hidden="true">✓</span> متابعة فورية لتقدمك في كل كورس</li>
+                    <li><span class="auth-benefit-icon" aria-hidden="true">✓</span> اختبارات تفاعلية وتقييمات دقيقة</li>
+                    <li><span class="auth-benefit-icon" aria-hidden="true">✓</span> شهادات إتمام موثقة برقم تحقق</li>
+                </ul>
             </div>
+            <small style="color: var(--text-on-dark-muted);">منصة BaccaHub للتعلم الإلكتروني</small>
+        </div>
 
-            <button class="btn btn-primary btn-full" type="submit">تسجيل الدخول</button>
-        </form>
+        <div class="auth-form-panel">
+            <span class="eyebrow">تسجيل الدخول</span>
+            <h1>مرحبًا بك مجددًا</h1>
+            <p class="muted" style="margin: 0;">سجل دخولك لمتابعة رحلة التعلم.</p>
 
-        <p class="auth-bottom">
-            ليس لديك حساب؟
-            <a asp-controller="Account" asp-action="Register">أنشئ حسابًا جديدًا</a>
-        </p>
+            <form asp-controller="Account" asp-action="Login"
+                  asp-route-returnUrl="@Context.Request.Query["returnUrl"]" method="post">
+                <div asp-validation-summary="ModelOnly" class="form-message error" role="alert"></div>
+
+                <label>
+                    البريد الإلكتروني
+                    <input asp-for="Email" type="email" autocomplete="email" dir="ltr" placeholder="name@example.com" />
+                    <span asp-validation-for="Email" class="text-danger"></span>
+                </label>
+
+                <label>
+                    كلمة المرور
+                    <input asp-for="Password" type="password" autocomplete="current-password" placeholder="أدخل كلمة المرور" />
+                    <span asp-validation-for="Password" class="text-danger"></span>
+                </label>
+
+                <div class="form-between">
+                    <label class="remember">
+                        <input asp-for="RememberMe" type="checkbox" /> تذكرني
+                    </label>
+                    <a asp-controller="Contact" asp-action="Index" class="text-link" style="font-size: 0.88rem;">تحتاج مساعدة في الدخول؟</a>
+                </div>
+
+                <button class="btn btn-primary btn-full" type="submit">تسجيل الدخول</button>
+            </form>
+
+            <p class="auth-bottom">
+                ليس لديك حساب؟
+                <a asp-controller="Account" asp-action="Register">أنشئ حسابًا جديدًا</a>
+            </p>
+        </div>
     </div>
 </main>
 

@@ -5,101 +5,148 @@
     ViewData["Title"] = Model.Title;
 }
 
-<main class="course-details-page">
+<main id="main-content" class="course-details-page">
     <section class="page-hero">
         <div class="container">
-            <span class="eyebrow">تفاصيل الكورس</span>
+            <nav class="breadcrumb" aria-label="مسار التنقل">
+                <a asp-controller="Home" asp-action="Index">الرئيسية</a>
+                <span aria-hidden="true">/</span>
+                <a asp-controller="Courses" asp-action="Index">الكورسات</a>
+                <span aria-hidden="true">/</span>
+                <span>@Model.Title</span>
+            </nav>
+            <div style="display: flex; align-items: center; gap: 10px; flex-wrap: wrap; margin-bottom: 10px;">
+                <span class="eyebrow">@Model.CategoryName</span>
+                @if (!Model.IsPaid)
+                {
+                    <span class="ui-badge ui-badge-emerald">مجاني</span>
+                }
+                @if (Model.AverageRating.HasValue)
+                {
+                    <span class="ui-badge ui-badge-amber tabular-nums">★ @Model.AverageRating.Value.ToString("0.0", System.Globalization.CultureInfo.InvariantCulture) (@Model.ReviewCount)</span>
+                }
+            </div>
             <h1>@Model.Title</h1>
-            <p>@Model.CategoryName</p>
+            @if (!string.IsNullOrWhiteSpace(Model.InstructorName))
+            {
+                <p>يقدمها المدرب <strong style="color: #fff;">@Model.InstructorName</strong></p>
+            }
         </div>
     </section>
+
     <section class="section">
         <div class="container">
             @if (Model.IsAdminPreview)
             {
-                <p class="admin-notice" role="status">وضع معاينة الإدارة — تظهر النسخة الحالية دون أدوات الطالب.</p>
+                <p class="admin-notice admin-notice-success" role="status">وضع معاينة الإدارة — تظهر النسخة الحالية دون أدوات الطالب.</p>
             }
             <partial name="_FlashMessage" />
+
             <div class="details-layout">
                 <div class="details-main">
-                    <div class="course-cover cover-blue details-cover"><span>@Model.Title</span></div>
-                    <h2>عن الكورس</h2>
-                    @if (string.IsNullOrWhiteSpace(Model.Descripation))
-                    {
-                        <p class="body-copy">لا يوجد وصف لهذا الكورس حاليًا.</p>
-                    }
-                    else
-                    {
-                        <p class="body-copy">@Model.Descripation</p>
-                    }
-                    <h2>معلومات الكورس</h2>
-                    <ul class="check-list">
-                        <li>التصنيف: @Model.CategoryName</li>
-                        <li>عدد الدروس: @Model.Lessons.Count</li>
-                        @if (!Model.IsAdminPreview)
+                    <div class="course-cover details-cover" style="border-radius: var(--radius-lg); min-height: 220px;">
+                        <span class="course-cover-title" style="font-size: 1.6rem;">@Model.Title</span>
+                    </div>
+
+                    <div class="details-panel">
+                        <h2>عن الكورس</h2>
+                        @if (string.IsNullOrWhiteSpace(Model.Description))
                         {
-                            <li>السعر: @(Model.IsPaid ? $"{Model.EffectivePrice:N2} ج.م" : "مجاني")</li>
+                            <p class="body-copy">لا يوجد وصف لهذا الكورس حاليًا.</p>
                         }
-                    </ul>
-                    <h2>محتوى الكورس</h2>
-                    @if (Model.Lessons.Count == 0)
-                    {
-                        <p class="empty-state">لا توجد دروس في هذا الكورس حاليًا.</p>
-                    }
-                    else
-                    {
-                        <div class="lesson-list">
-                            @foreach (var lesson in Model.Lessons)
+                        else
+                        {
+                            <p class="body-copy">@Model.Description</p>
+                        }
+
+                        <div class="details-specs" style="margin-top: 20px;">
+                            <div class="details-spec-box">
+                                <span>التصنيف</span>
+                                <strong>@Model.CategoryName</strong>
+                            </div>
+                            <div class="details-spec-box">
+                                <span>عدد الدروس</span>
+                                <strong class="tabular-nums">@Model.Lessons.Count درس</strong>
+                            </div>
+                            @if (!Model.IsAdminPreview)
                             {
-                                <div>
-                                    <span>@lesson.OrderNumber.ToString("D2")</span>
-                                    @if (Model.IsAdminPreview)
-                                    {
-                                        <p><a asp-area="Admin" asp-controller="Lessons" asp-action="Preview" asp-route-id="@lesson.LessonId">@lesson.Title</a></p>
-                                    }
-                                    else if (Model.IsEnrolled)
-                                    {
-                                        <p><a asp-controller="Lessons" asp-action="Details" asp-route-id="@lesson.LessonId">@lesson.Title</a></p>
-                                        @if (lesson.IsCompleted)
-                                        {
-                                            <small>تم إكمال الدرس</small>
-                                        }
-                                    }
-                                    else
-                                    {
-                                        <p>@lesson.Title</p>
-                                    }
+                                <div class="details-spec-box">
+                                    <span>السعر</span>
+                                    <strong class="tabular-nums">@(Model.IsPaid ? $"{Model.EffectivePrice:N2} ج.م" : "مجاني")</strong>
                                 </div>
                             }
                         </div>
-                    }
+                    </div>
+
+                    <div class="details-panel">
+                        <div style="display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-bottom: 14px; flex-wrap: wrap;">
+                            <h2 style="margin: 0;">محتوى الكورس</h2>
+                            <span class="ui-badge ui-badge-primary tabular-nums">@Model.Lessons.Count درس</span>
+                        </div>
+                        @if (Model.Lessons.Count == 0)
+                        {
+                            <p class="empty-state">لا توجد دروس في هذا الكورس حاليًا.</p>
+                        }
+                        else
+                        {
+                            <div class="lesson-list">
+                                @foreach (var lesson in Model.Lessons)
+                                {
+                                    <div class="lesson-list-item">
+                                        <div class="lesson-list-left">
+                                            <span class="lesson-order-badge tabular-nums">@lesson.OrderNumber.ToString("D2")</span>
+                                            @if (Model.IsAdminPreview)
+                                            {
+                                                <a asp-area="Admin" asp-controller="Lessons" asp-action="Preview" asp-route-id="@lesson.LessonId">@lesson.Title</a>
+                                            }
+                                            else if (Model.IsEnrolled)
+                                            {
+                                                <a asp-controller="Lessons" asp-action="Details" asp-route-id="@lesson.LessonId">@lesson.Title</a>
+                                            }
+                                            else
+                                            {
+                                                <span style="font-weight: 700;">@lesson.Title</span>
+                                            }
+                                        </div>
+                                        @if (Model.IsEnrolled && lesson.IsCompleted)
+                                        {
+                                            <span class="ui-badge ui-badge-emerald">مكتمل</span>
+                                        }
+                                    </div>
+                                }
+                            </div>
+                        }
+                    </div>
                 </div>
+
                 <aside class="enroll-card">
                     <span class="eyebrow">ابدأ التعلم</span>
                     <h2>@Model.Title</h2>
-                    <p>@Model.CategoryName</p>
-                    <p>@Model.Lessons.Count درس</p>
-                    @if (!string.IsNullOrWhiteSpace(Model.InstructorName))
-                    {
-                        <p>المدرب: <a asp-controller="Instructors" asp-action="Profile" asp-route-id="@Model.InstructorId">@Model.InstructorName</a></p>
-                        <p>تقييم المدرب: @(Model.InstructorAverageRating.HasValue ? $"★ {Model.InstructorAverageRating.Value.ToString("0.0", System.Globalization.CultureInfo.InvariantCulture)} ({Model.InstructorReviewCount} تقييم)" : "لا توجد تقييمات بعد")</p>
-                    }
+
                     @if (Model.IsPaid)
                     {
-                        <p>السعر: <strong>@Model.EffectivePrice.ToString("N2") ج.م</strong></p>
-                        @if (Model.DiscountPrice is decimal discount && discount > 0m && discount < Model.Price)
-                        {
-                            <p class="muted"><s>@Model.Price.ToString("N2") ج.م</s></p>
-                        }
+                        <div class="enroll-price-row">
+                            <strong class="tabular-nums">@Model.EffectivePrice.ToString("N2") ج.م</strong>
+                            @if (Model.DiscountPrice is decimal discount && discount > 0m && discount < Model.Price)
+                            {
+                                <span class="muted tabular-nums"><s>@Model.Price.ToString("N2") ج.م</s></span>
+                            }
+                        </div>
                     }
-                    <hr />
+                    else
+                    {
+                        <div class="enroll-price-row">
+                            <strong style="color: var(--accent-emerald-ink);">مجاني بالكامل</strong>
+                        </div>
+                    }
+
                     @if (Model.IsAdminPreview)
                     {
                         <a class="btn btn-outline btn-full" asp-area="Admin" asp-controller="Courses" asp-action="Index">العودة إلى إدارة الكورسات</a>
                     }
                     else if (Model.IsEnrolled)
                     {
-                        <p class="form-message success">أنت مشترك بالفعل في هذا الكورس.</p>
+                        <p class="form-message success" style="margin: 0;">أنت مشترك بالفعل في هذا الكورس.</p>
                         @if (Model.ContinueLessonId.HasValue)
                         {
                             <a class="btn btn-primary btn-full" asp-controller="Lessons" asp-action="Details" asp-route-id="@Model.ContinueLessonId.Value">تابع من حيث توقفت</a>
@@ -126,84 +173,108 @@
                     else
                     {
                         <a class="btn btn-primary btn-full" asp-controller="Account" asp-action="Login" asp-route-returnUrl="@Url.Action("Details", "Courses", new { id = Model.CourseId })">@(Model.IsPaid ? "اشترِ الكورس" : "اشترك مجانًا وابدأ التعلم")</a>
-                        <small class="muted">سجل الدخول أولًا لإتمام @(Model.IsPaid ? "الشراء." : "الاشتراك.")</small>
+                        <small class="muted" style="text-align: center;">سجل الدخول أولًا لإتمام @(Model.IsPaid ? "الشراء." : "الاشتراك.")</small>
+                    }
+
+                    <div style="border-top: 1px solid var(--border-hairline); padding-top: 14px; display: grid; gap: 8px; font-size: 0.88rem; color: var(--text-muted);">
+                        <strong style="color: var(--text-ink);">يتضمن هذا الكورس:</strong>
+                        <div>✓ <span class="tabular-nums">@Model.Lessons.Count</span> درس تعليمي منظم</div>
+                        <div>✓ وصول كامل للمحتوى في أي وقت</div>
+                        <div>✓ مجتمع نقاش لطرح الأسئلة</div>
+                        <div>✓ شهادة إتمام موثقة بعد النجاح</div>
+                    </div>
+
+                    @if (!string.IsNullOrWhiteSpace(Model.InstructorName))
+                    {
+                        <div style="padding: 14px; background: var(--bg-subtle); border-radius: var(--radius-md); border: 1px solid var(--border-hairline);">
+                            <div style="font-size: 0.82rem; color: var(--text-muted);">المدرب</div>
+                            <a class="text-link" asp-controller="Instructors" asp-action="Profile" asp-route-id="@Model.InstructorId">@Model.InstructorName</a>
+                            <div style="font-size: 0.84rem; color: var(--accent-amber-ink); margin-top: 4px;">
+                                @(Model.InstructorAverageRating.HasValue ? $"★ {Model.InstructorAverageRating.Value.ToString("0.0", System.Globalization.CultureInfo.InvariantCulture)} ({Model.InstructorReviewCount} تقييم)" : "لا توجد تقييمات بعد")
+                            </div>
+                        </div>
                     }
                 </aside>
             </div>
+
             @if (!Model.IsAdminPreview)
             {
-            <section class="course-reviews">
-                <h2>تقييمات الكورس</h2>
-                @if (Model.ReviewCount == 0)
-                {
-                    <p class="empty-state">لا توجد تقييمات لهذا الكورس بعد.</p>
-                }
-                else
-                {
-                    @if (Model.AverageRating.HasValue)
+                <section class="course-reviews">
+                    <h2>تقييمات الكورس</h2>
+                    @if (Model.ReviewCount == 0)
                     {
-                        <div class="review-summary">
-                            <strong>@Model.AverageRating.Value.ToString("0.0", System.Globalization.CultureInfo.InvariantCulture)</strong>
-                            <span class="review-stars" role="img" aria-label="متوسط التقييم @Model.AverageRating.Value.ToString("0.0", System.Globalization.CultureInfo.InvariantCulture) من 5">
-                                @for (var star = 1; star <= 5; star++)
-                                {
-                                    <span aria-hidden="true">@(star <= Math.Round(Model.AverageRating.Value) ? "★" : "☆")</span>
-                                }
-                            </span>
-                            <span>متوسط التقييم من @Model.ReviewCount تقييم</span>
+                        <p class="empty-state">لا توجد تقييمات لهذا الكورس بعد.</p>
+                    }
+                    else
+                    {
+                        @if (Model.AverageRating.HasValue)
+                        {
+                            <div class="review-summary">
+                                <strong class="tabular-nums" style="font-size: 1.8rem;">@Model.AverageRating.Value.ToString("0.0", System.Globalization.CultureInfo.InvariantCulture)</strong>
+                                <span class="review-stars" role="img" aria-label="متوسط التقييم @Model.AverageRating.Value.ToString("0.0", System.Globalization.CultureInfo.InvariantCulture) من 5">
+                                    @for (var star = 1; star <= 5; star++)
+                                    {
+                                        <span aria-hidden="true">@(star <= Math.Round(Model.AverageRating.Value) ? "★" : "☆")</span>
+                                    }
+                                </span>
+                                <span class="muted">متوسط التقييم من @Model.ReviewCount تقييم</span>
+                            </div>
+                        }
+                        <div class="review-list">
+                            @foreach (var review in Model.Reviews)
+                            {
+                                <article class="review-card">
+                                    <div class="review-heading">
+                                        <strong>@review.ReviewerFullName</strong>
+                                        <span class="review-stars" role="img" aria-label="التقييم @review.Rating من 5">
+                                            @for (var star = 1; star <= 5; star++)
+                                            {
+                                                <span aria-hidden="true">@(star <= review.Rating ? "★" : "☆")</span>
+                                            }
+                                        </span>
+                                        <time class="muted" datetime="@review.CreatedAt.ToString("O")" dir="ltr">@review.CreatedAt.ToString("yyyy/MM/dd")</time>
+                                    </div>
+                                    @if (!string.IsNullOrWhiteSpace(review.Comment))
+                                    {
+                                        <p dir="auto" style="margin: 0;">@review.Comment</p>
+                                    }
+                                </article>
+                            }
+                        </div>
+                        @if (Model.ReviewTotalPages > 1)
+                        {
+                            <nav class="catalog-pagination" aria-label="صفحات التقييمات">
+                                @if (Model.ReviewHasPrevious) { <a class="btn btn-outline btn-small" asp-route-id="@Model.CourseId" asp-route-reviewPage="@(Model.ReviewPage - 1)">الأحدث</a> }
+                                <span class="tabular-nums">الصفحة @Model.ReviewPage من @Model.ReviewTotalPages</span>
+                                @if (Model.ReviewHasNext) { <a class="btn btn-outline btn-small" asp-route-id="@Model.CourseId" asp-route-reviewPage="@(Model.ReviewPage + 1)">الأقدم</a> }
+                            </nav>
+                        }
+                    }
+
+                    @if (Model.ReviewForm is not null)
+                    {
+                        <div class="review-form-card">
+                            <h3>شارك تقييمك للكورس</h3>
+                            <form asp-controller="Courses" asp-action="Review" asp-route-id="@Model.CourseId" method="post" class="review-form">
+                                <div>
+                                    <label for="reviewRating">التقييم</label>
+                                    <select id="reviewRating" name="Rating" required>
+                                        <option value="" selected="@(Model.ReviewForm.Rating == 0 ? "selected" : null)">اختر تقييمًا</option>
+                                        @for (var rating = 1; rating <= 5; rating++)
+                                        {
+                                            <option value="@rating" selected="@(Model.ReviewForm.Rating == rating ? "selected" : null)">@rating / 5</option>
+                                        }
+                                    </select>
+                                </div>
+                                <div>
+                                    <label for="reviewComment">تعليق (اختياري)</label>
+                                    <textarea id="reviewComment" name="Comment" maxlength="1000" rows="4" dir="auto">@Model.ReviewForm.Comment</textarea>
+                                </div>
+                                <button class="btn btn-primary" type="submit" style="justify-self: start;">حفظ التقييم</button>
+                            </form>
                         </div>
                     }
-                    <div class="review-list">
-                        @foreach (var review in Model.Reviews)
-                        {
-                            <article class="review-card">
-                                <div class="review-heading">
-                                    <strong>@review.ReviewerFullName</strong>
-                                    <span class="review-stars" role="img" aria-label="التقييم @review.Rating من 5">
-                                        @for (var star = 1; star <= 5; star++)
-                                        {
-                                            <span aria-hidden="true">@(star <= review.Rating ? "★" : "☆")</span>
-                                        }
-                                    </span>
-                                    <time datetime="@review.CreatedAt.ToString("O")" dir="ltr">@review.CreatedAt.ToString("yyyy/MM/dd")</time>
-                                </div>
-                                @if (!string.IsNullOrWhiteSpace(review.Comment))
-                                {
-                                    <p dir="auto">@review.Comment</p>
-                                }
-                            </article>
-                        }
-                    </div>
-                    @if (Model.ReviewTotalPages > 1)
-                    {
-                        <nav aria-label="صفحات التقييمات">
-                            @if (Model.ReviewHasPrevious) { <a class="btn btn-light" asp-route-id="@Model.CourseId" asp-route-reviewPage="@(Model.ReviewPage - 1)">الأحدث</a> }
-                            <span>الصفحة @Model.ReviewPage من @Model.ReviewTotalPages</span>
-                            @if (Model.ReviewHasNext) { <a class="btn btn-light" asp-route-id="@Model.CourseId" asp-route-reviewPage="@(Model.ReviewPage + 1)">الأقدم</a> }
-                        </nav>
-                    }
-                }
-
-                @if (Model.ReviewForm is not null)
-                {
-                    <div class="review-form-card">
-                        <h3>شارك تقييمك للكورس</h3>
-                        <form asp-controller="Courses" asp-action="Review" asp-route-id="@Model.CourseId" method="post" class="review-form">
-                            <label for="reviewRating">التقييم</label>
-                            <select id="reviewRating" name="Rating" required>
-                                <option value="" selected="@(Model.ReviewForm.Rating == 0 ? "selected" : null)">اختر تقييمًا</option>
-                                @for (var rating = 1; rating <= 5; rating++)
-                                {
-                                    <option value="@rating" selected="@(Model.ReviewForm.Rating == rating ? "selected" : null)">@rating / 5</option>
-                                }
-                            </select>
-                            <label for="reviewComment">تعليق (اختياري)</label>
-                            <textarea id="reviewComment" name="Comment" maxlength="1000" rows="5" dir="auto">@Model.ReviewForm.Comment</textarea>
-                            <button class="btn btn-primary" type="submit">حفظ التقييم</button>
-                        </form>
-                    </div>
-                }
-            </section>
+                </section>
             }
         </div>
     </section>

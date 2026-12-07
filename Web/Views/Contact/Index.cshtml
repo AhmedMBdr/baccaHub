@@ -1,13 +1,18 @@
-﻿@using Web.DAL.Enums
+@using Web.DAL.Enums
 @model Web.ViewModel.ContactViewModel
 @{
     Layout = "_Layout";
     ViewData["Title"] = "تواصل معنا";
 }
 
-<main>
+<main id="main-content">
     <section class="page-hero">
         <div class="container">
+            <nav class="breadcrumb" aria-label="مسار التنقل">
+                <a asp-controller="Home" asp-action="Index">الرئيسية</a>
+                <span aria-hidden="true">/</span>
+                <span>تواصل معنا</span>
+            </nav>
             <span class="eyebrow">نحن هنا لمساعدتك</span>
             <h1>تواصل معنا</h1>
             <p>لو عندك سؤال أو اقتراح، ابعت لنا رسالتك وسنرد عليك في أقرب وقت.</p>
@@ -20,21 +25,32 @@
             <div class="contact-layout">
                 <div>
                     <span class="eyebrow">يسعدنا سماعك</span>
-                    <h2>خلينا نبدأ محادثة</h2>
+                    <h2 style="margin: 10px 0 10px; font-weight: 800;">خلينا نبدأ محادثة</h2>
                     <p class="body-copy">أرسل استفسارك من خلال النموذج وسنرد عليك في أقرب وقت.</p>
                     @if (User.Identity?.IsAuthenticated != true)
                     {
                         <p class="body-copy">لو واجهت مشكلة في تسجيل الدخول، ابعتلنا من هنا وسيتواصل معك فريق الدعم عبر بريدك الإلكتروني.</p>
                     }
-                    <div class="contact-info">
-                        <div>
-                            <span>◷</span>
-                            <p><strong>مواعيد الدعم</strong><br>من الأحد إلى الخميس</p>
+                    <div class="contact-info-stack">
+                        <div class="contact-info-card">
+                            <div class="contact-info-icon" aria-hidden="true">◷</div>
+                            <div>
+                                <strong style="display: block; margin-bottom: 2px;">مواعيد الدعم</strong>
+                                <span class="muted">من الأحد إلى الخميس</span>
+                            </div>
+                        </div>
+                        <div class="contact-info-card">
+                            <div class="contact-info-icon" aria-hidden="true">✉</div>
+                            <div>
+                                <strong style="display: block; margin-bottom: 2px;">متابعة التذاكر</strong>
+                                <span class="muted">تصل ردود الإدارة مباشرة لحسابك</span>
+                            </div>
                         </div>
                     </div>
                 </div>
 
                 <form class="contact-form" asp-controller="Contact" asp-action="Index" method="post">
+                    <h2 style="margin: 0 0 4px; font-size: 1.3rem; font-weight: 800;">أرسل لنا رسالة</h2>
                     <div asp-validation-summary="ModelOnly" class="form-message error" role="alert"></div>
                     @if (User.Identity?.IsAuthenticated != true)
                     {
@@ -79,10 +95,10 @@
 
     @if (User.Identity?.IsAuthenticated == true)
     {
-        <section class="section">
+        <section class="section section-soft">
             <div class="container">
                 <span class="eyebrow">متابعة الطلبات</span>
-                <h2>رسائلي السابقة</h2>
+                <h2 style="margin: 8px 0 18px; font-weight: 800;">رسائلي السابقة</h2>
                 @if (Model.Tickets.Count == 0)
                 {
                     <p class="empty-state">لا توجد رسائل سابقة.</p>
@@ -92,16 +108,16 @@
                     <div class="notification-list">
                         @foreach (var ticket in Model.Tickets)
                         {
-                            <article class="notification-item">
+                            <article class="ui-card" style="padding: 20px;">
                                 <div class="notification-item-heading">
-                                    <h3>@ticket.Subject</h3>
-                                    <span class="admin-badge">@StatusLabel(ticket.Status)</span>
+                                    <h3 style="margin: 0; font-size: 1.08rem;">@ticket.Subject</h3>
+                                    <span class="ui-badge ui-badge-primary">@StatusLabel(ticket.Status)</span>
                                 </div>
-                                <p class="muted">@ticket.Category — @ticket.CreatedAt.ToLocalTime().ToString("g")</p>
-                                <p>@ticket.Message</p>
+                                <p class="muted" style="margin: 6px 0 10px;">@ticket.Category — @ticket.CreatedAt.ToLocalTime().ToString("g")</p>
+                                <p style="margin: 0;">@ticket.Message</p>
                                 @if (!string.IsNullOrWhiteSpace(ticket.AdminReply))
                                 {
-                                    <div class="admin-notice admin-notice-success">
+                                    <div class="admin-notice admin-notice-success" style="margin-top: 12px; margin-bottom: 0;">
                                         <strong>رد الإدارة:</strong> @ticket.AdminReply
                                     </div>
                                 }

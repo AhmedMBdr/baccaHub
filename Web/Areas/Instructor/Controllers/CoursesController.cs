@@ -3,7 +3,7 @@ using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Mvc.Rendering;
 using Web.BLL.DTOs;
 using Web.BLL.ServicesInterfaces;
-using Web.ViewModel.Instructor;
+using Web.ViewModel.Shared;
 
 namespace Web.Areas.Instructor.Controllers;
 
@@ -29,13 +29,13 @@ public sealed class CoursesController : InstructorControllerBase
     [HttpGet]
     public async Task<IActionResult> Create(CancellationToken cancellationToken)
     {
-        var model = new InstructorCourseFormViewModel();
+        var model = new CourseFormViewModel();
         await PopulateCategoriesAsync(model, cancellationToken);
         return View(model);
     }
 
     [HttpPost, ValidateAntiForgeryToken]
-    public async Task<IActionResult> Create(InstructorCourseFormViewModel model, CancellationToken cancellationToken)
+    public async Task<IActionResult> Create(CourseFormViewModel model, CancellationToken cancellationToken)
     {
         if (!ModelState.IsValid)
         {
@@ -45,7 +45,7 @@ public sealed class CoursesController : InstructorControllerBase
 
         var instructorId = User.FindFirstValue(ClaimTypes.NameIdentifier);
         if (string.IsNullOrWhiteSpace(instructorId)) return Challenge();
-        var result = await _courseService.CreateForInstructorAsync(instructorId, ToDto(model), cancellationToken);
+        var result = await _courseService.CreateAsync(ActorContext, ToDto(model), cancellationToken);
         if (!result.Succeeded)
         {
             ModelState.AddModelError(string.Empty, result.Error ?? "تعذر إنشاء الكورس.");
@@ -62,7 +62,7 @@ public sealed class CoursesController : InstructorControllerBase
     {
         var instructorId = User.FindFirstValue(ClaimTypes.NameIdentifier);
         if (string.IsNullOrWhiteSpace(instructorId)) return Challenge();
-        var course = await _courseService.GetForInstructorEditAsync(instructorId, id, cancellationToken);
+        var course = await _courseService.GetForEditAsync(ActorContext, id, cancellationToken);
         if (course is null) return NotFound();
 
         var model = ToViewModel(course);
@@ -71,11 +71,11 @@ public sealed class CoursesController : InstructorControllerBase
     }
 
     [HttpPost, ValidateAntiForgeryToken]
-    public async Task<IActionResult> Edit(int id, InstructorCourseFormViewModel model, CancellationToken cancellationToken)
+    public async Task<IActionResult> Edit(int id, CourseFormViewModel model, CancellationToken cancellationToken)
     {
         var instructorId = User.FindFirstValue(ClaimTypes.NameIdentifier);
         if (string.IsNullOrWhiteSpace(instructorId)) return Challenge();
-        if (await _courseService.GetForInstructorEditAsync(instructorId, id, cancellationToken) is null)
+        if (await _courseService.GetForEditAsync(ActorContext, id, cancellationToken) is null)
             return NotFound();
 
         model.CourseId = id;
@@ -85,7 +85,7 @@ public sealed class CoursesController : InstructorControllerBase
             return View(model);
         }
 
-        var result = await _courseService.UpdateForInstructorAsync(instructorId, id, ToDto(model), cancellationToken);
+        var result = await _courseService.UpdateAsync(ActorContext, id, ToDto(model), cancellationToken);
         if (!result.Succeeded)
         {
             ModelState.AddModelError(string.Empty, result.Error ?? "تعذر تحديث الكورس.");
@@ -98,17 +98,28 @@ public sealed class CoursesController : InstructorControllerBase
     }
 
     [HttpPost, ValidateAntiForgeryToken]
-    public async Task<IActionResult> SetPublished(int id, bool isPublished, CancellationToken cancellationToken)
+    public async Task<IActionResult> Publish(int id, CancellationToken cancellationToken)
+    {
+        return await SetPublishedAsync(id, true, cancellationToken);
+    }
+
+    [HttpPost, ValidateAntiForgeryToken]
+    public async Task<IActionResult> Unpublish(int id, CancellationToken cancellationToken)
+    {
+        return await SetPublishedAsync(id, false, cancellationToken);
+    }
+
+    private async Task<IActionResult> SetPublishedAsync(int id, bool isPublished, CancellationToken cancellationToken)
     {
         var instructorId = User.FindFirstValue(ClaimTypes.NameIdentifier);
         if (string.IsNullOrWhiteSpace(instructorId)) return Challenge();
-        var result = await _courseService.SetPublishedForInstructorAsync(instructorId, id, isPublished, cancellationToken);
+        var result = await _courseService.SetPublishedAsync(ActorContext, id, isPublished, cancellationToken);
         TempData[result.Succeeded ? "SuccessMessage" : "ErrorMessage"] =
             result.Succeeded ? "تم تحديث حالة النشر." : result.Error ?? "تعذر تحديث حالة النشر.";
         return RedirectToAction(nameof(Index));
     }
 
-    private async Task PopulateCategoriesAsync(InstructorCourseFormViewModel model, CancellationToken cancellationToken)
+    private async Task PopulateCategoriesAsync(CourseFormViewModel model, CancellationToken cancellationToken)
     {
         var categories = await _categoryService.GetAllAsync(cancellationToken);
         model.Categories = categories.Select(category => new SelectListItem
@@ -118,22 +129,22 @@ public sealed class CoursesController : InstructorControllerBase
         }).ToList();
     }
 
-    private static InstructorCourseFormViewModel ToViewModel(CourseDto dto) => new()
+    private static CourseFormViewModel ToViewModel(CourseDto dto) => new()
     {
         CourseId = dto.CourseId,
         Title = dto.Title,
-        Descripation = dto.Descripation,
+        Description = dto.Description,
         ImageURL = dto.ImageURL,
         CategoryId = dto.CategoryId,
         Price = dto.Price,
         DiscountPrice = dto.DiscountPrice
     };
 
-    private static CourseDto ToDto(InstructorCourseFormViewModel model) => new()
+    private static CourseDto ToDto(CourseFormViewModel model) => new()
     {
         CourseId = model.CourseId,
         Title = model.Title,
-        Descripation = model.Descripation,
+        Description = model.Description,
         ImageURL = model.ImageURL,
         CategoryId = model.CategoryId,
         Price = model.Price,

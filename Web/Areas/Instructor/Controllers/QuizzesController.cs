@@ -17,7 +17,7 @@ public sealed class QuizzesController : InstructorControllerBase
     {
         var instructorId = User.FindFirstValue(ClaimTypes.NameIdentifier);
         if (string.IsNullOrWhiteSpace(instructorId)) return Challenge();
-        var quiz = await _quizService.GetForInstructorEditAsync(instructorId, lessonId, cancellationToken);
+        var quiz = await _quizService.GetForEditAsync(ActorContext, lessonId, cancellationToken);
         if (quiz is null) return NotFound();
         AddQuestionIfEmpty(quiz);
         return View(quiz);
@@ -28,12 +28,12 @@ public sealed class QuizzesController : InstructorControllerBase
     {
         var instructorId = User.FindFirstValue(ClaimTypes.NameIdentifier);
         if (string.IsNullOrWhiteSpace(instructorId)) return Challenge();
-        var current = await _quizService.GetForInstructorEditAsync(instructorId, model.LessonId, cancellationToken);
+        var current = await _quizService.GetForEditAsync(ActorContext, model.LessonId, cancellationToken);
         if (current is null) return NotFound();
 
         model.CourseId = current.CourseId;
         model.LessonTitle = current.LessonTitle;
-        var result = await _quizService.SaveForInstructorAsync(instructorId, model, cancellationToken);
+        var result = await _quizService.SaveAsync(ActorContext, model, cancellationToken);
         if (!result.Succeeded)
         {
             ModelState.AddModelError(string.Empty, result.Error ?? "تعذر حفظ الاختبار.");
@@ -50,10 +50,10 @@ public sealed class QuizzesController : InstructorControllerBase
     {
         var instructorId = User.FindFirstValue(ClaimTypes.NameIdentifier);
         if (string.IsNullOrWhiteSpace(instructorId)) return Challenge();
-        var quiz = await _quizService.GetForInstructorEditAsync(instructorId, lessonId, cancellationToken);
+        var quiz = await _quizService.GetForEditAsync(ActorContext, lessonId, cancellationToken);
         if (quiz is null) return NotFound();
 
-        var result = await _quizService.DeleteForInstructorAsync(instructorId, lessonId, cancellationToken);
+        var result = await _quizService.DeleteAsync(ActorContext, lessonId, cancellationToken);
         TempData[result.Succeeded ? "SuccessMessage" : "ErrorMessage"] =
             result.Succeeded ? "تم حذف الاختبار." : result.Error ?? "تعذر حذف الاختبار.";
         return RedirectToAction("Index", "Lessons", new { area = "Instructor", courseId = quiz.CourseId });

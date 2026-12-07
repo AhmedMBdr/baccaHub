@@ -1,10 +1,12 @@
 using System.Data;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Logging;
+using Microsoft.Extensions.Options;
 using Web.BLL.DTOs;
+using Web.BLL.Options;
 using Web.BLL.ServicesInterfaces;
 using Web.DAL.Context;
-using Web.DAL.Entites;
+using Web.DAL.Entities;
 using Web.DAL.Enums;
 
 namespace Web.BLL.ServicesImplement;
@@ -12,21 +14,24 @@ namespace Web.BLL.ServicesImplement;
 public sealed class PaymentService : IPaymentService
 {
     private const string ReceiptDirectory = "App_Data/PaymentProofs/";
-    private readonly EcommerceDbContext _context;
+    private readonly AppDbContext _context;
     private readonly IEnrollmentService _enrollmentService;
     private readonly ILogger<PaymentService> _logger;
     private readonly INotificationService? _notificationService;
+    private readonly bool _allowSimulatedPayments;
 
     public PaymentService(
-        EcommerceDbContext context,
+        AppDbContext context,
         IEnrollmentService enrollmentService,
         ILogger<PaymentService> logger,
+        IOptions<PaymentOptions> options,
         INotificationService? notificationService = null)
     {
         _context = context;
         _enrollmentService = enrollmentService;
         _logger = logger;
         _notificationService = notificationService;
+        _allowSimulatedPayments = options.Value.AllowSimulatedPayments;
     }
 
     public async Task<CourseCheckoutDto?> GetCheckoutAsync(
@@ -72,6 +77,11 @@ public sealed class PaymentService : IPaymentService
         string? couponCode,
         CancellationToken cancellationToken = default)
     {
+        if (!_allowSimulatedPayments)
+        {
+            return new OperationResult(false, "Simulated payments are not allowed.");
+        }
+
         if (string.IsNullOrWhiteSpace(userId))
         {
             return new OperationResult(false, "تعذر تحديد حساب الطالب.");

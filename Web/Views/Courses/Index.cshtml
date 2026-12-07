@@ -1,18 +1,23 @@
-﻿@using Web.ViewModel
+@using Web.ViewModel
 @model CoursesIndexViewModel
 @{
     Layout = "_Layout";
     ViewData["Title"] = "الكورسات";
 }
 
-<main class="catalog-page">
+<main id="main-content" class="catalog-page">
     <section class="page-hero">
         <div class="container">
-            <span class="eyebrow">مكتبة التعلم</span>
+            <nav class="breadcrumb" aria-label="مسار التنقل">
+                <a asp-controller="Home" asp-action="Index">الرئيسية</a>
+                <span aria-hidden="true">/</span>
+                <span>الكورسات</span>
+            </nav>
             <h1>اكتشف الكورسات المناسبة لك</h1>
             <p>اختار المجال وابدأ التعلم بالسرعة التي تناسبك.</p>
         </div>
     </section>
+
     <section class="section">
         <div class="container">
             <partial name="_FlashMessage" />
@@ -31,8 +36,26 @@
                         }
                     </select>
                 </label>
+                <label class="catalog-category-field">
+                    <span>السعر</span>
+                    <select name="price" class="select-input" aria-label="فلترة حسب السعر">
+                        <option value="all" selected="@(Model.PriceFilter == "all")">الكل</option>
+                        <option value="free" selected="@(Model.PriceFilter == "free")">مجاني</option>
+                        <option value="paid" selected="@(Model.PriceFilter == "paid")">مدفوع</option>
+                    </select>
+                </label>
+                <label class="catalog-category-field">
+                    <span>الترتيب</span>
+                    <select name="sort" class="select-input" aria-label="ترتيب النتائج">
+                        <option value="newest" selected="@(Model.SortOrder == "newest")">الأحدث</option>
+                        <option value="rating" selected="@(Model.SortOrder == "rating")">الأعلى تقييماً</option>
+                        <option value="price_asc" selected="@(Model.SortOrder == "price_asc")">السعر: من الأقل للأعلى</option>
+                        <option value="price_desc" selected="@(Model.SortOrder == "price_desc")">السعر: من الأعلى للأقل</option>
+                    </select>
+                </label>
                 <button class="btn btn-primary" type="submit">عرض النتائج</button>
             </form>
+
             @if (Model.HasVisibleCourses)
             {
                 <div class="catalog-results-heading">
@@ -40,40 +63,55 @@
                         <h2>الدورات المتاحة</h2>
                         <p>اعثر على الدورة المناسبة وابدأ التعلم بخطوات واضحة.</p>
                     </div>
-                    <span class="catalog-result-count">@Model.TotalCount دورة</span>
+                    <span class="catalog-result-count tabular-nums">@Model.TotalCount دورة</span>
                 </div>
             }
+
             <div class="course-grid" id="courseList">
                 @foreach (var course in Model.Courses)
                 {
                     <article class="course-card">
                         <div class="course-cover @course.CoverClass">
+                            @if (!course.IsPaid)
+                            {
+                                <span class="ui-badge ui-badge-emerald course-cover-badge">مجاني</span>
+                            }
                             @if (!string.IsNullOrWhiteSpace(course.ImageURL))
                             {
-                                <img src="@course.ImageURL" alt="@course.Title" style="width:100%;height:100%;object-fit:cover;" />
+                                <img src="@course.ImageURL" alt="@course.Title" />
                             }
                             else
                             {
-                                <span>@course.Title</span><b>@course.CourseId.ToString("D2")</b>
+                                <span class="course-cover-title">@course.Title</span>
                             }
                         </div>
                         <div class="course-body">
-                            <div class="course-meta"><span>@course.CategoryName</span><span><svg class="course-meta-icon" aria-hidden="true" focusable="false" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9" /><path d="M12 7v5l3 2" /></svg>@course.LessonCount درس</span></div>
+                            <div class="course-meta">
+                                <span class="course-meta-pill">@course.CategoryName</span>
+                                <span class="tabular-nums">
+                                    <svg class="course-meta-icon" aria-hidden="true" focusable="false" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9" /><path d="M12 7v5l3 2" /></svg>
+                                    @course.LessonCount درس
+                                </span>
+                            </div>
                             <h3>@course.Title</h3>
-                            <p>@course.Descripation</p>
+                            <p>@course.Description</p>
                             <p class="course-rating">@(course.AverageRating.HasValue ? $"★ {course.AverageRating.Value:0.0} ({course.ReviewCount} تقييم)" : "لا توجد تقييمات بعد")</p>
-                            <div class="course-footer"><strong>@(course.IsPaid ? $"{course.EffectivePrice:N2} ج.م" : "مجاني")</strong><a asp-controller="Courses" asp-action="Details" asp-route-id="@course.CourseId">التفاصيل ←</a></div>
+                            <div class="course-footer">
+                                <strong>@(course.IsPaid ? $"{course.EffectivePrice:N2} ج.م" : "مجاني")</strong>
+                                <a class="btn btn-outline btn-small" asp-controller="Courses" asp-action="Details" asp-route-id="@course.CourseId">التفاصيل <span aria-hidden="true">←</span></a>
+                            </div>
                         </div>
                     </article>
                 }
             </div>
+
             @if (!Model.HasVisibleCourses)
             {
                 <div class="catalog-empty-state">
-                    <span aria-hidden="true">⌕</span>
+                    <span aria-hidden="true" style="font-size: 2rem; color: var(--accent-primary);">⌕</span>
                     <h2>لم نعثر على دورات مطابقة</h2>
                     <p>جرّب كلمات بحث مختلفة أو اختر مجالًا آخر.</p>
-                    @if (!string.IsNullOrWhiteSpace(Model.SearchQuery) || Model.SelectedCategoryId.HasValue)
+                    @if (!string.IsNullOrWhiteSpace(Model.SearchQuery) || Model.SelectedCategoryId.HasValue || Model.PriceFilter != "all" || Model.SortOrder != "newest")
                     {
                         <a class="btn btn-outline" asp-controller="Courses" asp-action="Index">عرض كل الدورات</a>
                     }
@@ -81,13 +119,13 @@
             }
             else
             {
-                <p class="catalog-range">عرض @((Model.Page - 1) * Model.PageSize + 1)–@Math.Min(Model.Page * Model.PageSize, Model.TotalCount) من @Model.TotalCount دورة</p>
+                <p class="catalog-range tabular-nums">عرض @((Model.Page - 1) * Model.PageSize + 1)–@Math.Min(Model.Page * Model.PageSize, Model.TotalCount) من @Model.TotalCount دورة</p>
                 @if (Model.TotalPages > 1)
                 {
                     <nav class="catalog-pagination" aria-label="صفحات الكورسات">
-                        @if (Model.HasPrevious) { <a class="btn btn-light" asp-route-q="@Model.SearchQuery" asp-route-categoryId="@Model.SelectedCategoryId" asp-route-page="@(Model.Page - 1)">السابق</a> }
-                        <span>الصفحة @Model.Page من @Model.TotalPages</span>
-                        @if (Model.HasNext) { <a class="btn btn-light" asp-route-q="@Model.SearchQuery" asp-route-categoryId="@Model.SelectedCategoryId" asp-route-page="@(Model.Page + 1)">التالي</a> }
+                        @if (Model.HasPrevious) { <a class="btn btn-outline btn-small" asp-route-q="@Model.SearchQuery" asp-route-categoryId="@Model.SelectedCategoryId" asp-route-price="@Model.PriceFilter" asp-route-sort="@Model.SortOrder" asp-route-page="@(Model.Page - 1)">السابق</a> }
+                        <span class="tabular-nums">الصفحة @Model.Page من @Model.TotalPages</span>
+                        @if (Model.HasNext) { <a class="btn btn-outline btn-small" asp-route-q="@Model.SearchQuery" asp-route-categoryId="@Model.SelectedCategoryId" asp-route-price="@Model.PriceFilter" asp-route-sort="@Model.SortOrder" asp-route-page="@(Model.Page + 1)">التالي</a> }
                     </nav>
                 }
             }

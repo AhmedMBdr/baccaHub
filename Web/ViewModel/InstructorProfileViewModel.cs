@@ -45,11 +45,3 @@ public sealed class InstructorReviewFormViewModel
     [StringLength(1000, ErrorMessage = "يجب ألا يزيد التعليق على 1000 حرف.")]
     public string Comment { get; set; } = string.Empty;
 }
-
-public sealed class StudentProfileViewModel
-{
-    public string FullName { get; set; } = string.Empty;
-    public string? Bio { get; set; }
-    public string? Email { get; set; }
-    public DateTime CreatedAt { get; set; }
-}

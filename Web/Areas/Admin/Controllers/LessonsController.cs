@@ -26,13 +26,13 @@ namespace Web.Areas.Admin.Controllers
                 return RedirectToAction("Index", "Courses");
             }
 
-            var course = await _courseService.GetForEditAsync(courseId.Value, cancellationToken);
+            var course = await _courseService.GetForEditAsync(ActorContext, courseId.Value, cancellationToken);
             if (course is null)
             {
                 return NotFound();
             }
 
-            var lessons = await _lessonService.GetByCourseForAdminAsync(courseId.Value, cancellationToken);
+            var lessons = await _lessonService.GetByCourseAsync(ActorContext, courseId.Value, cancellationToken);
             return View(new AdminLessonsIndexViewModel
             {
                 CourseId = course.CourseId,
@@ -65,7 +65,7 @@ namespace Web.Areas.Admin.Controllers
         [HttpGet]
         public async Task<IActionResult> Create(int courseId, CancellationToken cancellationToken)
         {
-            var course = await _courseService.GetForEditAsync(courseId, cancellationToken);
+            var course = await _courseService.GetForEditAsync(ActorContext, courseId, cancellationToken);
             if (course is null)
             {
                 return NotFound();
@@ -75,14 +75,14 @@ namespace Web.Areas.Admin.Controllers
             {
                 CourseId = course.CourseId,
                 CourseTitle = course.Title,
-                OrderNumber = await _lessonService.GetNextOrderNumberAsync(courseId, cancellationToken)
+                OrderNumber = await _lessonService.GetNextOrderNumberAsync(ActorContext, courseId, cancellationToken)
             });
         }
 
         [HttpPost, ValidateAntiForgeryToken]
         public async Task<IActionResult> Create(int courseId, AdminLessonViewModel model, CancellationToken cancellationToken)
         {
-            var course = await _courseService.GetForEditAsync(courseId, cancellationToken);
+            var course = await _courseService.GetForEditAsync(ActorContext, courseId, cancellationToken);
             if (course is null)
             {
                 return NotFound();
@@ -101,7 +101,7 @@ namespace Web.Areas.Admin.Controllers
                 return View(model);
             }
 
-            var result = await _lessonService.CreateAsync(ToDto(model, courseId), cancellationToken);
+            var result = await _lessonService.CreateAsync(ActorContext, ToDto(model, courseId), cancellationToken);
             if (!result.Succeeded)
             {
                 if (result.Error == "الكورس غير موجود.")
@@ -120,13 +120,13 @@ namespace Web.Areas.Admin.Controllers
         [HttpGet]
         public async Task<IActionResult> Edit(int id, CancellationToken cancellationToken)
         {
-            var lesson = await _lessonService.GetForEditAsync(id, cancellationToken);
+            var lesson = await _lessonService.GetForEditAsync(ActorContext, id, cancellationToken);
             if (lesson is null)
             {
                 return NotFound();
             }
 
-            var course = await _courseService.GetForEditAsync(lesson.CourseId, cancellationToken);
+            var course = await _courseService.GetForEditAsync(ActorContext, lesson.CourseId, cancellationToken);
             if (course is null)
             {
                 return NotFound();
@@ -138,13 +138,13 @@ namespace Web.Areas.Admin.Controllers
         [HttpPost, ValidateAntiForgeryToken]
         public async Task<IActionResult> Edit(int id, AdminLessonViewModel model, CancellationToken cancellationToken)
         {
-            var lesson = await _lessonService.GetForEditAsync(id, cancellationToken);
+            var lesson = await _lessonService.GetForEditAsync(ActorContext, id, cancellationToken);
             if (lesson is null)
             {
                 return NotFound();
             }
 
-            var course = await _courseService.GetForEditAsync(lesson.CourseId, cancellationToken);
+            var course = await _courseService.GetForEditAsync(ActorContext, lesson.CourseId, cancellationToken);
             if (course is null)
             {
                 return NotFound();
@@ -164,7 +164,7 @@ namespace Web.Areas.Admin.Controllers
                 return View(model);
             }
 
-            var result = await _lessonService.UpdateAsync(id, ToDto(model, lesson.CourseId), cancellationToken);
+            var result = await _lessonService.UpdateAsync(ActorContext, id, ToDto(model, lesson.CourseId), cancellationToken);
             if (!result.Succeeded)
             {
                 if (result.Error == "الدرس غير موجود.")
@@ -183,26 +183,26 @@ namespace Web.Areas.Admin.Controllers
         [HttpGet]
         public async Task<IActionResult> Delete(int id, CancellationToken cancellationToken)
         {
-            var lesson = await _lessonService.GetForEditAsync(id, cancellationToken);
+            var lesson = await _lessonService.GetForEditAsync(ActorContext, id, cancellationToken);
             if (lesson is null)
             {
                 return NotFound();
             }
 
-            var course = await _courseService.GetForEditAsync(lesson.CourseId, cancellationToken);
+            var course = await _courseService.GetForEditAsync(ActorContext, lesson.CourseId, cancellationToken);
             return course is null ? NotFound() : View(ToViewModel(lesson, course.Title));
         }
 
         [HttpPost, ActionName("Delete"), ValidateAntiForgeryToken]
         public async Task<IActionResult> DeleteConfirmed(int id, CancellationToken cancellationToken)
         {
-            var lesson = await _lessonService.GetForEditAsync(id, cancellationToken);
+            var lesson = await _lessonService.GetForEditAsync(ActorContext, id, cancellationToken);
             if (lesson is null)
             {
                 return NotFound();
             }
 
-            var course = await _courseService.GetForEditAsync(lesson.CourseId, cancellationToken);
+            var course = await _courseService.GetForEditAsync(ActorContext, lesson.CourseId, cancellationToken);
             if (course is null)
             {
                 return NotFound();
@@ -248,7 +248,7 @@ namespace Web.Areas.Admin.Controllers
 
         private async Task<int?> GetCourseIdAsync(int lessonId, CancellationToken cancellationToken)
         {
-            return (await _lessonService.GetForEditAsync(lessonId, cancellationToken))?.CourseId;
+            return (await _lessonService.GetForEditAsync(ActorContext, lessonId, cancellationToken))?.CourseId;
         }
 
         private void SetModerationMessage(Web.BLL.DTOs.OperationResult result, string successMessage)

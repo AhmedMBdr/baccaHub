@@ -3,11 +3,11 @@
     ViewData["Title"] = "طلبك قيد المراجعة";
 }
 
-<main class="auth-section">
+<main id="main-content" class="auth-section">
     <div class="auth-card">
-        <span class="eyebrow">تم استلام طلبك</span>
-        <h1>حسابك قيد المراجعة</h1>
-        <p class="muted">ستتمكن من تسجيل الدخول إلى مساحة المدرب بعد مراجعة الإدارة والموافقة على ملف الإثبات.</p>
+        <span class="ui-badge ui-badge-amber" style="margin-bottom: 12px;">تم استلام طلبك</span>
+        <h1 style="margin: 0 0 10px; font-weight: 800;">حسابك قيد المراجعة</h1>
+        <p class="muted" style="margin-bottom: 22px;">ستتمكن من تسجيل الدخول إلى مساحة المدرب بعد مراجعة الإدارة والموافقة على ملف الإثبات.</p>
         <a class="btn btn-primary btn-full" asp-controller="Home" asp-action="Index">العودة إلى الصفحة الرئيسية</a>
     </div>
 </main>

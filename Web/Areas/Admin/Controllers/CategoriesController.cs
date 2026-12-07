@@ -129,7 +129,7 @@ namespace Web.Areas.Admin.Controllers
             {
                 CategoryId = dto.CategoryId,
                 CategoryName = dto.CategoryName,
-                Descripation = dto.Descripation ?? string.Empty
+                Description = dto.Description ?? string.Empty
             };
         }
 
@@ -139,7 +139,7 @@ namespace Web.Areas.Admin.Controllers
             {
                 CategoryId = model.CategoryId,
                 CategoryName = model.CategoryName,
-                Descripation = model.Descripation
+                Description = model.Description
             };
         }
     }

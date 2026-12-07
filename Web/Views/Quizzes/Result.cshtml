@@ -4,43 +4,72 @@
     ViewData["Title"] = "نتيجة الاختبار";
 }
 
-<main class="quiz-page">
+<main id="main-content" class="quiz-page">
     <section class="page-hero quiz-page-hero">
         <div class="container">
             <span class="eyebrow">نتيجة الاختبار</span>
             <h1>@(Model.Passed ? "أحسنت، اجتزت الاختبار" : "لم تجتز الاختبار هذه المرة")</h1>
-            <p>درجتك @Model.ScorePercent٪ (@Model.CorrectCount من @Model.TotalCount) — درجة النجاح @Model.PassingPercent٪</p>
+            <p class="tabular-nums">درجتك @Model.ScorePercent٪ (@Model.CorrectCount من @Model.TotalCount) — درجة النجاح @Model.PassingPercent٪</p>
         </div>
     </section>
+
     <section class="section quiz-section">
         <div class="container">
-            @if (Model.Passed)
-            {
-                <p class="form-message success">@(Model.LessonCompleted ? "تم إكمال الدرس." : "تم حفظ اجتيازك. يمكنك العودة إلى الدرس لتسجيل إكماله.")</p>
-                <a class="btn btn-primary" asp-controller="Lessons" asp-action="Details" asp-route-id="@Model.LessonId">العودة إلى الدرس</a>
-            }
-            else
-            {
-                <p class="form-message error">راجع الإجابات وحاول مرة أخرى.</p>
-                <a class="btn btn-primary" asp-controller="Quizzes" asp-action="Take" asp-route-lessonId="@Model.LessonId">إعادة الاختبار</a>
-            }
-            @for (var index = 0; index < Model.Questions.Count; index++)
-            {
-                var question = Model.Questions[index];
-                <section class="quiz-result-question">
-                    <h2><span class="quiz-question-number">@(index + 1)</span><span class="quiz-question-text" data-quiz-content>@question.Text</span></h2>
-                    <ul>
-                        @foreach (var answer in question.Answers)
-                        {
-                            <li class="@(answer.IsCorrect ? "quiz-answer-correct" : answer.IsSelected ? "quiz-answer-wrong" : string.Empty)">
-                                <span data-quiz-content>@answer.Text</span>
-                                @if (answer.IsCorrect) { <strong> — الإجابة الصحيحة</strong> }
-                                @if (answer.IsSelected) { <strong> — إجابتك</strong> }
-                            </li>
-                        }
-                    </ul>
-                </section>
-            }
+            <div class="quiz-result-summary">
+                <div class="quiz-result-stats">
+                    <div class="quiz-result-stat">
+                        <span>النتيجة</span>
+                        <strong class="tabular-nums">@Model.ScorePercent٪</strong>
+                    </div>
+                    <div class="quiz-result-stat">
+                        <span>الإجابات الصحيحة</span>
+                        <strong class="tabular-nums">@Model.CorrectCount / @Model.TotalCount</strong>
+                    </div>
+                    <div class="quiz-result-stat">
+                        <span>الحالة</span>
+                        <strong style="color: @(Model.Passed ? "var(--accent-emerald-ink)" : "var(--accent-danger-ink)");">@(Model.Passed ? "ناجح" : "حاول مجددًا")</strong>
+                    </div>
+                </div>
+
+                @if (Model.Passed)
+                {
+                    <p class="form-message success" style="margin: 0;">@(Model.LessonCompleted ? "تم إكمال الدرس بنجاح." : "تم حفظ اجتيازك. يمكنك العودة إلى الدرس لتسجيل إكماله.")</p>
+                    <div>
+                        <a class="btn btn-primary" asp-controller="Lessons" asp-action="Details" asp-route-id="@Model.LessonId">العودة إلى الدرس</a>
+                    </div>
+                }
+                else
+                {
+                    <p class="form-message error" style="margin: 0;">راجع الإجابات أدناه وحاول مرة أخرى.</p>
+                    <div style="display: flex; gap: 10px; flex-wrap: wrap;">
+                        <a class="btn btn-violet" asp-controller="Quizzes" asp-action="Take" asp-route-lessonId="@Model.LessonId">إعادة الاختبار</a>
+                        <a class="btn btn-outline" asp-controller="Lessons" asp-action="Details" asp-route-id="@Model.LessonId">العودة إلى الدرس</a>
+                    </div>
+                }
+            </div>
+
+            <div class="quiz-form">
+                @for (var index = 0; index < Model.Questions.Count; index++)
+                {
+                    var question = Model.Questions[index];
+                    <section class="quiz-result-question">
+                        <h2>
+                            <span class="quiz-question-number tabular-nums">@(index + 1)</span>
+                            <span class="quiz-question-text" data-quiz-content>@question.Text</span>
+                        </h2>
+                        <ul>
+                            @foreach (var answer in question.Answers)
+                            {
+                                <li class="@(answer.IsCorrect ? "quiz-answer-correct" : answer.IsSelected ? "quiz-answer-wrong" : string.Empty)">
+                                    <span data-quiz-content>@answer.Text</span>
+                                    @if (answer.IsCorrect) { <strong> — الإجابة الصحيحة</strong> }
+                                    @if (answer.IsSelected) { <strong> — إجابتك</strong> }
+                                </li>
+                            }
+                        </ul>
+                    </section>
+                }
+            </div>
         </div>
     </section>
 </main>

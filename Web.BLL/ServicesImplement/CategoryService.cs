@@ -2,15 +2,15 @@ using Microsoft.EntityFrameworkCore;
 using Web.BLL.DTOs;
 using Web.BLL.ServicesInterfaces;
 using Web.DAL.Context;
-using Web.DAL.Entites;
+using Web.DAL.Entities;
 
 namespace Web.BLL.ServicesImplement
 {
     public class CategoryService : ICategoryService
     {
-        private readonly EcommerceDbContext _context;
+        private readonly AppDbContext _context;
 
-        public CategoryService(EcommerceDbContext context)
+        public CategoryService(AppDbContext context)
         {
             _context = context;
         }
@@ -24,7 +24,7 @@ namespace Web.BLL.ServicesImplement
                 {
                     CategoryId = category.CategoryId,
                     CategoryName = category.CategoryName,
-                    Descripation = category.Descripation
+                    Description = category.Description
                 })
                 .ToListAsync(cancellationToken);
         }
@@ -38,7 +38,7 @@ namespace Web.BLL.ServicesImplement
                 {
                     CategoryId = category.CategoryId,
                     CategoryName = category.CategoryName,
-                    Descripation = category.Descripation
+                    Description = category.Description
                 })
                 .FirstOrDefaultAsync(cancellationToken);
         }
@@ -46,7 +46,7 @@ namespace Web.BLL.ServicesImplement
         public async Task<OperationResult> CreateAsync(CategoryDto dto, CancellationToken cancellationToken = default)
         {
             var categoryName = dto.CategoryName.Trim();
-            var description = dto.Descripation?.Trim();
+            var description = dto.Description?.Trim();
             if (string.IsNullOrWhiteSpace(categoryName) || string.IsNullOrWhiteSpace(description))
             {
                 return new OperationResult(false, "اسم التصنيف والوصف مطلوبان.");
@@ -60,7 +60,7 @@ namespace Web.BLL.ServicesImplement
             _context.Categories.Add(new Category
             {
                 CategoryName = categoryName,
-                Descripation = description
+                Description = description
             });
             await _context.SaveChangesAsync(cancellationToken);
             return new OperationResult(true, null);
@@ -75,7 +75,7 @@ namespace Web.BLL.ServicesImplement
             }
 
             var categoryName = dto.CategoryName.Trim();
-            var description = dto.Descripation?.Trim();
+            var description = dto.Description?.Trim();
             if (string.IsNullOrWhiteSpace(categoryName) || string.IsNullOrWhiteSpace(description))
             {
                 return new OperationResult(false, "اسم التصنيف والوصف مطلوبان.");
@@ -87,7 +87,7 @@ namespace Web.BLL.ServicesImplement
             }
 
             category.CategoryName = categoryName;
-            category.Descripation = description;
+            category.Description = description;
             await _context.SaveChangesAsync(cancellationToken);
             return new OperationResult(true, null);
         }

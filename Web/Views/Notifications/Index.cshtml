@@ -11,48 +11,53 @@
 }
 
 <section class="section">
-    <div class="admin-page-heading">
-        <div>
-            <p class="eyebrow">مركز الإشعارات</p>
-            <h1>الإشعارات</h1>
-        </div>
-        @if (Model.Any(notification => !notification.IsRead))
-        {
-            <form asp-action="MarkAllRead" method="post">
-                <button class="btn btn-outline btn-small" type="submit">تحديد الكل كمقروء</button>
-            </form>
-        }
-    </div>
-
-    @if (Model.Count == 0)
-    {
-        <p class="empty-state">لا توجد إشعارات بعد.</p>
-    }
-    else
-    {
-        <div class="notification-list">
-            @foreach (var notification in Model)
+    <div class="container">
+        <div class="section-heading">
+            <div>
+                <span class="eyebrow">مركز الإشعارات</span>
+                <h1>الإشعارات</h1>
+            </div>
+            @if (Model.Any(notification => !notification.IsRead))
             {
-                <article class="notification-item @(notification.IsRead ? string.Empty : "is-unread")">
-                    <div class="notification-item-heading">
-                        <h2>@notification.Title</h2>
-                        <time datetime="@notification.CreatedAt.ToString("O")">
-                            @notification.CreatedAt.ToLocalTime().ToString("g")
-                        </time>
-                    </div>
-                    <p>@notification.Message</p>
-                    <div class="admin-actions">
-                        <a class="btn btn-primary btn-small" href="@notification.LinkUrl">فتح</a>
-                        @if (!notification.IsRead)
-                        {
-                            <form asp-action="MarkRead" method="post">
-                                <input type="hidden" name="id" value="@notification.NotificationId" />
-                                <button class="btn btn-outline btn-small" type="submit">تحديد كمقروء</button>
-                            </form>
-                        }
-                    </div>
-                </article>
+                <form asp-action="MarkAllRead" method="post">
+                    <button class="btn btn-outline btn-small" type="submit">تحديد الكل كمقروء</button>
+                </form>
             }
         </div>
-    }
+
+        @if (Model.Count == 0)
+        {
+            <div class="catalog-empty-state">
+                <h2>لا توجد إشعارات بعد</h2>
+                <p class="muted">ستظهر هنا التنبيهات الخاصة بكورساتك وطلباتك.</p>
+            </div>
+        }
+        else
+        {
+            <div class="notification-list">
+                @foreach (var notification in Model)
+                {
+                    <article class="notification-item @(notification.IsRead ? string.Empty : "is-unread")">
+                        <div class="notification-item-heading">
+                            <h2>@notification.Title</h2>
+                            <time datetime="@notification.CreatedAt.ToString("O")">
+                                @notification.CreatedAt.ToLocalTime().ToString("g")
+                            </time>
+                        </div>
+                        <p style="margin: 0; color: var(--text-muted);">@notification.Message</p>
+                        <div class="admin-actions" style="display: flex; gap: 8px; flex-wrap: wrap;">
+                            <a class="btn btn-primary btn-small" href="@notification.LinkUrl">فتح</a>
+                            @if (!notification.IsRead)
+                            {
+                                <form asp-action="MarkRead" method="post">
+                                    <input type="hidden" name="id" value="@notification.NotificationId" />
+                                    <button class="btn btn-outline btn-small" type="submit">تحديد كمقروء</button>
+                                </form>
+                            }
+                        </div>
+                    </article>
+                }
+            </div>
+        }
+    </div>
 </section>

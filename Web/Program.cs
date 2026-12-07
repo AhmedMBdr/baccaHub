@@ -1,10 +1,11 @@
 using Microsoft.AspNetCore.Identity;
 using Microsoft.EntityFrameworkCore;
 using Web.BLL.ServicesInterfaces;
+using Web.BLL.Options;
 
 
 using Web.DAL.Context;
-using Web.DAL.Entites;
+using Web.DAL.Entities;
 using Web.BLL.ServicesImplement;
 using Web.BLL;
 using Web.Infrastructure;
@@ -19,7 +20,7 @@ namespace Web
 
             var connectionString = builder.Configuration.GetConnectionString("DefaultConnection");
 
-            builder.Services.AddDbContext<EcommerceDbContext>(options => options.UseSqlServer(connectionString, b => b.MigrationsAssembly("Web")));
+            builder.Services.AddDbContext<AppDbContext>(options => options.UseSqlServer(connectionString));
             builder.Services.AddIdentity<User, IdentityRole>(options =>
             {
                 options.Password.RequiredLength = 8;
@@ -31,7 +32,7 @@ namespace Web
 
 
 
-            }).AddEntityFrameworkStores<EcommerceDbContext>()
+            }).AddEntityFrameworkStores<AppDbContext>()
 
             .AddDefaultTokenProviders();
 
@@ -51,11 +52,16 @@ namespace Web
             builder.Services.AddScoped<IQuizService, QuizService>();
             builder.Services.AddScoped<IPaymentService, PaymentService>();
             builder.Services.AddScoped<ICouponService, CouponService>();
+            builder.Services.AddScoped<IPlatformSettingService, PlatformSettingService>();
+            builder.Services.AddScoped<IInstructorProfileService, InstructorProfileService>();
+            builder.Services.AddScoped<IStudentProfileService, StudentProfileService>();
             builder.Services.AddScoped<IPayoutService, PayoutService>();
             builder.Services.AddScoped<ICommunityService, CommunityService>();
             builder.Services.AddScoped<ICertificateService, CertificateService>();
             builder.Services.AddScoped<INotificationService, NotificationService>();
             builder.Services.AddScoped<ISupportTicketService, SupportTicketService>();
+
+            builder.Services.Configure<PaymentOptions>(builder.Configuration.GetSection("Payment"));
             builder.Services.AddControllersWithViews(options => SecurityConfiguration.ConfigureMvcSecurity(options));
             builder.Services.AddAntiforgery(options => options.HeaderName = "RequestVerificationToken");
             builder.Services.AddHsts(SecurityConfiguration.ConfigureHsts);
@@ -87,6 +93,7 @@ namespace Web
                 app.UseHsts();
             }
             app.UseHttpsRedirection();
+            app.UseStatusCodePagesWithReExecute("/Home/Error", "?statusCode={0}");
             app.UseRouting();
             app.UseRateLimiter();
 

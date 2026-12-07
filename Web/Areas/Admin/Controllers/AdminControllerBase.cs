@@ -8,5 +8,6 @@ namespace Web.Areas.Admin.Controllers
     [Authorize(Roles = AppRoles.Admin)]
     public abstract class AdminControllerBase : Controller
     {
+        protected ActorContext ActorContext => new(true, null);
     }
 }

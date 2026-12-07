@@ -26,11 +26,11 @@ else
                 @foreach (var category in Model)
                 {
                     <tr>
-                        <td>@category.CategoryName</td>
-                        <td>@category.Descripation</td>
+                        <td><strong>@category.CategoryName</strong></td>
+                        <td>@category.Description</td>
                         <td class="admin-actions">
                             <a class="btn btn-outline btn-small" asp-area="Admin" asp-controller="Categories" asp-action="Edit" asp-route-id="@category.CategoryId">تعديل</a>
-                            <a class="btn btn-light btn-small" asp-area="Admin" asp-controller="Categories" asp-action="Delete" asp-route-id="@category.CategoryId">حذف</a>
+                            <a class="btn btn-danger btn-small" asp-area="Admin" asp-controller="Categories" asp-action="Delete" asp-route-id="@category.CategoryId">حذف</a>
                         </td>
                     </tr>
                 }

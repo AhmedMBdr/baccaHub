@@ -3,38 +3,55 @@
     ViewData["Title"] = "الدفع";
 }
 
-<main class="section">
-    <div class="container">
-        <section class="admin-form">
-            <h1>إتمام شراء: @Model.CourseTitle</h1>
-            <p>السعر قبل الخصومات: <strong>@Model.CoursePrice.ToString("N2") ج.م</strong></p>
-            @if (Model.DiscountAmount > 0)
-            {
-                <p>الخصم: <strong>@Model.DiscountAmount.ToString("N2") ج.م</strong></p>
-            }
-            <p>المبلغ المطلوب: <strong>@Model.AmountDue.ToString("N2") ج.م</strong></p>
+<main id="main-content" class="section">
+    <div class="container" style="max-width: 720px;">
+        <div class="ui-card" style="padding: 28px; display: grid; gap: 20px;">
+            <div>
+                <span class="eyebrow">إتمام الشراء</span>
+                <h1 style="margin: 8px 0 4px; font-weight: 800; font-size: 1.5rem;">@Model.CourseTitle</h1>
+            </div>
 
-            <form asp-action="Checkout" asp-route-courseId="@Model.CourseId" method="get" class="form-group">
-                <label for="couponCode">رمز الكوبون</label>
-                <input id="couponCode" name="couponCode" value="@Model.CouponCode" autocomplete="off" />
-                <button class="btn btn-outline btn-small" type="submit">تطبيق الكوبون</button>
+            <div style="background: var(--bg-subtle); border: 1px solid var(--border-hairline); border-radius: var(--radius-md); padding: 16px; display: grid; gap: 8px;">
+                <div style="display: flex; justify-content: space-between;">
+                    <span class="muted">السعر قبل الخصومات</span>
+                    <strong class="tabular-nums">@Model.CoursePrice.ToString("N2") ج.م</strong>
+                </div>
+                @if (Model.DiscountAmount > 0)
+                {
+                    <div style="display: flex; justify-content: space-between; color: var(--accent-emerald-ink);">
+                        <span>الخصم</span>
+                        <strong class="tabular-nums">- @Model.DiscountAmount.ToString("N2") ج.م</strong>
+                    </div>
+                }
+                <div style="display: flex; justify-content: space-between; padding-top: 8px; border-top: 1px solid var(--border-hairline); font-size: 1.15rem;">
+                    <strong>المبلغ المطلوب</strong>
+                    <strong class="tabular-nums" style="color: var(--accent-primary);">@Model.AmountDue.ToString("N2") ج.م</strong>
+                </div>
+            </div>
+
+            <form asp-action="Checkout" asp-route-courseId="@Model.CourseId" method="get" style="display: grid; gap: 8px;">
+                <label for="couponCode" style="font-weight: 700; font-size: 0.9rem;">رمز الكوبون</label>
+                <div style="display: flex; gap: 10px; flex-wrap: wrap;">
+                    <input id="couponCode" name="couponCode" value="@Model.CouponCode" autocomplete="off" dir="ltr" placeholder="COUPON2026" style="flex: 1; min-width: 180px;" />
+                    <button class="btn btn-outline" type="submit">تطبيق الكوبون</button>
+                </div>
                 @if (Model.CouponError is not null)
                 {
-                    <p class="admin-notice admin-notice-error" role="alert">@Model.CouponError</p>
+                    <p class="admin-notice admin-notice-error" role="alert" style="margin: 4px 0 0;">@Model.CouponError</p>
                 }
             </form>
 
-            <form asp-action="Checkout" asp-route-courseId="@Model.CourseId" method="post">
+            <form asp-action="Checkout" asp-route-courseId="@Model.CourseId" method="post" style="display: grid; gap: 16px;">
                 <div asp-validation-summary="All" class="admin-notice admin-notice-error" role="alert" tabindex="-1"></div>
                 <input type="hidden" name="couponCode" value="@Model.CouponCode" />
-                <fieldset class="form-group">
-                    <legend>اختر طريقة الدفع</legend>
-                    <label><input type="radio" name="paymentMethod" value="Bank Card" required /> بطاقة بنكية</label>
-                    <label><input type="radio" name="paymentMethod" value="Vodafone Cash" /> Vodafone Cash</label>
-                    <label><input type="radio" name="paymentMethod" value="InstaPay" /> InstaPay</label>
+                <fieldset style="border: 0; padding: 0; margin: 0; display: grid; gap: 10px;">
+                    <legend style="font-weight: 800; margin-bottom: 8px;">اختر طريقة الدفع</legend>
+                    <label class="quiz-choice"><input type="radio" name="paymentMethod" value="Bank Card" required /> بطاقة بنكية</label>
+                    <label class="quiz-choice"><input type="radio" name="paymentMethod" value="Vodafone Cash" /> Vodafone Cash</label>
+                    <label class="quiz-choice"><input type="radio" name="paymentMethod" value="InstaPay" /> InstaPay</label>
                 </fieldset>
-                <button class="btn btn-primary" type="submit">متابعة الدفع</button>
+                <button class="btn btn-primary btn-full" type="submit">متابعة الدفع</button>
             </form>
-        </section>
+        </div>
     </div>
 </main>

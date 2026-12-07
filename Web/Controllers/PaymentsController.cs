@@ -2,8 +2,10 @@ using System.Security.Claims;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.Extensions.Logging;
+using Microsoft.Extensions.Options;
 using Web.BLL;
 using Web.BLL.DTOs;
+using Web.BLL.Options;
 using Web.BLL.ServicesInterfaces;
 using Web.ViewModel.Payments;
 
@@ -20,17 +22,20 @@ public sealed class PaymentsController : Controller
     private readonly IEnrollmentService _enrollmentService;
     private readonly IWebHostEnvironment _environment;
     private readonly ILogger<PaymentsController> _logger;
+    private readonly bool _allowSimulatedPayments;
 
     public PaymentsController(
         IPaymentService paymentService,
         IEnrollmentService enrollmentService,
         IWebHostEnvironment environment,
-        ILogger<PaymentsController> logger)
+        ILogger<PaymentsController> logger,
+        IOptions<PaymentOptions> paymentOptions)
     {
         _paymentService = paymentService;
         _enrollmentService = enrollmentService;
         _environment = environment;
         _logger = logger;
+        _allowSimulatedPayments = paymentOptions.Value.AllowSimulatedPayments;
     }
 
     [HttpGet("Checkout/{courseId:int}")]
@@ -71,6 +76,7 @@ public sealed class PaymentsController : Controller
     [HttpGet("SimulateCard/{courseId:int}")]
     public async Task<IActionResult> SimulateCard(int courseId, string? couponCode, CancellationToken cancellationToken)
     {
+        if (!_allowSimulatedPayments) return NotFound();
         var checkout = await GetCheckoutAsync(courseId, couponCode, cancellationToken);
         return checkout is null ? NotFound() : View(ToSimulationViewModel(checkout));
     }
@@ -81,12 +87,14 @@ public sealed class PaymentsController : Controller
         PaymentSimulationViewModel model,
         CancellationToken cancellationToken)
     {
+        if (!_allowSimulatedPayments) return NotFound();
         return await CompleteSimulationAsync(courseId, model, PaymentMethods.BankCard, cancellationToken);
     }
 
     [HttpGet("SimulateWallet/{courseId:int}")]
     public async Task<IActionResult> SimulateWallet(int courseId, string? couponCode, CancellationToken cancellationToken)
     {
+        if (!_allowSimulatedPayments) return NotFound();
         var checkout = await GetCheckoutAsync(courseId, couponCode, cancellationToken);
         return checkout is null ? NotFound() : View(ToSimulationViewModel(checkout));
     }
@@ -97,6 +105,7 @@ public sealed class PaymentsController : Controller
         PaymentSimulationViewModel model,
         CancellationToken cancellationToken)
     {
+        if (!_allowSimulatedPayments) return NotFound();
         return await CompleteSimulationAsync(courseId, model, PaymentMethods.VodafoneCash, cancellationToken);
     }
 
@@ -195,6 +204,10 @@ public sealed class PaymentsController : Controller
             userId, courseId, paymentMethod, model.CouponCode, cancellationToken);
         if (!result.Succeeded)
         {
+            if (result.Error == "Simulated payments are not allowed.")
+            {
+                return NotFound();
+            }
             ModelState.AddModelError(string.Empty, result.Error ?? "تعذر إتمام الدفع.");
             return View(paymentMethod == PaymentMethods.BankCard ? "SimulateCard" : "SimulateWallet",
                 ToSimulationViewModel(checkout, model.CardNumber, model.WalletNumber, model.OtpCode));

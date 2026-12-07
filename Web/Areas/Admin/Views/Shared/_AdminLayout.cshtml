@@ -13,8 +13,10 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <title>@ViewData["Title"] | BaccaHub</title>
     <link rel="stylesheet" href="~/css/style.css" asp-append-version="true" />
+    <link rel="stylesheet" href="~/css/baccahub-ui.css" asp-append-version="true" />
 </head>
 <body class="admin-shell">
+    <a class="skip-link" href="#main-content">انتقل إلى المحتوى الرئيسي</a>
     <header class="site-header">
         <div class="container nav-wrap">
             <a class="logo" asp-area="" asp-controller="Home" asp-action="Index"><span class="logo-mark">B</span> BaccaHub</a>
@@ -39,7 +41,7 @@
         </div>
     </header>
 
-    <main class="section admin-main">
+    <main id="main-content" class="section admin-main">
         <div class="container">
             @if (TempData["SuccessMessage"] is string successMessage)
             {
@@ -59,8 +61,7 @@
             <p>© 2026 BaccaHub. جميع الحقوق محفوظة.</p>
         </div>
     </footer>
-    <script src="~/lib/jquery/dist/jquery.min.js"></script>
-    <script src="~/js/script.js" asp-append-version="true"></script>
+    <partial name="_Scripts" />
     @await RenderSectionAsync("Scripts", required: false)
 </body>
 </html>

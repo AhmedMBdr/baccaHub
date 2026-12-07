@@ -5,7 +5,7 @@
     ViewData["Title"] = "التحقق من شهادة";
 }
 
-<main class="dashboard-page">
+<main id="main-content" class="dashboard-page">
     <section class="page-hero">
         <div class="container">
             <span class="eyebrow">التحقق العام</span>
@@ -13,14 +13,15 @@
             <p>أدخل كود الشهادة للتأكد من صدورها من منصة BaccaHub.</p>
         </div>
     </section>
+
     <section class="section">
-        <div class="container">
-            <form asp-controller="Certificates" asp-action="Verify" method="get" class="admin-form">
-                <div class="admin-field">
-                    <label for="Code">كود الشهادة</label>
-                    <input id="Code" name="code" value="@Model.Code" maxlength="40" placeholder="BH-2026-XXXXXXXX" required />
-                </div>
-                <button class="btn btn-primary" type="submit">تحقق</button>
+        <div class="container" style="max-width: 680px;">
+            <form asp-controller="Certificates" asp-action="Verify" method="get" class="ui-card" style="padding: 24px; display: grid; gap: 14px; margin-bottom: 20px;">
+                <label for="Code" style="font-weight: 700; display: grid; gap: 6px;">
+                    كود الشهادة
+                    <input id="Code" name="code" value="@Model.Code" maxlength="40" dir="ltr" placeholder="BH-2026-XXXXXXXX" required />
+                </label>
+                <button class="btn btn-primary" type="submit" style="justify-self: start;">تحقق</button>
             </form>
 
             @if (!string.IsNullOrWhiteSpace(Model.Code))
@@ -31,13 +32,13 @@
                 }
                 else
                 {
-                    <article class="review-card">
-                        <h2>شهادة صحيحة</h2>
-                        <p>الطالب: @Model.Certificate.StudentName</p>
-                        <p>الكورس: @Model.Certificate.CourseTitle</p>
-                        <p>المدرب: @Model.Certificate.InstructorName</p>
-                        <p>تاريخ الإصدار: @Model.Certificate.IssuedAt.ToLocalTime().ToString("d")</p>
-                        <p class="muted">كود الشهادة: @Model.Certificate.CertificateCode</p>
+                    <article class="ui-card" style="padding: 24px; display: grid; gap: 8px;">
+                        <span class="ui-badge ui-badge-emerald" style="justify-self: start;">شهادة صحيحة</span>
+                        <h2 style="margin: 4px 0 6px; font-weight: 800;">@Model.Certificate.CourseTitle</h2>
+                        <p style="margin: 0;"><strong>الطالب:</strong> @Model.Certificate.StudentName</p>
+                        <p style="margin: 0;"><strong>المدرب:</strong> @Model.Certificate.InstructorName</p>
+                        <p style="margin: 0;"><strong>تاريخ الإصدار:</strong> @Model.Certificate.IssuedAt.ToLocalTime().ToString("d")</p>
+                        <p class="muted tabular-nums" style="margin: 4px 0 0;" dir="ltr">كود الشهادة: @Model.Certificate.CertificateCode</p>
                     </article>
                 }
             }

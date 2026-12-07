@@ -1,10 +1,15 @@
-﻿@{
+@{
     Layout = "_Layout";
     ViewData["Title"] = "سياسة الخصوصية";
 }
-<main>
+<main id="main-content">
     <section class="page-hero">
         <div class="container">
+            <nav class="breadcrumb" aria-label="مسار التنقل">
+                <a asp-controller="Home" asp-action="Index">الرئيسية</a>
+                <span aria-hidden="true">/</span>
+                <span>سياسة الخصوصية</span>
+            </nav>
             <span class="eyebrow">خصوصيتك تهمنا</span>
             <h1>سياسة الخصوصية</h1>
             <p>نوضح هنا كيف نجمع بياناتك ونستخدمها ونحميها أثناء استخدامك لمنصة BaccaHub.</p>

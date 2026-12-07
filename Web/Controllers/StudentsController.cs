@@ -1,59 +1,57 @@
 using System.Security.Claims;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
-using Microsoft.EntityFrameworkCore;
 using Web.BLL;
-using Web.DAL.Context;
-using Web.ViewModel;
+using Web.BLL.DTOs;
+using Web.BLL.ServicesInterfaces;
 
 namespace Web.Controllers;
 
 [Authorize]
 public sealed class StudentsController : Controller
 {
-    private readonly EcommerceDbContext _db;
+    private readonly IStudentProfileService _studentProfileService;
+    private readonly IEnrollmentService _enrollmentService;
 
-    public StudentsController(EcommerceDbContext db) => _db = db;
+    public StudentsController(IStudentProfileService studentProfileService, IEnrollmentService enrollmentService)
+    {
+        _studentProfileService = studentProfileService;
+        _enrollmentService = enrollmentService;
+    }
 
     [HttpGet]
     public async Task<IActionResult> Profile(string id, CancellationToken cancellationToken)
     {
         var isAdmin = User.IsInRole(AppRoles.Admin);
-        if (!isAdmin)
-        {
-            if (!User.IsInRole(AppRoles.Instructor))
-                return Forbid();
+        var isInstructor = User.IsInRole(AppRoles.Instructor);
 
+        if (!isAdmin && !isInstructor)
+            return Forbid();
+
+        bool includeEmail = isAdmin;
+
+        if (isInstructor)
+        {
             var instructorId = User.FindFirstValue(ClaimTypes.NameIdentifier);
             if (string.IsNullOrWhiteSpace(instructorId))
                 return Forbid();
 
-            var hasActiveEnrollment = await _db.Enrollments
-                .AsNoTracking()
-                .AnyAsync(enrollment =>
-                    enrollment.UserId == id &&
-                    enrollment.statues == EnrollmentStatuses.Active &&
-                    enrollment.Course.InstructorId == instructorId,
-                    cancellationToken);
+            var hasActiveEnrollment = await _enrollmentService.HasActiveEnrollmentWithInstructorAsync(id, instructorId, cancellationToken);
+
             if (!hasActiveEnrollment)
                 return Forbid();
+
+            includeEmail = false;
         }
 
-        var student = await _db.Users
-            .AsNoTracking()
-            .Where(user => user.Id == id)
-            .Where(user => _db.UserRoles.Any(userRole =>
-                userRole.UserId == user.Id &&
-                _db.Roles.Any(role => role.Id == userRole.RoleId && role.Name == AppRoles.Student)))
-            .Select(user => new StudentProfileViewModel
-            {
-                FullName = user.FullName,
-                Bio = user.Bio,
-                Email = isAdmin ? user.Email : null,
-                CreatedAt = user.CreatedAt
-            })
-            .SingleOrDefaultAsync(cancellationToken);
+        var dto = await _studentProfileService.GetStudentProfileAsync(
+            id,
+            includeEmail,
+            cancellationToken);
 
-        return student is null ? NotFound() : View("Profile", student);
+        if (dto is null)
+            return NotFound();
+
+        return View("Profile", dto);
     }
 }

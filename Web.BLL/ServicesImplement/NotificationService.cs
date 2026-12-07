@@ -3,16 +3,16 @@ using Microsoft.Extensions.Logging;
 using Web.BLL.DTOs;
 using Web.BLL.ServicesInterfaces;
 using Web.DAL.Context;
-using Web.DAL.Entites;
+using Web.DAL.Entities;
 
 namespace Web.BLL.ServicesImplement;
 
 public sealed class NotificationService : INotificationService
 {
-    private readonly EcommerceDbContext _context;
+    private readonly AppDbContext _context;
     private readonly ILogger<NotificationService> _logger;
 
-    public NotificationService(EcommerceDbContext context, ILogger<NotificationService> logger)
+    public NotificationService(AppDbContext context, ILogger<NotificationService> logger)
     {
         _context = context;
         _logger = logger;

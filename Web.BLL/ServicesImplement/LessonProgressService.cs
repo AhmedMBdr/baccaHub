@@ -3,19 +3,19 @@ using Microsoft.Extensions.Logging;
 using Web.BLL.DTOs;
 using Web.BLL.ServicesInterfaces;
 using Web.DAL.Context;
-using Web.DAL.Entites;
+using Web.DAL.Entities;
 using Web.DAL.Enums;
 
 namespace Web.BLL.ServicesImplement
 {
     public class LessonProgressService : ILessonProgressService
     {
-        private readonly EcommerceDbContext _context;
+        private readonly AppDbContext _context;
         private readonly ICertificateService _certificateService;
         private readonly ILogger<LessonProgressService> _logger;
 
         public LessonProgressService(
-            EcommerceDbContext context,
+            AppDbContext context,
             ICertificateService certificateService,
             ILogger<LessonProgressService> logger)
         {
@@ -62,7 +62,7 @@ namespace Web.BLL.ServicesImplement
                 .FirstOrDefaultAsync(item => item.EnrollmentId == enrollmentId.Value && item.LessonId == lessonId, cancellationToken);
             if (progress?.IsCompleted == true)
             {
-                await TryIssueCertificateAsync(enrollmentId.Value, cancellationToken);
+                await CertificateTrigger.TryIssueAsync(_certificateService, _logger, enrollmentId.Value, cancellationToken);
                 return new OperationResult(true, null);
             }
 
@@ -97,7 +97,7 @@ namespace Web.BLL.ServicesImplement
             try
             {
                 await _context.SaveChangesAsync(cancellationToken);
-                await TryIssueCertificateAsync(enrollmentId.Value, cancellationToken);
+                await CertificateTrigger.TryIssueAsync(_certificateService, _logger, enrollmentId.Value, cancellationToken);
                 return new OperationResult(true, null);
             }
             catch (DbUpdateException exception)
@@ -227,18 +227,6 @@ namespace Web.BLL.ServicesImplement
                 OverallProgressPercentage = GetPercentage(completedLessonCount, totalLessonCount),
                 Courses = courses
             };
-        }
-
-        private async Task TryIssueCertificateAsync(int enrollmentId, CancellationToken cancellationToken)
-        {
-            try
-            {
-                await _certificateService.EnsureIssuedAsync(enrollmentId, cancellationToken);
-            }
-            catch (Exception exception) when (exception is not OperationCanceledException)
-            {
-                _logger.LogError(exception, "Issuing a certificate for enrollment {EnrollmentId} failed.", enrollmentId);
-            }
         }
 
         private static decimal GetPercentage(int completedCount, int totalCount)

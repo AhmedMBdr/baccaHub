@@ -1,30 +1,31 @@
 using System.Security.Claims;
 using Microsoft.AspNetCore.Mvc;
-using Microsoft.EntityFrameworkCore;
-using Microsoft.Extensions.Logging;
-using Web.DAL.Context;
-using Web.DAL.Entites;
+using Web.BLL.DTOs;
+using Web.BLL.ServicesInterfaces;
 using Web.ViewModel.Admin;
 
 namespace Web.Areas.Admin.Controllers;
 
 public sealed class SettingsController : AdminControllerBase
 {
-    private readonly EcommerceDbContext _context;
-    private readonly ILogger<SettingsController> _logger;
+    private readonly IPlatformSettingService _platformSettingService;
 
-    public SettingsController(EcommerceDbContext context, ILogger<SettingsController> logger)
+    public SettingsController(IPlatformSettingService platformSettingService)
     {
-        _context = context;
-        _logger = logger;
+        _platformSettingService = platformSettingService;
     }
 
     [HttpGet]
     public async Task<IActionResult> Index(CancellationToken cancellationToken = default)
     {
-        var settings = await _context.PlatformSettings.AsNoTracking()
-            .SingleOrDefaultAsync(item => item.Id == 1, cancellationToken);
-        return settings is null ? NotFound() : View(ToViewModel(settings));
+        var dto = await _platformSettingService.GetAsync(cancellationToken);
+        return dto is null ? NotFound() : View(new PlatformSettingsEditViewModel
+        {
+            DefaultCommissionPercentage = dto.DefaultCommissionPercentage,
+            MinimumPayoutAmount = dto.MinimumPayoutAmount,
+            InstaPayAddress = dto.InstaPayAddress,
+            InstaPayAccountName = dto.InstaPayAccountName
+        });
     }
 
     [HttpPost, ValidateAntiForgeryToken]
@@ -35,43 +36,21 @@ public sealed class SettingsController : AdminControllerBase
             return View(model);
         }
 
-        var settings = await _context.PlatformSettings
-            .SingleOrDefaultAsync(item => item.Id == 1, cancellationToken);
-        if (settings is null)
-        {
-            return NotFound();
-        }
+        var adminId = User.FindFirstValue(ClaimTypes.NameIdentifier);
+        var updateDto = new PlatformSettingUpdateDto(
+            model.DefaultCommissionPercentage,
+            model.MinimumPayoutAmount,
+            model.InstaPayAddress.Trim(),
+            model.InstaPayAccountName.Trim());
 
-        settings.DefaultCommissionPercentage = model.DefaultCommissionPercentage;
-        settings.MinimumPayoutAmount = model.MinimumPayoutAmount;
-        settings.InstaPayAddress = model.InstaPayAddress.Trim();
-        settings.InstaPayAccountName = model.InstaPayAccountName.Trim();
-        settings.UpdatedAt = DateTime.UtcNow;
-        settings.UpdatedByAdminId = User.FindFirstValue(ClaimTypes.NameIdentifier);
-
-        try
+        var result = await _platformSettingService.UpdateAsync(adminId, updateDto, cancellationToken);
+        if (!result.Succeeded)
         {
-            await _context.SaveChangesAsync(cancellationToken);
-        }
-        catch (DbUpdateException exception)
-        {
-            _logger.LogError(exception, "Platform settings update failed.");
-            ModelState.AddModelError(string.Empty, "تعذر حفظ الإعدادات الآن.");
+            ModelState.AddModelError(string.Empty, result.Error ?? "تعذر حفظ الإعدادات الآن.");
             return View(model);
         }
 
         TempData["SuccessMessage"] = "تم حفظ إعدادات المنصة.";
         return RedirectToAction(nameof(Index));
-    }
-
-    private static PlatformSettingsEditViewModel ToViewModel(PlatformSetting settings)
-    {
-        return new PlatformSettingsEditViewModel
-        {
-            DefaultCommissionPercentage = settings.DefaultCommissionPercentage,
-            MinimumPayoutAmount = settings.MinimumPayoutAmount,
-            InstaPayAddress = settings.InstaPayAddress,
-            InstaPayAccountName = settings.InstaPayAccountName
-        };
     }
 }

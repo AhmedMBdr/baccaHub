@@ -4,7 +4,7 @@ namespace Web.BLL.DTOs
     {
         public int CourseId { get; set; }
         public string Title { get; set; } = string.Empty;
-        public string? Descripation { get; set; }
+        public string? Description { get; set; }
         public string CategoryName { get; set; } = string.Empty;
         public decimal Price { get; set; }
         public decimal? DiscountPrice { get; set; }

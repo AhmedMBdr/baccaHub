@@ -3,19 +3,19 @@ using Microsoft.Extensions.Logging;
 using Web.BLL.DTOs;
 using Web.BLL.ServicesInterfaces;
 using Web.DAL.Context;
-using Web.DAL.Entites;
+using Web.DAL.Entities;
 using Web.DAL.Enums;
 
 namespace Web.BLL.ServicesImplement
 {
     public class LessonService : ILessonService
     {
-        private readonly EcommerceDbContext _context;
+        private readonly AppDbContext _context;
         private readonly ILogger<LessonService> _logger;
         private readonly INotificationService? _notificationService;
 
         public LessonService(
-            EcommerceDbContext context,
+            AppDbContext context,
             ILogger<LessonService> logger,
             INotificationService? notificationService = null)
         {
@@ -24,11 +24,17 @@ namespace Web.BLL.ServicesImplement
             _notificationService = notificationService;
         }
 
-        public async Task<IReadOnlyList<LessonDto>> GetByCourseForAdminAsync(int courseId, CancellationToken cancellationToken = default)
+        public async Task<IReadOnlyList<LessonDto>> GetByCourseAsync(ActorContext actor, int courseId, CancellationToken cancellationToken = default)
         {
-            return await _context.Lessons
+            var lessons = _context.Lessons
                 .AsNoTracking()
-                .Where(lesson => lesson.CourseId == courseId)
+                .Where(lesson => lesson.CourseId == courseId);
+            if (!actor.IsAdmin)
+            {
+                lessons = lessons.Where(lesson => lesson.Course.InstructorId == actor.InstructorId);
+            }
+
+            return await lessons
                 .OrderBy(lesson => lesson.OrderNumber)
                 .ThenBy(lesson => lesson.LessonId)
                 .Select(lesson => new LessonDto
@@ -37,7 +43,7 @@ namespace Web.BLL.ServicesImplement
                     CourseId = lesson.CourseId,
                     Title = lesson.Title,
                     Content = lesson.Content,
-                    VideoUrl = YoutubeVideoUrl.ToEmbedUrl(lesson.VideoUrl),
+                    VideoUrl = VideoUrl.ToEmbedUrl(lesson.VideoUrl),
                     OrderNumber = lesson.OrderNumber,
                     IsFreePreview = lesson.IsFreePreview,
                     ApprovalStatus = lesson.ApprovalStatus,
@@ -46,57 +52,24 @@ namespace Web.BLL.ServicesImplement
                 .ToListAsync(cancellationToken);
         }
 
-        public async Task<LessonDto?> GetForEditAsync(int id, CancellationToken cancellationToken = default)
+        public async Task<LessonDto?> GetForEditAsync(ActorContext actor, int id, CancellationToken cancellationToken = default)
         {
-            return await _context.Lessons
+            var lessons = _context.Lessons
                 .AsNoTracking()
-                .Where(lesson => lesson.LessonId == id)
-                .Select(lesson => new LessonDto
-                {
-                    LessonId = lesson.LessonId,
-                    CourseId = lesson.CourseId,
-                    Title = lesson.Title,
-                    Content = lesson.Content,
-                    VideoUrl = YoutubeVideoUrl.ToEmbedUrl(lesson.VideoUrl),
-                    OrderNumber = lesson.OrderNumber
-                })
-                .FirstOrDefaultAsync(cancellationToken);
-        }
+                .Where(lesson => lesson.LessonId == id);
+            if (!actor.IsAdmin)
+            {
+                lessons = lessons.Where(lesson => lesson.Course.InstructorId == actor.InstructorId);
+            }
 
-        public async Task<IReadOnlyList<LessonDto>> GetByCourseForInstructorAsync(string instructorId, int courseId, CancellationToken cancellationToken = default)
-        {
-            return await _context.Lessons
-                .AsNoTracking()
-                .Where(lesson => lesson.CourseId == courseId && lesson.Course.InstructorId == instructorId)
-                .OrderBy(lesson => lesson.OrderNumber)
-                .ThenBy(lesson => lesson.LessonId)
+            return await lessons
                 .Select(lesson => new LessonDto
                 {
                     LessonId = lesson.LessonId,
                     CourseId = lesson.CourseId,
                     Title = lesson.Title,
                     Content = lesson.Content,
-                    VideoUrl = YoutubeVideoUrl.ToEmbedUrl(lesson.VideoUrl),
-                    OrderNumber = lesson.OrderNumber,
-                    IsFreePreview = lesson.IsFreePreview,
-                    ApprovalStatus = lesson.ApprovalStatus,
-                    RejectionReason = lesson.RejectionReason
-                })
-                .ToListAsync(cancellationToken);
-        }
-
-        public async Task<LessonDto?> GetForInstructorEditAsync(string instructorId, int id, CancellationToken cancellationToken = default)
-        {
-            return await _context.Lessons
-                .AsNoTracking()
-                .Where(lesson => lesson.LessonId == id && lesson.Course.InstructorId == instructorId)
-                .Select(lesson => new LessonDto
-                {
-                    LessonId = lesson.LessonId,
-                    CourseId = lesson.CourseId,
-                    Title = lesson.Title,
-                    Content = lesson.Content,
-                    VideoUrl = YoutubeVideoUrl.ToEmbedUrl(lesson.VideoUrl),
+                    VideoUrl = VideoUrl.ToEmbedUrl(lesson.VideoUrl),
                     OrderNumber = lesson.OrderNumber,
                     IsFreePreview = lesson.IsFreePreview
                 })
@@ -158,7 +131,7 @@ namespace Web.BLL.ServicesImplement
                     OrderNumber = item.OrderNumber,
                     Title = item.Title,
                     Content = item.Content,
-                    VideoUrl = YoutubeVideoUrl.ToEmbedUrl(item.VideoUrl),
+                    VideoUrl = VideoUrl.ToEmbedUrl(item.VideoUrl),
                     CourseTitle = item.Course.Title
                 })
                 .FirstOrDefaultAsync(cancellationToken);
@@ -215,44 +188,31 @@ namespace Web.BLL.ServicesImplement
                     OrderNumber = lesson.OrderNumber,
                     Title = lesson.Title,
                     Content = lesson.Content,
-                    VideoUrl = YoutubeVideoUrl.ToEmbedUrl(lesson.VideoUrl),
+                    VideoUrl = VideoUrl.ToEmbedUrl(lesson.VideoUrl),
                     CourseTitle = lesson.Course.Title
                 })
                 .FirstOrDefaultAsync(cancellationToken);
         }
 
-        public async Task<int> GetNextOrderNumberAsync(int courseId, CancellationToken cancellationToken = default)
+        public async Task<int> GetNextOrderNumberAsync(ActorContext actor, int courseId, CancellationToken cancellationToken = default)
         {
-            var highestOrder = await _context.Lessons
+            var lessons = _context.Lessons
                 .AsNoTracking()
-                .Where(lesson => lesson.CourseId == courseId)
+                .Where(lesson => lesson.CourseId == courseId);
+            if (!actor.IsAdmin)
+            {
+                lessons = lessons.Where(lesson => lesson.Course.InstructorId == actor.InstructorId);
+            }
+
+            var highestOrder = await lessons
                 .Select(lesson => (int?)lesson.OrderNumber)
                 .MaxAsync(cancellationToken);
             return (highestOrder ?? 0) + 1;
         }
 
-        public async Task<int> GetNextOrderNumberForInstructorAsync(string instructorId, int courseId, CancellationToken cancellationToken = default)
+        public async Task<OperationResult> CreateAsync(ActorContext actor, LessonDto dto, CancellationToken cancellationToken = default)
         {
-            var highestOrder = await _context.Lessons
-                .AsNoTracking()
-                .Where(lesson => lesson.CourseId == courseId && lesson.Course.InstructorId == instructorId)
-                .Select(lesson => (int?)lesson.OrderNumber)
-                .MaxAsync(cancellationToken);
-            return (highestOrder ?? 0) + 1;
-        }
-
-        public Task<OperationResult> CreateAsync(LessonDto dto, CancellationToken cancellationToken = default)
-        {
-            return CreateCoreAsync(dto, null, cancellationToken);
-        }
-
-        public Task<OperationResult> CreateForInstructorAsync(string instructorId, LessonDto dto, CancellationToken cancellationToken = default)
-        {
-            return CreateCoreAsync(dto, instructorId, cancellationToken);
-        }
-
-        private async Task<OperationResult> CreateCoreAsync(LessonDto dto, string? instructorId, CancellationToken cancellationToken)
-        {
+            var instructorId = actor.IsAdmin ? null : actor.InstructorId;
             if (dto.OrderNumber < 1)
             {
                 return new OperationResult(false, "يجب أن يكون رقم الترتيب 1 أو أكثر.");
@@ -274,10 +234,10 @@ namespace Web.BLL.ServicesImplement
                 return new OperationResult(false, "الكورس غير موجود.");
             }
 
-            var videoUrl = YoutubeVideoUrl.ToEmbedUrl(dto.VideoUrl);
+            var videoUrl = VideoUrl.ToEmbedUrl(dto.VideoUrl);
             if (!string.IsNullOrWhiteSpace(dto.VideoUrl) && videoUrl is null)
             {
-                return new OperationResult(false, "أدخل رابط فيديو YouTube صالحًا.");
+                return new OperationResult(false, "أدخل رابط فيديو صالحًا.");
             }
 
             if (await OrderNumberExistsAsync(dto.CourseId, dto.OrderNumber, null, instructorId, cancellationToken))
@@ -315,18 +275,11 @@ namespace Web.BLL.ServicesImplement
             }
         }
 
-        public Task<OperationResult> UpdateAsync(int id, LessonDto dto, CancellationToken cancellationToken = default)
+        public async Task<OperationResult> UpdateAsync(ActorContext actor, int id, LessonDto dto, CancellationToken cancellationToken = default)
         {
-            return UpdateCoreAsync(id, dto, null, null, cancellationToken);
-        }
+            var instructorId = actor.IsAdmin ? null : actor.InstructorId;
+            var isFreePreview = actor.IsAdmin ? (bool?)null : dto.IsFreePreview;
 
-        public Task<OperationResult> UpdateForInstructorAsync(string instructorId, int id, LessonDto dto, CancellationToken cancellationToken = default)
-        {
-            return UpdateCoreAsync(id, dto, instructorId, dto.IsFreePreview, cancellationToken);
-        }
-
-        private async Task<OperationResult> UpdateCoreAsync(int id, LessonDto dto, string? instructorId, bool? isFreePreview, CancellationToken cancellationToken)
-        {
             var lessonQuery = _context.Lessons.Where(item => item.LessonId == id);
             if (instructorId is not null)
             {
@@ -349,10 +302,10 @@ namespace Web.BLL.ServicesImplement
                 return new OperationResult(false, "عنوان الدرس ومحتواه مطلوبان.");
             }
 
-            var videoUrl = YoutubeVideoUrl.ToEmbedUrl(dto.VideoUrl);
+            var videoUrl = VideoUrl.ToEmbedUrl(dto.VideoUrl);
             if (!string.IsNullOrWhiteSpace(dto.VideoUrl) && videoUrl is null)
             {
-                return new OperationResult(false, "أدخل رابط فيديو YouTube صالحًا.");
+                return new OperationResult(false, "أدخل رابط فيديو صالحًا.");
             }
 
             if (await OrderNumberExistsAsync(lesson.CourseId, dto.OrderNumber, id, instructorId, cancellationToken))

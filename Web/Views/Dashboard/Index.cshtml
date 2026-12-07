@@ -1,22 +1,35 @@
-﻿@model Web.ViewModel.DashboardViewModel
+@model Web.ViewModel.DashboardViewModel
 
 @{
-	Layout = "_LayoutDashboard";
-	ViewData["Title"] = "لوحة الطالب";
+    Layout = "_LayoutDashboard";
+    ViewData["Title"] = "لوحة الطالب";
 }
-<main class="dashboard-page">
+<main id="main-content" class="dashboard-page">
     <section class="page-hero">
-        <div class="container">
-            <span class="eyebrow">مساحتك التعليمية</span>
-            <h1>أهلاً بك في لوحة الطالب</h1>
-            <p>تابع تقدمك واستكمل الكورسات التي بدأت بها.</p>
+        <div class="container" style="display: flex; align-items: center; justify-content: space-between; gap: 16px; flex-wrap: wrap;">
+            <div>
+                <span class="eyebrow">مساحتك التعليمية</span>
+                <h1>أهلاً بك في لوحة الطالب</h1>
+                <p>تابع تقدمك واستكمل الكورسات التي بدأت بها.</p>
+            </div>
+            <div style="display: flex; gap: 10px; flex-wrap: wrap;">
+                <a asp-controller="Courses" asp-action="Index" class="btn btn-white btn-small">تصفح الكورسات</a>
+                <a asp-controller="Certificates" asp-action="Index" class="btn btn-light btn-small">شهاداتي</a>
+            </div>
         </div>
     </section>
+
     <section class="section">
         <div class="container">
             <div class="dashboard-stats">
-                <div class="stat-card"><span>الكورسات المسجل بها</span><strong>@Model.EnrolledCourseCount</strong></div>
-                <div class="stat-card"><span>الدروس المكتملة</span><strong>@Model.CompletedLessonCount</strong></div>
+                <div class="stat-card">
+                    <span>الكورسات المسجل بها</span>
+                    <strong>@Model.EnrolledCourseCount</strong>
+                </div>
+                <div class="stat-card">
+                    <span>الدروس المكتملة</span>
+                    <strong>@Model.CompletedLessonCount</strong>
+                </div>
                 <div class="stat-card stat-progress-card">
                     <span>نسبة التقدم الكلية</span>
                     <strong>@Model.OverallProgressPercentage.ToString("0.#")%</strong>
@@ -25,56 +38,68 @@
                     </div>
                 </div>
             </div>
-            <div class="section-heading dashboard-heading">
+
+            <div class="section-heading">
                 <div>
                     <span class="eyebrow">واصل التقدم</span>
                     <h2>كورساتي</h2>
-                </div><a asp-controller="Courses" asp-action="index" class="text-link">اكتشف المزيد ←</a>
-                <a asp-controller="Certificates" asp-action="Index" class="text-link">شهاداتي</a>
+                </div>
+                <a asp-controller="Courses" asp-action="Index" class="text-link">اكتشف المزيد <span aria-hidden="true">←</span></a>
             </div>
+
             @if (Model.Courses.Count == 0)
             {
-                <p class="empty-state">لا توجد كورسات مسجل بها حاليًا. <a class="text-link" asp-controller="Courses" asp-action="Index">استكشف الكورسات</a></p>
+                <div class="catalog-empty-state">
+                    <h2>لا توجد كورسات مسجل بها حاليًا</h2>
+                    <p>ابدأ باختيار أول كورس لك من مكتبة التعلم.</p>
+                    <a class="btn btn-primary" asp-controller="Courses" asp-action="Index">استكشف الكورسات</a>
+                </div>
             }
             else
             {
-                @foreach (var course in Model.Courses)
-                {
-                    <div class="dashboard-course">
-                        <div class="mini-cover cover-purple">@course.CategoryName</div>
-                        <div class="dashboard-course-info">
-                            <h3>@course.Title</h3>
-                            <p>@course.CompletedLessonCount من @course.LessonCount درس مكتمل</p>
-                            <div class="dashboard-course-progress">
-                                <div class="progress-track" role="progressbar" aria-label="نسبة إنجاز @course.Title" aria-valuemin="0" aria-valuemax="100" aria-valuenow="@(course.ProgressPercentage.ToString("0.#", System.Globalization.CultureInfo.InvariantCulture))">
-                                    <span style="width:@course.ProgressWidth"></span>
+                <div class="dashboard-courses-list">
+                    @foreach (var course in Model.Courses)
+                    {
+                        <article class="dashboard-course">
+                            <div class="mini-cover">@course.CategoryName</div>
+                            <div class="dashboard-course-info">
+                                <h3>@course.Title</h3>
+                                <p class="tabular-nums">@course.CompletedLessonCount من @course.LessonCount درس مكتمل</p>
+                                <div class="dashboard-course-progress">
+                                    <div class="progress-track" role="progressbar" aria-label="نسبة إنجاز @course.Title" aria-valuemin="0" aria-valuemax="100" aria-valuenow="@(course.ProgressPercentage.ToString("0.#", System.Globalization.CultureInfo.InvariantCulture))">
+                                        <span style="width:@course.ProgressWidth"></span>
+                                    </div>
+                                    <strong>@course.ProgressPercentage.ToString("0.#")%</strong>
                                 </div>
-                                <strong>@course.ProgressPercentage.ToString("0.#")%</strong>
+                                <div style="display: flex; align-items: center; gap: 14px; flex-wrap: wrap; margin-top: 2px;">
+                                    @if (course.NextLessonTitle is not null)
+                                    {
+                                        <small class="muted">الخطوة التالية: @course.NextLessonTitle</small>
+                                    }
+                                    <a class="text-link" style="font-size: 0.86rem;" asp-controller="CourseCommunity" asp-action="Index" asp-route-courseId="@course.CourseId">مجتمع الكورس</a>
+                                </div>
                             </div>
-                            @if (course.NextLessonTitle is not null)
-                            {
-                                <small>الخطوة التالية: @course.NextLessonTitle</small>
-                            }
-                            <a class="text-link" asp-controller="CourseCommunity" asp-action="Index" asp-route-courseId="@course.CourseId">مجتمع الكورس</a>
-                        </div>
-                        @if (course.NextAction == Web.BLL.DTOs.DashboardNextAction.TakeQuiz && course.NextLessonId.HasValue)
-                        {
-                            <a class="btn btn-primary btn-small" asp-controller="Quizzes" asp-action="Take" asp-route-lessonId="@course.NextLessonId.Value">ابدأ الاختبار</a>
-                        }
-                        else if (course.NextAction == Web.BLL.DTOs.DashboardNextAction.ContinueLesson && course.NextLessonId.HasValue)
-                        {
-                            <a class="btn btn-primary btn-small" asp-controller="Lessons" asp-action="Details" asp-route-id="@course.NextLessonId.Value">استكمل</a>
-                        }
-                        else if (course.NextAction == Web.BLL.DTOs.DashboardNextAction.CourseComplete)
-                        {
-                            <a class="btn btn-outline btn-small" asp-controller="Courses" asp-action="Details" asp-route-id="@course.CourseId">عرض الكورس</a>
-                        }
-                        else
-                        {
-                            <small class="muted">لا توجد دروس حاليًا.</small>
-                        }
-                    </div>
-                }
+                            <div style="display: flex; align-items: center; gap: 8px;">
+                                @if (course.NextAction == Web.BLL.DTOs.DashboardNextAction.TakeQuiz && course.NextLessonId.HasValue)
+                                {
+                                    <a class="btn btn-violet btn-small" asp-controller="Quizzes" asp-action="Take" asp-route-lessonId="@course.NextLessonId.Value">ابدأ الاختبار</a>
+                                }
+                                else if (course.NextAction == Web.BLL.DTOs.DashboardNextAction.ContinueLesson && course.NextLessonId.HasValue)
+                                {
+                                    <a class="btn btn-primary btn-small" asp-controller="Lessons" asp-action="Details" asp-route-id="@course.NextLessonId.Value">استكمل</a>
+                                }
+                                else if (course.NextAction == Web.BLL.DTOs.DashboardNextAction.CourseComplete)
+                                {
+                                    <a class="btn btn-outline btn-small" asp-controller="Courses" asp-action="Details" asp-route-id="@course.CourseId">عرض الكورس</a>
+                                }
+                                else
+                                {
+                                    <small class="muted">لا توجد دروس حاليًا.</small>
+                                }
+                            </div>
+                        </article>
+                    }
+                </div>
             }
         </div>
     </section>

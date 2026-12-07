@@ -4,15 +4,20 @@
     ViewData["Title"] = "اختبار " + Model.LessonTitle;
 }
 
-<main class="quiz-page">
+<main id="main-content" class="quiz-page">
     <section class="page-hero quiz-page-hero">
         <div class="container">
-            <a class="text-link" asp-controller="Lessons" asp-action="Details" asp-route-id="@Model.LessonId">العودة إلى الدرس</a>
-            <span class="eyebrow">اختبار الدرس</span>
+            <nav class="breadcrumb" aria-label="مسار التنقل">
+                <a asp-controller="Lessons" asp-action="Details" asp-route-id="@Model.LessonId">العودة إلى الدرس</a>
+                <span aria-hidden="true">/</span>
+                <span>اختبار الدرس</span>
+            </nav>
+            <span class="eyebrow">اختبار تفاعلي</span>
             <h1>@Model.LessonTitle</h1>
-            <p>درجة النجاح المطلوبة: @Model.PassingPercent٪</p>
+            <p class="tabular-nums">درجة النجاح المطلوبة: @Model.PassingPercent٪ — عدد الأسئلة: @Model.Questions.Count</p>
         </div>
     </section>
+
     <section class="section quiz-section">
         <div class="container">
             <partial name="_FlashMessage" />
@@ -22,7 +27,10 @@
                 {
                     var question = Model.Questions[index];
                     <fieldset class="quiz-question">
-                        <legend><span class="quiz-question-number">@(index + 1)</span><span class="quiz-question-text" data-quiz-content>@question.Text</span></legend>
+                        <legend>
+                            <span class="quiz-question-number tabular-nums">@(index + 1)</span>
+                            <span class="quiz-question-text" data-quiz-content>@question.Text</span>
+                        </legend>
                         <div class="quiz-choices">
                             @foreach (var answer in question.Answers)
                             {
@@ -34,7 +42,7 @@
                         </div>
                     </fieldset>
                 }
-                <button class="btn btn-primary" type="submit">إرسال الإجابات</button>
+                <button class="btn btn-violet" type="submit" style="justify-self: start;">إرسال الإجابات</button>
             </form>
         </div>
     </section>

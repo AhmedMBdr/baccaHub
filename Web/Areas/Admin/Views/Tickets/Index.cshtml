@@ -4,67 +4,70 @@
     ViewData["Title"] = "تذاكر الدعم";
 }
 
-<section class="section">
-    <div class="admin-page-heading">
-        <div>
-            <p class="eyebrow">الدعم الفني</p>
-            <h1>تذاكر الدعم</h1>
-        </div>
+<div class="admin-page-heading">
+    <div>
+        <p class="eyebrow">الدعم الفني</p>
+        <h1>تذاكر الدعم</h1>
     </div>
+</div>
 
-    <div class="admin-actions">
-        <a class="btn btn-outline btn-small" asp-action="Index">الكل</a>
-        <a class="btn btn-outline btn-small" asp-action="Index" asp-route-status="@TicketStatus.Open">مفتوحة</a>
-        <a class="btn btn-outline btn-small" asp-action="Index" asp-route-status="@TicketStatus.InProgress">قيد المعالجة</a>
-        <a class="btn btn-outline btn-small" asp-action="Index" asp-route-status="@TicketStatus.Resolved">تم الحل</a>
-        <a class="btn btn-outline btn-small" asp-action="Index" asp-route-status="@TicketStatus.Closed">مغلقة</a>
-    </div>
+<div class="admin-actions" style="margin-bottom: 20px;">
+    <a class="btn btn-outline btn-small" asp-action="Index">الكل</a>
+    <a class="btn btn-outline btn-small" asp-action="Index" asp-route-status="@TicketStatus.Open">مفتوحة</a>
+    <a class="btn btn-outline btn-small" asp-action="Index" asp-route-status="@TicketStatus.InProgress">قيد المعالجة</a>
+    <a class="btn btn-outline btn-small" asp-action="Index" asp-route-status="@TicketStatus.Resolved">تم الحل</a>
+    <a class="btn btn-outline btn-small" asp-action="Index" asp-route-status="@TicketStatus.Closed">مغلقة</a>
+</div>
 
-    @if (Model.Count == 0)
-    {
-        <p class="admin-empty">لا توجد تذاكر مطابقة.</p>
-    }
-    else
-    {
+@if (Model.Count == 0)
+{
+    <p class="admin-empty">لا توجد تذاكر مطابقة.</p>
+}
+else
+{
+    <div style="display: grid; gap: 16px;">
         @foreach (var ticket in Model)
         {
-            <article class="admin-form">
-                <div class="admin-page-heading">
-                    <h2>@ticket.Subject</h2>
+            <article class="ui-card" style="padding: 22px; display: grid; gap: 12px;">
+                <div class="review-heading" style="margin-bottom: 0;">
+                    <h2 style="margin: 0; font-size: 1.15rem; font-weight: 800;">@ticket.Subject</h2>
                     <span class="admin-badge">@StatusLabel(ticket.Status)</span>
                 </div>
-                <p class="muted">
-                    @ticket.UserName — @ticket.Category —
-                    @ticket.CreatedAt.ToLocalTime().ToString("g")
+                <p class="muted" style="margin: 0; font-size: 0.88rem;">
+                    @ticket.UserName — @ticket.Category — @ticket.CreatedAt.ToLocalTime().ToString("g")
                 </p>
                 @if (!string.IsNullOrWhiteSpace(ticket.GuestEmail))
                 {
-                    <p class="muted">بريد الزائر: <a href="mailto:@ticket.GuestEmail" dir="ltr">@ticket.GuestEmail</a></p>
-                    <a class="btn btn-outline btn-small" href="@GuestMailto(ticket)">مراسلة الزائر</a>
+                    <div style="display: flex; align-items: center; gap: 10px; flex-wrap: wrap;">
+                        <span class="muted">بريد الزائر: <a href="mailto:@ticket.GuestEmail" dir="ltr">@ticket.GuestEmail</a></span>
+                        <a class="btn btn-outline btn-small" href="@GuestMailto(ticket)">مراسلة الزائر</a>
+                    </div>
                 }
-                <p>@ticket.Message</p>
+                <p style="margin: 0;">@ticket.Message</p>
                 @if (!string.IsNullOrWhiteSpace(ticket.AdminReply))
                 {
-                    <div class="admin-notice admin-notice-success">
+                    <div class="admin-notice admin-notice-success" style="margin: 0;">
                         <strong>الرد الحالي:</strong> @ticket.AdminReply
                     </div>
                 }
-                <form asp-action="Reply" method="post">
+                <form asp-action="Reply" method="post" style="display: grid; gap: 10px;">
                     <input type="hidden" name="id" value="@ticket.SupportTicketId" />
-                    <div class="form-group">
+                    <div class="admin-field" style="margin-bottom: 0;">
                         <label for="reply-@ticket.SupportTicketId">رد الإدارة</label>
                         <textarea id="reply-@ticket.SupportTicketId" name="reply" rows="3" maxlength="3000">@ticket.AdminReply</textarea>
                     </div>
-                    <label class="checkbox-label">
+                    <label class="remember">
                         <input type="checkbox" name="resolve" value="true" checked="@(ticket.Status == TicketStatus.Resolved)" />
                         إغلاق التذكرة بعد الرد
                     </label>
-                    <button class="btn btn-primary btn-small" type="submit">حفظ الرد</button>
+                    <div>
+                        <button class="btn btn-primary btn-small" type="submit">حفظ الرد</button>
+                    </div>
                 </form>
             </article>
         }
-    }
-</section>
+    </div>
+}
 
 @functions {
     private static string GuestMailto(Web.BLL.DTOs.SupportTicketDto ticket) =>

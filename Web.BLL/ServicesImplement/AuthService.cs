@@ -1,7 +1,7 @@
-﻿using System.IO;
+using System.IO;
 using Web.BLL.DTOs;
 using Web.BLL.ServicesInterfaces;
-using Web.DAL.Entites;
+using Web.DAL.Entities;
 using Web.DAL.Enums;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.Extensions.Logging;

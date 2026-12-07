@@ -4,44 +4,66 @@
     ViewData["Title"] = "التسجيل كمدرب";
 }
 
-<main class="auth-section">
-    <div class="auth-card">
-        <div class="auth-symbol">B</div>
-        <span class="eyebrow">انضم إلى مدربينا</span>
-        <h1>التسجيل كمدرب</h1>
-        <p class="muted">سيتم تفعيل الحساب بعد مراجعة ملف الإثبات من الإدارة.</p>
+<main id="main-content" class="auth-section">
+    <div class="auth-split">
+        <div class="auth-promo">
+            <div>
+                <span class="eyebrow" style="background: rgba(59,158,255,0.2); color: #93c5fd;">انضم إلى مدربينا</span>
+                <h2>شارك خبرتك مع آلاف الطلاب</h2>
+                <p>أنشئ دوراتك، أدر الدروس والاختبارات، وتابع أرباحك من خلال لوحة المدرب المتكاملة.</p>
+                <ul class="auth-benefits">
+                    <li><span class="auth-benefit-icon" aria-hidden="true">✓</span> محرر دروس متكامل مع فيديو واختبارات</li>
+                    <li><span class="auth-benefit-icon" aria-hidden="true">✓</span> إدارة الكوبونات وتتبع الأرباح</li>
+                    <li><span class="auth-benefit-icon" aria-hidden="true">✓</span> تفعيل الحساب بعد مراجعة ملف الإثبات</li>
+                </ul>
+            </div>
+            <small style="color: var(--text-on-dark-muted);">مراجعة سريعة من فريق الإدارة</small>
+        </div>
 
-        <form class="demo-form" asp-controller="Account" asp-action="InstructorRegistration" method="post" enctype="multipart/form-data">
-            <div asp-validation-summary="ModelOnly" class="form-message text-danger"></div>
-            <label>
-                الاسم بالكامل
-                <input asp-for="FullName" type="text" autocomplete="name" />
-                <span asp-validation-for="FullName" class="text-danger"></span>
-            </label>
-            <label>
-                البريد الإلكتروني
-                <input asp-for="Email" type="email" autocomplete="email" />
-                <span asp-validation-for="Email" class="text-danger"></span>
-            </label>
-            <label>
-                كلمة المرور
-                <input asp-for="Password" type="password" autocomplete="new-password" />
-                <span asp-validation-for="Password" class="text-danger"></span>
-            </label>
-            <label>
-                تأكيد كلمة المرور
-                <input asp-for="ConfirmPassword" type="password" autocomplete="new-password" />
-                <span asp-validation-for="ConfirmPassword" class="text-danger"></span>
-            </label>
-            <label>
-                ملف الإثبات (PDF أو JPG أو PNG أو DOCX، بحد أقصى 10 ميجابايت)
-                <input asp-for="Credential" type="file" accept=".pdf,.jpg,.png,.docx" />
-                <span asp-validation-for="Credential" class="text-danger"></span>
-            </label>
-            <button class="btn btn-primary btn-full" type="submit">إرسال طلب التسجيل</button>
-        </form>
+        <div class="auth-form-panel">
+            <span class="eyebrow">طلب انضمام مدرب</span>
+            <h1>التسجيل كمدرب</h1>
+            <p class="muted" style="margin: 0;">سيتم تفعيل الحساب بعد مراجعة ملف الإثبات من الإدارة.</p>
 
-        <p class="auth-bottom"><a asp-controller="Account" asp-action="Register">العودة إلى تسجيل الطلاب</a></p>
+            <form asp-controller="Account" asp-action="InstructorRegistration" method="post" enctype="multipart/form-data">
+                <div asp-validation-summary="ModelOnly" class="form-message error" role="alert"></div>
+
+                <label>
+                    الاسم بالكامل
+                    <input asp-for="FullName" type="text" autocomplete="name" />
+                    <span asp-validation-for="FullName" class="text-danger"></span>
+                </label>
+
+                <label>
+                    البريد الإلكتروني
+                    <input asp-for="Email" type="email" autocomplete="email" dir="ltr" placeholder="name@example.com" />
+                    <span asp-validation-for="Email" class="text-danger"></span>
+                </label>
+
+                <div class="auth-row-2">
+                    <label>
+                        كلمة المرور
+                        <input asp-for="Password" type="password" autocomplete="new-password" />
+                        <span asp-validation-for="Password" class="text-danger"></span>
+                    </label>
+                    <label>
+                        تأكيد كلمة المرور
+                        <input asp-for="ConfirmPassword" type="password" autocomplete="new-password" />
+                        <span asp-validation-for="ConfirmPassword" class="text-danger"></span>
+                    </label>
+                </div>
+
+                <label>
+                    ملف الإثبات (PDF أو JPG أو PNG أو DOCX، بحد أقصى 10 ميجابايت)
+                    <input asp-for="Credential" type="file" accept=".pdf,.jpg,.png,.docx" />
+                    <span asp-validation-for="Credential" class="text-danger"></span>
+                </label>
+
+                <button class="btn btn-primary btn-full" type="submit">إرسال طلب التسجيل</button>
+            </form>
+
+            <p class="auth-bottom"><a asp-controller="Account" asp-action="Register">العودة إلى تسجيل الطلاب</a></p>
+        </div>
     </div>
 </main>
 

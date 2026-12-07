@@ -2,15 +2,15 @@ using Microsoft.EntityFrameworkCore;
 using Web.BLL.DTOs;
 using Web.BLL.ServicesInterfaces;
 using Web.DAL.Context;
-using Web.DAL.Entites;
+using Web.DAL.Entities;
 
 namespace Web.BLL.ServicesImplement;
 
 public sealed class CourseAnnouncementService : ICourseAnnouncementService
 {
-    private readonly EcommerceDbContext _context;
+    private readonly AppDbContext _context;
 
-    public CourseAnnouncementService(EcommerceDbContext context) => _context = context;
+    public CourseAnnouncementService(AppDbContext context) => _context = context;
 
     public async Task<IReadOnlyList<CourseAnnouncementDto>> GetForInstructorAsync(string instructorId, int courseId, CancellationToken cancellationToken = default)
     {

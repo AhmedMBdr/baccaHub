@@ -4,7 +4,7 @@ using Web.BLL;
 using Web.BLL.DTOs;
 using Web.BLL.ServicesInterfaces;
 using Web.DAL.Context;
-using Web.DAL.Entites;
+using Web.DAL.Entities;
 using Web.DAL.Enums;
 
 namespace Web.BLL.ServicesImplement;
@@ -21,10 +21,10 @@ public sealed class CertificateService : ICertificateService
         public DateTime IssuedAt { get; set; }
     }
 
-    private readonly EcommerceDbContext _context;
+    private readonly AppDbContext _context;
     private readonly ILogger<CertificateService> _logger;
 
-    public CertificateService(EcommerceDbContext context, ILogger<CertificateService> logger)
+    public CertificateService(AppDbContext context, ILogger<CertificateService> logger)
     {
         _context = context;
         _logger = logger;
@@ -118,7 +118,7 @@ public sealed class CertificateService : ICertificateService
             UserId = enrollment.UserId,
             Title = "تم إصدار شهادة إتمام",
             Message = $"تهانينا! حصلت على شهادة إتمام كورس {enrollment.CourseTitle}.",
-            LinkUrl = $"/Certificates/View/{certificateCode}",
+            LinkUrl = $"/Certificates/View?code={certificateCode}",
             CreatedAt = DateTime.UtcNow
         };
 

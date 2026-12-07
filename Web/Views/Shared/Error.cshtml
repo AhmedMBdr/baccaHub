@@ -1,15 +1,17 @@
-﻿@model Web.ViewModel.ErrorViewModel
+@model Web.ViewModel.ErrorViewModel
 @{
-    ViewData["Title"] = "حدث خطأ";
+    ViewData["Title"] = Model.Title;
 }
 
-<main class="section">
-    <div class="container">
-        <h1>حدث خطأ أثناء معالجة طلبك.</h1>
+<main id="main-content" class="auth-section">
+    <div class="auth-card">
+        <span class="ui-badge ui-badge-danger" style="margin-bottom: 12px;">@Model.StatusCode</span>
+        <h1 style="margin: 0 0 10px; font-weight: 800;">@Model.Title</h1>
+        <p class="muted" style="margin-bottom: 18px;">@Model.Message</p>
         @if (Model.ShowRequestId)
         {
-            <p>رقم الطلب: <code dir="ltr">@Model.RequestId</code></p>
+            <p class="muted" style="margin-bottom: 18px;">رقم الطلب: <code dir="ltr">@Model.RequestId</code></p>
         }
-        <a class="btn btn-primary" asp-controller="Home" asp-action="Index">العودة إلى الرئيسية</a>
+        <a class="btn btn-primary btn-full" asp-controller="Home" asp-action="Index">العودة إلى الرئيسية</a>
     </div>
 </main>

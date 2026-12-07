@@ -46,7 +46,7 @@ namespace Web.Areas.Admin.Controllers
             {
                 CourseId = course.CourseId,
                 Title = course.Title,
-                Descripation = course.Descripation,
+                Description = course.Description,
                 CategoryName = course.CategoryName,
                 IsAdminPreview = true,
                 Lessons = course.Lessons.Select(lesson => new CourseDetailsLessonViewModel
@@ -75,7 +75,7 @@ namespace Web.Areas.Admin.Controllers
                 return View(model);
             }
 
-            var result = await _courseService.CreateAsync(ToDto(model), cancellationToken);
+            var result = await _courseService.CreateAsync(ActorContext, ToDto(model), cancellationToken);
             if (!result.Succeeded)
             {
                 ModelState.AddModelError(string.Empty, result.Error ?? "تعذر إنشاء الكورس.");
@@ -90,7 +90,7 @@ namespace Web.Areas.Admin.Controllers
         [HttpGet]
         public async Task<IActionResult> Edit(int id, CancellationToken cancellationToken)
         {
-            var course = await _courseService.GetForEditAsync(id, cancellationToken);
+            var course = await _courseService.GetForEditAsync(ActorContext, id, cancellationToken);
             if (course is null)
             {
                 return NotFound();
@@ -104,7 +104,7 @@ namespace Web.Areas.Admin.Controllers
         [HttpPost, ValidateAntiForgeryToken]
         public async Task<IActionResult> Edit(int id, AdminCourseViewModel model, CancellationToken cancellationToken)
         {
-            var course = await _courseService.GetForEditAsync(id, cancellationToken);
+            var course = await _courseService.GetForEditAsync(ActorContext, id, cancellationToken);
             if (course is null)
             {
                 return NotFound();
@@ -117,7 +117,7 @@ namespace Web.Areas.Admin.Controllers
                 return View(model);
             }
 
-            var result = await _courseService.UpdateAsync(id, ToDto(model), cancellationToken);
+            var result = await _courseService.UpdateAsync(ActorContext, id, ToDto(model), cancellationToken);
             if (!result.Succeeded)
             {
                 if (result.Error == "الكورس غير موجود.")
@@ -138,14 +138,14 @@ namespace Web.Areas.Admin.Controllers
         [HttpGet]
         public async Task<IActionResult> Delete(int id, CancellationToken cancellationToken)
         {
-            var course = await _courseService.GetForEditAsync(id, cancellationToken);
+            var course = await _courseService.GetForEditAsync(ActorContext, id, cancellationToken);
             return course is null ? NotFound() : View(ToViewModel(course));
         }
 
         [HttpPost, ActionName("Delete"), ValidateAntiForgeryToken]
         public async Task<IActionResult> DeleteConfirmed(int id, CancellationToken cancellationToken)
         {
-            var course = await _courseService.GetForEditAsync(id, cancellationToken);
+            var course = await _courseService.GetForEditAsync(ActorContext, id, cancellationToken);
             if (course is null)
             {
                 return NotFound();
@@ -216,7 +216,7 @@ namespace Web.Areas.Admin.Controllers
                 return BadRequest(ModelState);
             }
 
-            var result = await _courseService.SetPublishedAsync(id, isPublished, cancellationToken);
+            var result = await _courseService.SetPublishedAsync(ActorContext, id, isPublished, cancellationToken);
             if (!result.Succeeded)
             {
                 if (result.Error == "الكورس غير موجود.")
@@ -254,7 +254,7 @@ namespace Web.Areas.Admin.Controllers
             {
                 CourseId = dto.CourseId,
                 Title = dto.Title,
-                Descripation = dto.Descripation,
+                Description = dto.Description,
                 ImageURL = dto.ImageURL,
                 CategoryId = dto.CategoryId,
                 CategoryName = dto.CategoryName,
@@ -273,7 +273,7 @@ namespace Web.Areas.Admin.Controllers
             {
                 CourseId = model.CourseId,
                 Title = model.Title,
-                Descripation = model.Descripation,
+                Description = model.Description,
                 ImageURL = model.ImageURL,
                 CategoryId = model.CategoryId,
                 Price = model.Price,

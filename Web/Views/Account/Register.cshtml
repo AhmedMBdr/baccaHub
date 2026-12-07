@@ -1,55 +1,67 @@
-﻿@using Web.ViewModel
+@using Web.ViewModel
 @model RegisterViewModel
 @{
     Layout = "_AuthLayout";
     ViewData["Title"] = "إنشاء حساب";
 }
-<main class="auth-section">
-    <div class="auth-card">
-        <div class="auth-symbol">B</div>
-        <span class="eyebrow">انضم إلى مجتمعنا</span>
-        <h1>إنشاء حساب جديد</h1>
-        <p class="muted">أنشئ حسابك وابدأ التعلم مجانًا.</p>
+<main id="main-content" class="auth-section">
+    <div class="auth-split">
+        <div class="auth-promo">
+            <div>
+                <span class="eyebrow" style="background: rgba(59,158,255,0.2); color: #93c5fd;">انضم إلى مجتمعنا</span>
+                <h2>ابدأ التعلم بخطوات منظمة وواضحة</h2>
+                <p>أنشئ حسابك المجاني الآن واحصل على وصول فوري إلى الكورسات والمسارات التعليمية.</p>
+                <ul class="auth-benefits">
+                    <li><span class="auth-benefit-icon" aria-hidden="true">✓</span> وصول مجاني للكورسات المفتوحة</li>
+                    <li><span class="auth-benefit-icon" aria-hidden="true">✓</span> مجتمع تفاعلي للأسئلة والنقاش</li>
+                    <li><span class="auth-benefit-icon" aria-hidden="true">✓</span> لوحة طالب لمتابعة الإنجاز</li>
+                </ul>
+            </div>
+            <small style="color: var(--text-on-dark-muted);">هل تريد تقديم دورات؟ <a asp-controller="Account" asp-action="InstructorRegistration" style="color: #93c5fd; font-weight: 700;">سجل كمدرب</a></small>
+        </div>
 
-        <form class="demo-form" asp-controller="Account" asp-action="Register" method="post">
+        <div class="auth-form-panel">
+            <span class="eyebrow">حساب طالب جديد</span>
+            <h1>إنشاء حساب جديد</h1>
+            <p class="muted" style="margin: 0;">أنشئ حسابك وابدأ التعلم مجانًا.</p>
 
-            <div asp-validation-summary="ModelOnly" class="form-message text-danger"></div>
+            <form asp-controller="Account" asp-action="Register" method="post">
+                <div asp-validation-summary="ModelOnly" class="form-message error" role="alert"></div>
 
-            <label>
-                الاسم بالكامل
-                <input asp-for="FullName" type="text" autocomplete="name" placeholder="اكتب اسمك" />
-                <span asp-validation-for="FullName" class="text-danger"></span>
-            </label>
+                <label>
+                    الاسم بالكامل
+                    <input asp-for="FullName" type="text" autocomplete="name" placeholder="اكتب اسمك" />
+                    <span asp-validation-for="FullName" class="text-danger"></span>
+                </label>
 
-            <label>
-                البريد الإلكتروني
-                <input asp-for="Email" type="email" autocomplete="email" placeholder="name@example.com" />
-                <span asp-validation-for="Email" class="text-danger"></span>
-            </label>
+                <label>
+                    البريد الإلكتروني
+                    <input asp-for="Email" type="email" autocomplete="email" dir="ltr" placeholder="name@example.com" />
+                    <span asp-validation-for="Email" class="text-danger"></span>
+                </label>
 
-            <label>
-                كلمة المرور
-                <input asp-for="Password" type="password" autocomplete="new-password" placeholder="8 أحرف على الأقل" />
-                <span asp-validation-for="Password" class="text-danger"></span>
-            </label>
+                <div class="auth-row-2">
+                    <label>
+                        كلمة المرور
+                        <input asp-for="Password" type="password" autocomplete="new-password" placeholder="8 أحرف على الأقل" />
+                        <span asp-validation-for="Password" class="text-danger"></span>
+                    </label>
 
-            <label>
-                تأكيد كلمة المرور
-                <input asp-for="ConfirmPassword" type="password" autocomplete="new-password" placeholder="أعد كتابة كلمة المرور" />
-                <span asp-validation-for="ConfirmPassword" class="text-danger"></span>
-            </label>
+                    <label>
+                        تأكيد كلمة المرور
+                        <input asp-for="ConfirmPassword" type="password" autocomplete="new-password" placeholder="أعد كتابة كلمة المرور" />
+                        <span asp-validation-for="ConfirmPassword" class="text-danger"></span>
+                    </label>
+                </div>
 
-            <button class="btn btn-primary btn-full" type="submit">إنشاء الحساب</button>
-        </form>
+                <button class="btn btn-primary btn-full" type="submit">إنشاء الحساب</button>
+            </form>
 
-        <p class="auth-bottom">
-            لديك حساب بالفعل؟
-            <a asp-controller="Account" asp-action="Login">سجل الدخول</a>
-        </p>
-        <p class="auth-bottom">
-            هل تريد تقديم دورات؟
-            <a asp-controller="Account" asp-action="InstructorRegistration">سجل كمدرب</a>
-        </p>
+            <p class="auth-bottom">
+                لديك حساب بالفعل؟
+                <a asp-controller="Account" asp-action="Login">سجل الدخول</a>
+            </p>
+        </div>
     </div>
 </main>
 

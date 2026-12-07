@@ -13,7 +13,7 @@ public sealed class QuizzesController : AdminControllerBase
     [HttpGet]
     public async Task<IActionResult> Edit(int lessonId, CancellationToken cancellationToken)
     {
-        var quiz = await _quizService.GetForEditAsync(lessonId, cancellationToken);
+        var quiz = await _quizService.GetForEditAsync(ActorContext, lessonId, cancellationToken);
         if (quiz is null) return NotFound();
         if (quiz.Questions.Count == 0)
         {
@@ -28,7 +28,7 @@ public sealed class QuizzesController : AdminControllerBase
     [HttpPost, ValidateAntiForgeryToken]
     public async Task<IActionResult> Edit(QuizEditDto model, CancellationToken cancellationToken)
     {
-        var current = await _quizService.GetForEditAsync(model.LessonId, cancellationToken);
+        var current = await _quizService.GetForEditAsync(ActorContext, model.LessonId, cancellationToken);
         if (current is null) return NotFound();
         model.LessonTitle = current.LessonTitle;
         model.CourseId = current.CourseId;
@@ -38,7 +38,7 @@ public sealed class QuizzesController : AdminControllerBase
             return View(model);
         }
 
-        var result = await _quizService.SaveAsync(model, cancellationToken);
+        var result = await _quizService.SaveAsync(ActorContext, model, cancellationToken);
         if (!result.Succeeded)
         {
             ModelState.AddModelError(string.Empty, result.Error ?? "تعذر حفظ الاختبار.");
@@ -54,9 +54,9 @@ public sealed class QuizzesController : AdminControllerBase
     [HttpPost, ValidateAntiForgeryToken]
     public async Task<IActionResult> Delete(int lessonId, CancellationToken cancellationToken)
     {
-        var lesson = await _quizService.GetForEditAsync(lessonId, cancellationToken);
+        var lesson = await _quizService.GetForEditAsync(ActorContext, lessonId, cancellationToken);
         if (lesson is null) return NotFound();
-        var result = await _quizService.DeleteAsync(lessonId, cancellationToken);
+        var result = await _quizService.DeleteAsync(ActorContext, lessonId, cancellationToken);
         TempData[result.Succeeded ? "SuccessMessage" : "ErrorMessage"] = result.Succeeded ? "تم حذف الاختبار." : result.Error;
         return RedirectToAction("Index", "Lessons", new { area = "Admin", courseId = lesson.CourseId });
     }

@@ -10,26 +10,27 @@
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <title>شهادة إتمام - @Model.CourseTitle</title>
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800&display=swap" />
     <style>
         * { box-sizing: border-box; }
-        body { margin: 0; background: #eef2f7; color: #1f2937; font-family: "Segoe UI", Tahoma, Arial, sans-serif; }
-        .certificate-sheet { width: min(1000px, 96vw); margin: 32px auto; padding: 56px; background: #fff; border: 12px double #7c3aed; border-radius: 8px; position: relative; }
-        .certificate-brand { color: #7c3aed; font-weight: 700; font-size: 1.2rem; }
-        .certificate-title { text-align: center; font-size: 2.4rem; margin: 24px 0 4px; }
-        .certificate-subtitle { text-align: center; color: #6b7280; letter-spacing: .08em; text-transform: uppercase; margin: 0 0 36px; }
-        .certificate-body { text-align: center; line-height: 2; font-size: 1.15rem; }
-        .certificate-name { font-size: 2rem; color: #111827; margin: 12px 0; }
-        .certificate-course { font-size: 1.5rem; color: #7c3aed; margin: 12px 0; }
-        .certificate-meta { display: flex; justify-content: space-between; gap: 16px; margin-top: 48px; padding-top: 24px; border-top: 1px solid #e5e7eb; text-align: center; }
-        .certificate-meta strong { display: block; margin-bottom: 4px; }
-        .certificate-code { text-align: center; margin-top: 24px; font-family: Consolas, monospace; letter-spacing: .08em; color: #374151; }
-        .certificate-verify { text-align: center; margin-top: 8px; font-size: .9rem; color: #6b7280; }
-        .certificate-actions { text-align: center; margin: 24px auto 48px; }
-        .certificate-actions a, .certificate-actions button { display: inline-block; margin: 4px; padding: 10px 18px; border-radius: 6px; border: 1px solid #7c3aed; background: #7c3aed; color: #fff; text-decoration: none; cursor: pointer; font: inherit; }
-        .certificate-actions a.secondary { background: #fff; color: #7c3aed; }
+        body { margin: 0; background: #f5f7fb; color: #0f172a; font-family: "Cairo", Tahoma, Arial, sans-serif; }
+        .certificate-sheet { width: min(980px, 95vw); margin: 32px auto; padding: 56px; background: #fff; border: 10px double #0a224e; border-radius: 12px; box-shadow: 0 20px 44px rgba(10, 34, 78, 0.12); position: relative; }
+        .certificate-brand { color: #0d6efd; font-weight: 800; font-size: 1.3rem; }
+        .certificate-title { text-align: center; font-size: 2.35rem; font-weight: 800; color: #0a224e; margin: 20px 0 4px; }
+        .certificate-subtitle { text-align: center; color: #64748b; letter-spacing: .1em; text-transform: uppercase; font-size: 0.9rem; margin: 0 0 32px; }
+        .certificate-body { text-align: center; line-height: 2; font-size: 1.12rem; }
+        .certificate-name { font-size: 2rem; font-weight: 800; color: #0f172a; margin: 10px 0; }
+        .certificate-course { font-size: 1.45rem; font-weight: 800; color: #0d6efd; margin: 10px 0; }
+        .certificate-meta { display: flex; justify-content: space-between; gap: 16px; margin-top: 44px; padding-top: 24px; border-top: 1px solid #e2e8f0; text-align: center; }
+        .certificate-meta strong { display: block; margin-bottom: 4px; color: #64748b; font-size: 0.88rem; }
+        .certificate-code { text-align: center; margin-top: 24px; font-family: Consolas, monospace; letter-spacing: .08em; color: #0a224e; font-weight: 700; }
+        .certificate-verify { text-align: center; margin-top: 6px; font-size: .88rem; color: #64748b; word-break: break-all; }
+        .certificate-actions { text-align: center; margin: 24px auto 48px; display: flex; justify-content: center; gap: 10px; flex-wrap: wrap; }
+        .certificate-actions a, .certificate-actions button { display: inline-flex; align-items: center; padding: 10px 20px; border-radius: 8px; border: 1px solid #0d6efd; background: #0d6efd; color: #fff; text-decoration: none; cursor: pointer; font: inherit; font-weight: 700; }
+        .certificate-actions a.secondary { background: #fff; color: #0f172a; border-color: #cbd5e1; }
         @@media print {
             body { background: #fff; }
-            .certificate-sheet { width: 100%; margin: 0; border-width: 8px; }
+            .certificate-sheet { width: 100%; margin: 0; border-width: 8px; box-shadow: none; }
             .no-print { display: none !important; }
         }
     </style>
@@ -55,7 +56,7 @@
                 <span>@Model.IssuedAt.ToLocalTime().ToString("d")</span>
             </div>
         </div>
-        <p class="certificate-code">@Model.CertificateCode</p>
+        <p class="certificate-code" dir="ltr">@Model.CertificateCode</p>
         <p class="certificate-verify">للتحقق: @verifyUrl</p>
     </div>
     <div class="certificate-actions no-print">

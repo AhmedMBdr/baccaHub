@@ -6,82 +6,121 @@
     ViewData["Title"] = Model.Title;
 }
 
-<main class="lesson-page">
+<main id="main-content" class="lesson-page">
     <section class="page-hero lesson-page-hero">
         <div class="container">
             @if (Model.IsAdminPreview)
             {
-                <p class="admin-notice" role="status">وضع معاينة الإدارة — تظهر النسخة الحالية دون أدوات الطالب.</p>
-                <a class="text-link" asp-area="Admin" asp-controller="Courses" asp-action="Preview" asp-route-id="@Model.CourseId">العودة إلى معاينة الكورس @Model.CourseTitle</a>
+                <p class="admin-notice admin-notice-success" role="status">وضع معاينة الإدارة — تظهر النسخة الحالية دون أدوات الطالب.</p>
             }
-            else
-            {
-                <a class="text-link" asp-controller="Courses" asp-action="Details" asp-route-id="@Model.CourseId">العودة إلى @Model.CourseTitle</a>
-            }
+            <nav class="breadcrumb" aria-label="مسار التنقل">
+                @if (Model.IsAdminPreview)
+                {
+                    <a asp-area="Admin" asp-controller="Courses" asp-action="Preview" asp-route-id="@Model.CourseId">@Model.CourseTitle</a>
+                }
+                else
+                {
+                    <a asp-controller="Courses" asp-action="Details" asp-route-id="@Model.CourseId">@Model.CourseTitle</a>
+                }
+                <span aria-hidden="true">/</span>
+                <span>@Model.Title</span>
+            </nav>
             <span class="eyebrow">درس من الكورس</span>
             <h1>@Model.Title</h1>
         </div>
     </section>
+
     <section class="section">
-        <div class="container lesson-reader">
+        <div class="container">
             <partial name="_FlashMessage" />
-            @if (!string.IsNullOrWhiteSpace(Model.VideoUrl))
-            {
-                <div class="lesson-video">
-                    <iframe src="@Model.VideoUrl" title="فيديو الدرس" loading="lazy" referrerpolicy="strict-origin-when-cross-origin" style="width:100%;aspect-ratio:16/9;border:0" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share" allowfullscreen></iframe>
-                </div>
-            }
-            <article class="lesson-content">
-                @foreach (var segment in Model.Segments)
-                {
-                    if (segment.IsCode)
+            <div class="lesson-workspace">
+                <div>
+                    @if (!string.IsNullOrWhiteSpace(Model.VideoUrl))
                     {
-                        <div class="lesson-code-block">
-                            <div class="lesson-code-toolbar" dir="ltr">
-                                <span>@segment.Language</span>
-                                <button type="button" class="lesson-copy-button" data-copy-code>نسخ الكود</button>
-                            </div>
-                            <pre dir="ltr"><code data-language="@segment.Language">@segment.Text</code></pre>
+                        <div class="lesson-video">
+                            <iframe src="@Model.VideoUrl" title="فيديو الدرس" loading="lazy" referrerpolicy="strict-origin-when-cross-origin" style="width:100%;aspect-ratio:16/9;border:0;display:block;" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share" allowfullscreen></iframe>
                         </div>
                     }
-                    else if (segment.IsRich)
+                    <article class="lesson-content">
+                        @foreach (var segment in Model.Segments)
+                        {
+                            if (segment.IsCode)
+                            {
+                                <div class="lesson-code-block">
+                                    <div class="lesson-code-toolbar" dir="ltr">
+                                        <span>@segment.Language</span>
+                                        <button type="button" class="lesson-copy-button" data-copy-code>نسخ الكود</button>
+                                    </div>
+                                    <pre dir="ltr"><code data-language="@segment.Language">@segment.Text</code></pre>
+                                </div>
+                            }
+                            else if (segment.IsRich)
+                            {
+                                <div class="lesson-rich-content" dir="auto">@Html.Raw(segment.Text)</div>
+                            }
+                            else
+                            {
+                                <div class="lesson-text" dir="auto">@segment.Text</div>
+                            }
+                        }
+                    </article>
+
+                    <nav class="lesson-navigation" aria-label="التنقل بين الدروس">
+                        @if (Model.PreviousLessonId.HasValue)
+                        {
+                            <a class="btn btn-outline" asp-controller="Lessons" asp-action="Details" asp-route-id="@Model.PreviousLessonId.Value">الدرس السابق</a>
+                        }
+                        else
+                        {
+                            <span></span>
+                        }
+                        @if (Model.NextLessonId.HasValue)
+                        {
+                            <a class="btn btn-outline" asp-controller="Lessons" asp-action="Details" asp-route-id="@Model.NextLessonId.Value">الدرس التالي</a>
+                        }
+                    </nav>
+                </div>
+
+                <aside class="lesson-sidebar">
+                    <div style="display: flex; align-items: center; justify-content: space-between; gap: 8px;">
+                        <strong>حالة الدرس</strong>
+                        @if (Model.IsCompleted)
+                        {
+                            <span class="ui-badge ui-badge-emerald">مكتمل</span>
+                        }
+                        else
+                        {
+                            <span class="ui-badge ui-badge-primary">قيد الدراسة</span>
+                        }
+                    </div>
+
+                    @if (Model.IsAdminPreview)
                     {
-                        <div class="lesson-rich-content" dir="auto">@Html.Raw(segment.Text)</div>
+                        <p class="muted" style="margin: 0; font-size: 0.88rem;">هذه معاينة إدارية فقط؛ لا يمكن تسجيل إكمال الدرس أو بدء الاختبار.</p>
+                        <a class="btn btn-outline btn-full" asp-area="Admin" asp-controller="Courses" asp-action="Preview" asp-route-id="@Model.CourseId">العودة إلى معاينة الكورس</a>
+                    }
+                    else if (Model.IsCompleted)
+                    {
+                        <p class="form-message success" style="margin: 0;">تم إكمال الدرس بنجاح.</p>
+                    }
+                    else if (Model.HasQuiz && !Model.QuizPassed)
+                    {
+                        <p class="muted" style="margin: 0; font-size: 0.88rem;">يتطلب هذا الدرس اجتياز الاختبار قبل تسجيل الإكمال.</p>
+                        <a class="btn btn-violet btn-full" asp-controller="Quizzes" asp-action="Take" asp-route-lessonId="@Model.LessonId">ابدأ اختبار الدرس</a>
                     }
                     else
                     {
-                        <div class="lesson-text" dir="auto">@segment.Text</div>
+                        <form asp-controller="Lessons" asp-action="Complete" asp-route-id="@Model.LessonId" method="post">
+                            <button class="btn btn-primary btn-full" type="submit">تسجيل إكمال الدرس</button>
+                        </form>
                     }
-                }
-            </article>
-            <nav class="lesson-navigation" aria-label="التنقل بين الدروس">
-                @if (Model.PreviousLessonId.HasValue)
-                {
-                    <a class="btn btn-light" asp-controller="Lessons" asp-action="Details" asp-route-id="@Model.PreviousLessonId.Value">الدرس السابق</a>
-                }
-                @if (Model.NextLessonId.HasValue)
-                {
-                    <a class="btn btn-outline" asp-controller="Lessons" asp-action="Details" asp-route-id="@Model.NextLessonId.Value">الدرس التالي</a>
-                }
-            </nav>
-            @if (Model.IsAdminPreview)
-            {
-                <p class="muted">هذه معاينة إدارية فقط؛ لا يمكن تسجيل إكمال الدرس أو بدء الاختبار.</p>
-            }
-            else if (Model.IsCompleted)
-            {
-                <p class="form-message success">تم إكمال الدرس.</p>
-            }
-            else if (Model.HasQuiz && !Model.QuizPassed)
-            {
-                <a class="btn btn-primary" asp-controller="Quizzes" asp-action="Take" asp-route-lessonId="@Model.LessonId">ابدأ اختبار الدرس</a>
-            }
-            else
-            {
-                <form asp-controller="Lessons" asp-action="Complete" asp-route-id="@Model.LessonId" method="post">
-                    <button class="btn btn-primary" type="submit">تسجيل إكمال الدرس</button>
-                </form>
-            }
+
+                    @if (!Model.IsAdminPreview)
+                    {
+                        <a class="btn btn-outline btn-full" asp-controller="Courses" asp-action="Details" asp-route-id="@Model.CourseId">العودة إلى الكورس</a>
+                    }
+                </aside>
+            </div>
         </div>
     </section>
 </main>

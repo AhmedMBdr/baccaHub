@@ -151,11 +151,6 @@ The solution (`Web.slnx`) targets `.NET 10` (`net10.0`) and follows a layered 3-
    ```
    Open the URL printed in the terminal (defined in `Web/Properties/launchSettings.json`).
 
-5. **Run the tests**
-   ```bash
-   dotnet test Web.slnx
-   ```
-   The suite covers authentication, enrollment, quizzes, course management, payments, payouts, coupons, community, announcements, notifications, support tickets, and admin/instructor authorization.
 
 ---
 

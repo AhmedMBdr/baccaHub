@@ -2704,8 +2704,8 @@ body.admin-shell {
 }
 
 .catalog-page .course-cover img {
-    position: relative;
-    z-index: 1;
+    position: absolute;
+    z-index: 0;
 }
 
 /* Long course titles used as cover art were clipped by the 170px cover. */

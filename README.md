@@ -4,6 +4,12 @@ BaccaHub is a 3-tier online learning marketplace built with **ASP.NET Core 10 MV
 
 ---
 
+## Project Roadmap
+
+- [View DEPI Full Stack .NET Project Roadmap (PDF)](assets/baccahub-roadmap.pdf)
+
+---
+
 ## Features
 
 ### Students
@@ -53,7 +59,8 @@ The solution (`Web.slnx`) targets `.NET 10` (`net10.0`) and follows a layered 3-
 
 ```text
 ├── Web.slnx                  # Solution file
-├── assets/                   # Architecture and database diagrams
+├── assets/                   # Project roadmap, architecture, and database diagrams
+│   ├── baccahub-roadmap.pdf  # DEPI Full Stack .NET project roadmap infographic
 │   ├── chen-erd.svg          # Conceptual ERD (Chen's Notation)
 │   └── relational-schema.svg # Relational database schema
 ├── Web/                      # Presentation layer (ASP.NET Core MVC)
@@ -79,6 +86,7 @@ The solution (`Web.slnx`) targets `.NET 10` (`net10.0`) and follows a layered 3-
 - **Database:** Microsoft SQL Server
 - **Authentication:** ASP.NET Core Identity
 - **Frontend:** Razor Views, custom CSS, vanilla JavaScript
+
 ---
 
 ## Database Design and Diagrams
@@ -150,7 +158,6 @@ The solution (`Web.slnx`) targets `.NET 10` (`net10.0`) and follows a layered 3-
    dotnet run --project .\Web\Web.csproj
    ```
    Open the URL printed in the terminal (defined in `Web/Properties/launchSettings.json`).
-
 
 ---
 

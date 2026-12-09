@@ -214,6 +214,80 @@ public sealed class InstructorProfileService : IInstructorProfileService
         }
     }
 
+    public async Task<InstructorSettingsDto?> GetSettingsAsync(string instructorId, CancellationToken cancellationToken = default)
+    {
+        if (string.IsNullOrWhiteSpace(instructorId)) return null;
+
+        var isInstructor = await _context.Users
+            .AsNoTracking()
+            .Where(user => user.Id == instructorId && user.IsActive)
+            .AnyAsync(user => _context.UserRoles.Any(userRole =>
+                userRole.UserId == user.Id &&
+                _context.Roles.Any(role => role.Id == userRole.RoleId && role.Name == AppRoles.Instructor)),
+                cancellationToken);
+        if (!isInstructor) return null;
+
+        return await _context.Users
+            .AsNoTracking()
+            .Where(user => user.Id == instructorId && user.IsActive)
+            .Select(user => new InstructorSettingsDto(user.Headline, user.Bio, user.PortfolioUrl))
+            .SingleOrDefaultAsync(cancellationToken);
+    }
+
+    public async Task<OperationResult> UpdateSettingsAsync(
+        string instructorId,
+        UpdateInstructorSettingsDto dto,
+        CancellationToken cancellationToken = default)
+    {
+        if (string.IsNullOrWhiteSpace(instructorId))
+        {
+            return new OperationResult(false, "تعذر تحديد حساب المدرب.");
+        }
+
+        var headline = string.IsNullOrWhiteSpace(dto.Headline) ? null : dto.Headline.Trim();
+        if (headline?.Length > 150)
+        {
+            return new OperationResult(false, "يجب ألا يتجاوز العنوان التعريفي 150 حرفًا.");
+        }
+
+        var bio = string.IsNullOrWhiteSpace(dto.Bio) ? null : dto.Bio.Trim();
+        if (bio?.Length > 1500)
+        {
+            return new OperationResult(false, "يجب ألا تتجاوز النبذة التعريفية 1500 حرف.");
+        }
+
+        string? portfolioUrl = null;
+        if (!string.IsNullOrWhiteSpace(dto.PortfolioUrl))
+        {
+            var trimmedUrl = dto.PortfolioUrl.Trim();
+            if (trimmedUrl.Length > 500)
+            {
+                return new OperationResult(false, "يجب ألا يتجاوز رابط معرض الأعمال 500 حرف.");
+            }
+
+            portfolioUrl = GetSafePortfolioUrl(trimmedUrl);
+            if (portfolioUrl is null)
+            {
+                return new OperationResult(false, "أدخل رابط معرض أعمال يبدأ بـ http أو https.");
+            }
+        }
+
+        var user = await _context.Users
+            .Where(u => u.Id == instructorId && u.IsActive)
+            .SingleOrDefaultAsync(cancellationToken);
+        if (user is null)
+        {
+            return new OperationResult(false, "المدرب غير موجود.");
+        }
+
+        user.Headline = headline;
+        user.Bio = bio;
+        user.PortfolioUrl = portfolioUrl;
+
+        await _context.SaveChangesAsync(cancellationToken);
+        return new OperationResult(true, null);
+    }
+
     private static string? GetSafePortfolioUrl(string? value)
     {
         return Uri.TryCreate(value, UriKind.Absolute, out var uri) &&

@@ -11,7 +11,7 @@ namespace Web.BLL.ServicesImplement
     public class CourseService : ICourseService
     {
         private const int CourseTitleMaxLength = 100;
-        private const int CourseImageUrlMaxLength = 100;
+        private const int CourseImageUrlMaxLength = 500;
 
         private readonly AppDbContext _context;
         private readonly ILogger<CourseService> _logger;
@@ -109,6 +109,7 @@ namespace Web.BLL.ServicesImplement
                     CourseId = course.CourseId,
                     Title = course.Title,
                     Description = course.Description,
+                    ImageURL = course.ImageURL,
                     CategoryName = course.Category.CategoryName,
                     Price = course.Price,
                     DiscountPrice = course.DiscountPrice,
@@ -146,6 +147,7 @@ namespace Web.BLL.ServicesImplement
                     CourseId = course.CourseId,
                     Title = course.Title,
                     Description = course.Description,
+                    ImageURL = course.ImageURL,
                     CategoryName = course.Category.CategoryName,
                     Lessons = course.Lessons
                         .OrderBy(lesson => lesson.OrderNumber)
@@ -224,7 +226,7 @@ namespace Web.BLL.ServicesImplement
             {
                 Title = dto.Title.Trim(),
                 Description = dto.Description?.Trim(),
-                ImageURL = NormalizeOptionalText(dto.ImageURL),
+                ImageURL = ImageUrl.Normalize(dto.ImageURL),
                 CategoryId = dto.CategoryId,
                 InstructorId = requiredInstructorId,
                 Price = dto.Price,
@@ -269,7 +271,7 @@ namespace Web.BLL.ServicesImplement
 
             course.Title = dto.Title.Trim();
             course.Description = dto.Description?.Trim();
-            course.ImageURL = NormalizeOptionalText(dto.ImageURL);
+            course.ImageURL = ImageUrl.Normalize(dto.ImageURL);
             course.CategoryId = dto.CategoryId;
             course.Price = dto.Price;
             course.DiscountPrice = dto.DiscountPrice;
@@ -529,29 +531,23 @@ namespace Web.BLL.ServicesImplement
                 return null;
             }
 
-            if (imageUrl.Length > CourseImageUrlMaxLength)
-            {
-                return $"لا يمكن أن يتجاوز رابط الصورة {CourseImageUrlMaxLength} حرفًا.";
-            }
-
             if (imageUrl.StartsWith("//", StringComparison.Ordinal))
             {
                 return "رابط الصورة غير صالح.";
             }
 
-            if (imageUrl.StartsWith('/'))
+            var normalizedImageUrl = ImageUrl.Normalize(imageUrl);
+            if (normalizedImageUrl is null)
             {
-                return null;
+                return "رابط الصورة غير صالح. استخدم مسارًا داخليًا يبدأ بـ / أو رابط http/https.";
             }
 
-            if (Uri.TryCreate(imageUrl, UriKind.Absolute, out var uri) &&
-                (uri.Scheme == Uri.UriSchemeHttp || uri.Scheme == Uri.UriSchemeHttps) &&
-                !string.IsNullOrEmpty(uri.Host))
+            if (normalizedImageUrl.Length > CourseImageUrlMaxLength)
             {
-                return null;
+                return $"لا يمكن أن يتجاوز رابط الصورة {CourseImageUrlMaxLength} حرفًا.";
             }
 
-            return "رابط الصورة غير صالح. استخدم مسارًا داخليًا يبدأ بـ / أو رابط http/https.";
+            return null;
         }
 
         private static string? NormalizeOptionalText(string? value)

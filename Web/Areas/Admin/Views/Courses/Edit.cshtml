@@ -27,7 +27,8 @@
         </div>
         <div class="admin-field">
             <label asp-for="ImageURL">رابط الصورة (اختياري)</label>
-            <input asp-for="ImageURL" dir="ltr" />
+            <input asp-for="ImageURL" dir="ltr" maxlength="500" aria-describedby="course-image-help" placeholder="https://drive.google.com/file/d/.../view أو رابط صورة مباشر" />
+            <small id="course-image-help" class="admin-help">يدعم روابط الصور المباشرة وروابط مشاركة Google Drive (تأكد أن الصلاحية عامة للعرض).</small>
             <span asp-validation-for="ImageURL" class="field-validation-error"></span>
         </div>
         <div class="admin-field">

@@ -15,19 +15,22 @@ namespace Web.Controllers
         private readonly IEnrollmentService _enrollmentService;
         private readonly ILessonProgressService _lessonProgressService;
         private readonly IReviewService _reviewService;
+        private readonly ICourseAnnouncementService? _announcementService;
 
         public CoursesController(
             ICategoryService categoryService,
             ICourseService courseService,
             IEnrollmentService enrollmentService,
             ILessonProgressService lessonProgressService,
-            IReviewService reviewService)
+            IReviewService reviewService,
+            ICourseAnnouncementService? announcementService = null)
         {
             _categoryService = categoryService;
             _courseService = courseService;
             _enrollmentService = enrollmentService;
             _lessonProgressService = lessonProgressService;
             _reviewService = reviewService;
+            _announcementService = announcementService;
         }
 
         public async Task<IActionResult> Index(string? q, int? categoryId, string? sort, string? price, int page = 1, int pageSize = 12, CancellationToken cancellationToken = default)
@@ -97,6 +100,7 @@ namespace Web.Controllers
                 CourseId = course.CourseId,
                 Title = course.Title,
                 Description = course.Description,
+                ImageURL = Web.BLL.ImageUrl.Normalize(course.ImageURL),
                 CategoryName = course.CategoryName,
                 Price = course.Price,
                 DiscountPrice = course.DiscountPrice,
@@ -113,6 +117,17 @@ namespace Web.Controllers
             };
 
             var userId = User.FindFirstValue(ClaimTypes.NameIdentifier);
+            if (_announcementService is not null)
+            {
+                var announcements = await _announcementService.GetPublishedForCourseAsync(course.CourseId, cancellationToken);
+                model.Announcements = announcements.Select(a => new CourseDetailsAnnouncementViewModel
+                {
+                    Title = a.Title,
+                    Body = a.Body,
+                    CreatedAt = a.CreatedAt
+                }).ToList();
+            }
+
             var reviews = await _reviewService.GetForCourseAsync(course.CourseId, userId, reviewPage, pageSize, cancellationToken);
             model.AverageRating = reviews.AverageRating;
             model.ReviewCount = reviews.ReviewCount;

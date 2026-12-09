@@ -19,7 +19,7 @@ namespace Web.DAL.Configurations
 
             builder.Property(c => c.Description).HasMaxLength(2000);
 
-            builder.Property(c => c.ImageURL).HasMaxLength(100);
+            builder.Property(c => c.ImageURL).HasMaxLength(500);
 
             builder.Property(c => c.CreatedAt).IsRequired();
             builder.Property(c => c.Price)

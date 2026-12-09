@@ -18,7 +18,7 @@ namespace Web.ViewModel.Shared
         [Range(1, int.MaxValue, ErrorMessage = "اختر تصنيفاً للكورس.")]
         public int CategoryId { get; set; }
 
-        [StringLength(100, ErrorMessage = "يجب ألا يتجاوز رابط الصورة 100 حرف.")]
+        [StringLength(500, ErrorMessage = "يجب ألا يتجاوز رابط الصورة 500 حرف.")]
         public string? ImageURL { get; set; }
 
         [Range(0, 1000000, ErrorMessage = "أدخل سعرًا صالحًا.")]

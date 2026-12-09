@@ -24,6 +24,20 @@ public sealed class CourseAnnouncementService : ICourseAnnouncementService
             .ToListAsync(cancellationToken);
     }
 
+    public async Task<IReadOnlyList<CourseAnnouncementDto>> GetPublishedForCourseAsync(int courseId, CancellationToken cancellationToken = default)
+    {
+        return await _context.CourseAnnouncements.AsNoTracking()
+            .Where(item => item.CourseId == courseId &&
+                _context.Courses.Any(course =>
+                    course.CourseId == item.CourseId &&
+                    course.IsPublished &&
+                    course.ApprovalStatus == Web.DAL.Enums.ContentApprovalStatus.Approved))
+            .OrderByDescending(item => item.CreatedAt)
+            .ThenByDescending(item => item.CourseAnnouncementId)
+            .Select(ProjectAnnouncement())
+            .ToListAsync(cancellationToken);
+    }
+
     public async Task<CourseAnnouncementDto?> GetForInstructorEditAsync(string instructorId, int id, CancellationToken cancellationToken = default)
     {
         return await _context.CourseAnnouncements.AsNoTracking()

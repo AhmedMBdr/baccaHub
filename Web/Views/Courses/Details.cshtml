@@ -45,7 +45,14 @@
             <div class="details-layout">
                 <div class="details-main">
                     <div class="course-cover details-cover" style="border-radius: var(--radius-lg); min-height: 220px;">
-                        <span class="course-cover-title" style="font-size: 1.6rem;">@Model.Title</span>
+                        @if (!string.IsNullOrWhiteSpace(Model.ImageURL))
+                        {
+                            <img src="@Model.ImageURL" alt="@Model.Title" />
+                        }
+                        else
+                        {
+                            <span class="course-cover-title" style="font-size: 1.6rem;">@Model.Title</span>
+                        }
                     </div>
 
                     <div class="details-panel">
@@ -77,6 +84,28 @@
                             }
                         </div>
                     </div>
+
+                    @if (!Model.IsAdminPreview && Model.Announcements.Count > 0)
+                    {
+                        <section class="details-panel" aria-labelledby="course-announcements-heading">
+                            <div style="display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-bottom: 14px; flex-wrap: wrap;">
+                                <h2 id="course-announcements-heading" style="margin: 0;">إعلانات الكورس</h2>
+                                <span class="ui-badge ui-badge-amber tabular-nums">@Model.Announcements.Count إعلان</span>
+                            </div>
+                            <div class="review-list">
+                                @foreach (var announcement in Model.Announcements)
+                                {
+                                    <article class="review-card">
+                                        <div class="review-heading">
+                                            <strong>@announcement.Title</strong>
+                                            <time class="muted" datetime="@announcement.CreatedAt.ToString("O")" dir="ltr">@announcement.CreatedAt.ToLocalTime().ToString("yyyy/MM/dd")</time>
+                                        </div>
+                                        <p dir="auto" class="body-copy" style="margin: 0; white-space: pre-line;">@announcement.Body</p>
+                                    </article>
+                                }
+                            </div>
+                        </section>
+                    }
 
                     <div class="details-panel">
                         <div style="display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-bottom: 14px; flex-wrap: wrap;">

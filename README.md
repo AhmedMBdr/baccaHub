@@ -4,9 +4,9 @@ BaccaHub is a 3-tier online learning marketplace built with **ASP.NET Core 10 MV
 
 ---
 
-## Project Roadmap
+## Project infogram
 
-- [View DEPI Full Stack .NET Project Roadmap (PDF)](assets/baccahub-roadmap.pdf)
+- [View DEPI Full Stack .NET Project infogram (PDF)](assets/baccahub-infogram.pdf)
 
 ---
 
@@ -20,15 +20,15 @@ BaccaHub is a 3-tier online learning marketplace built with **ASP.NET Core 10 MV
 - Coupons applied at checkout.
 - Rich lesson content with validated YouTube embeds, plus ordered lessons and free-preview flags.
 - MCQ quizzes with retries and server-enforced pass-before-completion.
-- Progress dashboard, course announcements, notifications, and certificates.
+- Progress dashboard, course announcements published on course details, notifications, and certificates.
 - Course reviews and instructor reviews.
 - Course community posts.
 - Support tickets from the contact page, including guest tickets without an account.
 
 ### Instructors
 
-- Instructor area with its own layout and navigation.
-- Create and edit courses, lessons, quizzes, announcements, and coupons.
+- Instructor area with its own layout, navigation, and profile settings page (headline, bio, portfolio URL).
+- Create and edit courses (with direct or Google Drive photo URLs up to 500 characters), lessons, quizzes, announcements, and coupons.
 - Rich lesson and announcement editor with code formatting.
 - Earnings, available balance, and payout requests with a minimum threshold.
 - View course reviews and instructor reviews.
@@ -38,7 +38,7 @@ BaccaHub is a 3-tier online learning marketplace built with **ASP.NET Core 10 MV
 
 - Course moderation: approve, revoke, publish/unpublish, and manage lessons and quizzes.
 - Category, course, and lesson management.
-- User management, including instructor application review.
+- User management with role/status filters (all, pending instructors, instructors, students, deactivated) and instructor application review.
 - Coupon management.
 - Payment and payout review.
 - Support ticket queue with replies, including a `mailto:` action for guest tickets.
@@ -59,8 +59,7 @@ The solution (`Web.slnx`) targets `.NET 10` (`net10.0`) and follows a layered 3-
 
 ```text
 ├── Web.slnx                  # Solution file
-├── assets/                   # Project roadmap, architecture, and database diagrams
-│   ├── baccahub-roadmap.pdf  # DEPI Full Stack .NET project roadmap infographic
+├── assets/                   # Architecture and database diagrams
 │   ├── chen-erd.svg          # Conceptual ERD (Chen's Notation)
 │   └── relational-schema.svg # Relational database schema
 ├── Web/                      # Presentation layer (ASP.NET Core MVC)
@@ -74,7 +73,9 @@ The solution (`Web.slnx`) targets `.NET 10` (`net10.0`) and follows a layered 3-
 │   ├── wwwroot/              # CSS, JavaScript, and vendored libraries
 │   └── appsettings.json      # Application and connection-string configuration
 ├── Web.BLL/                  # Business logic layer (services, DTOs, validation)
-└── Web.DAL/                  # Data access layer (entities, configurations, DbContext)
+├── Web.DAL/                  # Data access layer (entities, configurations, DbContext)
+├── Web.Tests/                # xUnit integration tests
+└── docs/                     # Security notes, plans, and reports
 ```
 
 ---
@@ -86,6 +87,7 @@ The solution (`Web.slnx`) targets `.NET 10` (`net10.0`) and follows a layered 3-
 - **Database:** Microsoft SQL Server
 - **Authentication:** ASP.NET Core Identity
 - **Frontend:** Razor Views, custom CSS, vanilla JavaScript
+- **Testing:** xUnit, Microsoft.AspNetCore.TestHost, EF Core SQLite in-memory databases
 
 ---
 
@@ -149,7 +151,7 @@ The solution (`Web.slnx`) targets `.NET 10` (`net10.0`) and follows a layered 3-
 
 3. **Apply EF Core migrations**
    ```bash
-   dotnet ef database update --project Web --startup-project Web
+   dotnet ef database update --project Web.DAL --startup-project Web
    ```
    Review the generated SQL and back up any existing database before applying migrations.
 
@@ -158,6 +160,12 @@ The solution (`Web.slnx`) targets `.NET 10` (`net10.0`) and follows a layered 3-
    dotnet run --project .\Web\Web.csproj
    ```
    Open the URL printed in the terminal (defined in `Web/Properties/launchSettings.json`).
+
+5. **Run the tests**
+   ```bash
+   dotnet test Web.slnx
+   ```
+   The suite covers authentication, enrollment, quizzes, course management, payments, payouts, coupons, community, announcements, notifications, support tickets, and admin/instructor authorization.
 
 ---
 

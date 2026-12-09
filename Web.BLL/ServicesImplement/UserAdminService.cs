@@ -49,17 +49,19 @@ public sealed class UserAdminService : IUserAdminService
                     user.CredentialFilePath != null);
                 break;
             case UserManagementFilter.Students:
-                var studentRoleId = await _roleManager.Roles
-                    .Where(role => role.Name == AppRoles.Student)
+            case UserManagementFilter.Instructors:
+                var targetRoleName = filter == UserManagementFilter.Instructors ? AppRoles.Instructor : AppRoles.Student;
+                var targetRoleId = await _roleManager.Roles
+                    .Where(role => role.Name == targetRoleName)
                     .Select(role => role.Id)
                     .SingleOrDefaultAsync(cancellationToken);
-                if (studentRoleId is null)
+                if (targetRoleId is null)
                 {
                     return new PagedResult<UserAdminDto>([], 1, pageSize, 0);
                 }
 
                 users = users.Where(user => _context.UserRoles.Any(role =>
-                    role.UserId == user.Id && role.RoleId == studentRoleId));
+                    role.UserId == user.Id && role.RoleId == targetRoleId));
                 break;
             case UserManagementFilter.Deactivated:
                 users = users.Where(user =>

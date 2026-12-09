@@ -7,6 +7,7 @@ namespace Web.ViewModel
         public int CourseId { get; set; }
         public string Title { get; set; } = string.Empty;
         public string? Description { get; set; }
+        public string? ImageURL { get; set; }
         public string CategoryName { get; set; } = string.Empty;
         public decimal Price { get; set; }
         public decimal? DiscountPrice { get; set; }
@@ -18,6 +19,7 @@ namespace Web.ViewModel
         public int InstructorReviewCount { get; set; }
         public bool IsAdminPreview { get; set; }
         public IReadOnlyList<CourseDetailsLessonViewModel> Lessons { get; set; } = Array.Empty<CourseDetailsLessonViewModel>();
+        public IReadOnlyList<CourseDetailsAnnouncementViewModel> Announcements { get; set; } = Array.Empty<CourseDetailsAnnouncementViewModel>();
         public bool IsEnrolled { get; set; }
         public int? ContinueLessonId { get; set; }
         public decimal? AverageRating { get; set; }
@@ -37,6 +39,13 @@ namespace Web.ViewModel
         public string Title { get; set; } = string.Empty;
         public int OrderNumber { get; set; }
         public bool IsCompleted { get; set; }
+    }
+
+    public class CourseDetailsAnnouncementViewModel
+    {
+        public string Title { get; set; } = string.Empty;
+        public string Body { get; set; } = string.Empty;
+        public DateTime CreatedAt { get; set; }
     }
 
     public class CourseDetailsReviewViewModel

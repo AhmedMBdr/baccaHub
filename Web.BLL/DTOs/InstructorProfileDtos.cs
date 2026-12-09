@@ -35,3 +35,13 @@ public sealed record InstructorReviewFormDto(
 public sealed record SubmitReviewDto(
     int Rating,
     string Comment);
+
+public sealed record InstructorSettingsDto(
+    string? Headline,
+    string? Bio,
+    string? PortfolioUrl);
+
+public sealed record UpdateInstructorSettingsDto(
+    string? Headline,
+    string? Bio,
+    string? PortfolioUrl);

@@ -974,7 +974,6 @@ body.admin-shell {
     border: 1px solid var(--border-hairline);
     border-radius: var(--radius-lg);
     box-shadow: var(--shadow-card);
-    overflow-x: auto;
 }
 
 .admin-table th {

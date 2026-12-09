@@ -60,7 +60,7 @@ The solution (`Web.slnx`) targets `.NET 10` (`net10.0`) and follows a layered 3-
 ```text
 ├── Web.slnx                  # Solution file
 ├── assets/                   # Architecture and database diagrams
-│   ├── chen-erd.svg          # Conceptual ERD (Chen's Notation)
+│   ├── ERD-.svg              # Conceptual ERD (Chen's Notation)
 │   └── relational-schema.svg # Relational database schema
 ├── Web/                      # Presentation layer (ASP.NET Core MVC)
 │   ├── Controllers/          # Public and shared controllers
@@ -95,7 +95,7 @@ The solution (`Web.slnx`) targets `.NET 10` (`net10.0`) and follows a layered 3-
 
 ### Entity-Relationship Diagram (Chen's Notation)
 
-![Entity-Relationship Diagram (Chen's Notation)](assets/chen-erd.svg)
+![Entity-Relationship Diagram (Chen's Notation)](assets/ERD.svg)
 
 ### Relational Schema (Referential Integrity)
 

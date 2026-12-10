@@ -5,6 +5,9 @@ namespace Web.ViewModel;
 
 public sealed class InstructorRegistrationViewModel
 {
+    // The uploaded proof is required here and re-validated in AuthService
+    // (extension + size). Accepted: .pdf, .jpg, .png, .docx, max 10 MB.
+
     [Required, Display(Name = "الاسم بالكامل")]
     public string FullName { get; set; } = string.Empty;
 

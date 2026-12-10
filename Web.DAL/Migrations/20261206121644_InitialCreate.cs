@@ -5,7 +5,12 @@ using Microsoft.EntityFrameworkCore.Migrations;
 
 namespace Web.DAL.Migrations
 {
-    /// <inheritdoc />
+    /// <summary>
+    /// First migration: creates every table (domain + ASP.NET Identity), indexes,
+    /// check constraints and the seeded PlatformSettings row (Id = 1).
+    /// Apply with: dotnet ef database update --project Web.DAL --startup-project Web
+    /// Do not edit by hand - change the entity/configuration and scaffold a new migration.
+    /// </summary>
     public partial class InitialCreate : Migration
     {
         /// <inheritdoc />

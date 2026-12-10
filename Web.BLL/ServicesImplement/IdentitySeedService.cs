@@ -6,6 +6,11 @@ using Web.DAL.Enums;
 
 namespace Web.BLL.ServicesImplement
 {
+    /// <summary>
+    /// Startup seeding: creates the Admin/Student/Instructor roles and optional demo accounts
+    /// from configuration. Runs once per app start inside a DI scope (see Program.cs).
+    /// Every branch is idempotent - restarting never duplicates or escalates accounts.
+    /// </summary>
     public class IdentitySeedService : IIdentitySeedService
     {
         private readonly RoleManager<IdentityRole> _roleManager;
@@ -30,11 +35,15 @@ namespace Web.BLL.ServicesImplement
             string? instructorPassword = null,
             string? instructorFullName = null)
         {
+            // 1. Roles must exist before any AddToRoleAsync call anywhere in the app.
             await EnsureRoleAsync(AppRoles.Admin);
             await EnsureRoleAsync(AppRoles.Student);
             await EnsureRoleAsync(AppRoles.Instructor);
+
+            // 2. Optional demo instructor (Active + Instructor role immediately).
             await SeedInstructorAsync(instructorEmail, instructorPassword, instructorFullName);
 
+            // 3. Optional admin. Both values are required; otherwise skip with a warning.
             if (string.IsNullOrWhiteSpace(email) || string.IsNullOrWhiteSpace(password))
             {
                 _logger.LogWarning("Admin seeding skipped because AdminSeed:Email or AdminSeed:Password is not configured.");
@@ -45,6 +54,7 @@ namespace Web.BLL.ServicesImplement
             var existingUser = await _userManager.FindByEmailAsync(email);
             if (existingUser is not null)
             {
+                // Safety: configuration must never silently promote an existing account.
                 if (!await _userManager.IsInRoleAsync(existingUser, AppRoles.Admin))
                 {
                     _logger.LogWarning("The configured admin seed email belongs to a non-admin user; the account was not promoted.");
@@ -71,6 +81,7 @@ namespace Web.BLL.ServicesImplement
             var roleResult = await _userManager.AddToRoleAsync(user, AppRoles.Admin);
             if (!roleResult.Succeeded)
             {
+                // Roll back the half-created account (no admin role = useless account).
                 LogIdentityErrors("assigning the Admin role to the seed user", roleResult);
                 var deleteResult = await _userManager.DeleteAsync(user);
                 if (!deleteResult.Succeeded)
@@ -80,6 +91,8 @@ namespace Web.BLL.ServicesImplement
             }
         }
 
+        // Demo instructor seed. Unlike an applicant, this account is created Active
+        // with the Instructor role immediately (it is a developer convenience).
         private async Task SeedInstructorAsync(string? email, string? password, string? fullName)
         {
             if (string.IsNullOrWhiteSpace(email) && string.IsNullOrWhiteSpace(password))
@@ -87,6 +100,7 @@ namespace Web.BLL.ServicesImplement
                 return;
             }
 
+            // Half-configured instructor seed is ignored instead of creating a broken account.
             if (string.IsNullOrWhiteSpace(email) || string.IsNullOrWhiteSpace(password))
             {
                 _logger.LogWarning("Instructor seeding skipped because InstructorSeed:Email and InstructorSeed:Password must both be configured.");
@@ -134,6 +148,8 @@ namespace Web.BLL.ServicesImplement
             }
         }
 
+        // Creates the role if it is missing. A failure here is fatal: without roles,
+        // every [Authorize(Roles=...)] check would silently lock users out.
         private async Task EnsureRoleAsync(string roleName)
         {
             if (await _roleManager.RoleExistsAsync(roleName))

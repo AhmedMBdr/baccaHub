@@ -4,7 +4,11 @@
 
 namespace Web.DAL.Migrations
 {
-    /// <inheritdoc />
+    /// <summary>
+    /// Intended to widen Course.ImageURL. The generated Up/Down below are empty,
+    /// so applying this migration changes no schema yet. Re-scaffold it if the
+    /// database column must actually grow.
+    /// </summary>
     public partial class IncreaseCourseImageUrlLength : Migration
     {
         /// <inheritdoc />

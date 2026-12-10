@@ -31,7 +31,9 @@ public sealed class EarningsController : InstructorControllerBase
     }
 
     [HttpPost, ValidateAntiForgeryToken]
-    public async Task<IActionResult> RequestPayout(PayoutRequestFormViewModel model, CancellationToken cancellationToken)
+    public async Task<IActionResult> RequestPayout(
+        [Bind(Prefix = nameof(EarningsViewModel.Request))] PayoutRequestFormViewModel model,
+        CancellationToken cancellationToken)
     {
         var instructorId = User.FindFirstValue(ClaimTypes.NameIdentifier);
         if (string.IsNullOrWhiteSpace(instructorId)) return Challenge();

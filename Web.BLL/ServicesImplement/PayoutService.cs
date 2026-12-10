@@ -94,10 +94,22 @@ public sealed class PayoutService : IPayoutService
 
     public async Task<IReadOnlyList<PayoutRequestDto>> GetPendingAsync(CancellationToken cancellationToken = default)
     {
-        return await _context.PayoutRequests.AsNoTracking()
-            .Where(request => request.Status == PayoutStatus.Pending)
-            .OrderBy(request => request.RequestedAt)
-            .Select(ToDto())
+        return await (
+                from request in _context.PayoutRequests.AsNoTracking()
+                join instructor in _context.Users.AsNoTracking() on request.InstructorId equals instructor.Id
+                where request.Status == PayoutStatus.Pending
+                orderby request.RequestedAt
+                select new PayoutRequestDto(
+                    request.PayoutRequestId,
+                    request.InstructorId,
+                    request.Amount,
+                    request.PayoutMethod,
+                    request.AccountDetails,
+                    request.Status,
+                    request.RequestedAt,
+                    request.AdminTransactionRef,
+                    request.AdminNotes,
+                    instructor.FullName))
             .Take(100)
             .ToListAsync(cancellationToken);
     }

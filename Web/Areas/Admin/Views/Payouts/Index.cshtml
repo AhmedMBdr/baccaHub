@@ -32,7 +32,7 @@ else
             @foreach (var request in Model)
             {
                 <tr>
-                    <td>@request.InstructorId</td>
+                    <td>@(string.IsNullOrWhiteSpace(request.InstructorName) ? request.InstructorId : request.InstructorName)</td>
                     <td class="tabular-nums"><strong>@request.Amount.ToString("N2") ج.م</strong></td>
                     <td>@request.PayoutMethod</td>
                     <td>@request.AccountDetails</td>

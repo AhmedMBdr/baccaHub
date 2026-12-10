@@ -20,4 +20,5 @@ public sealed record PayoutRequestDto(
     PayoutStatus Status,
     DateTime RequestedAt,
     string? AdminTransactionRef,
-    string? AdminNotes);
+    string? AdminNotes,
+    string? InstructorName = null);
